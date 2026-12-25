@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'baf-v10.5';
+const CACHE_NAME = 'baf-v10.6';
 const PRECACHE_URLS = [
   './',
   './index.html',
