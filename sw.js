@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'baf-v3';
+const CACHE_NAME = 'baf-v4';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -12,7 +12,10 @@ const PRECACHE_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
+    // 'reload' skips the browser's own 10-minute copy, so a new release never saves an old page
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
   );
 });
 
