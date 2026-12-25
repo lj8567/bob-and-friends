@@ -430,7 +430,7 @@
       text-align: left;
     }
 
-    body:not(.is-browser-mode) #a2hs-banner {
+    #a2hs-banner.is-dismissed, body:not(.is-browser-mode) #a2hs-banner {
       display: none !important;
     }
 
@@ -686,42 +686,56 @@
       height: 19px;
     }
 
-    /* Animal power-up timer: big enough to read at a glance mid-jump */
+    /* Buttons, with the animal timer tucked in under them, level with the hearts */
+    .hud-right-column {
+      flex: 0 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    /* Animal power-up timer: one slim line, clear of the climb */
     #form-timer {
-      margin-top: 9px;
+      box-sizing: border-box;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 14px 11px;
-      width: min(100%, 330px);
-      background: rgba(255, 253, 245, 0.96);
-      border: 3px solid var(--ink);
-      border-radius: 22px;
-      box-shadow: 0 4px 0 var(--ink);
+      gap: 5px;
+      height: 25px;
+      padding: 0 7px 0 9px;
+      min-width: 173px;
+      max-width: 100%;
+      background: rgba(255, 253, 245, 0.92);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 0 2px 0 rgba(74, 46, 27, 0.8);
       transition: opacity 180ms ease, transform 200ms cubic-bezier(.22,1,.36,1);
     }
 
     #form-timer.is-hidden {
-      transform: translateY(-10px) scale(0.92);
+      transform: translateY(-6px) scale(0.92);
     }
 
-    .form-timer-body {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-timer-meta {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 17px;
+    #form-timer-name {
+      flex: 0 0 auto;
+      font-size: 12px;
       font-weight: 900;
       line-height: 1;
     }
+
+    #form-timer-level {
+      flex: 0 0 auto;
+      gap: 2px;
+      padding: 0 5px 1px 4px;
+      border-width: 1.5px;
+      font-size: 10.5px;
+    }
+
+    #form-timer-level::before { width: 9px; height: 9px; }
+
+    /* The narrowest phones only have room for what changes: height, this climb's berries, time left */
+    @media (max-width: 350px) { #form-timer-level, .hud-berry-wallet { display: none; } }
 
     /* ⭐ Level 4: wherever an animal's level is shown */
     .level-tag {
@@ -753,11 +767,14 @@
     .is-practice #btn-pause { display: none; }
 
     .form-timer-track {
-      width: 100%;
-      height: 22px;
+      box-sizing: border-box;
+      flex: 1 1 auto;
+      width: 78px;
+      min-width: 34px;
+      height: 11px;
       border-radius: 999px;
       background: #E9DEC5;
-      border: 3px solid var(--ink);
+      border: 2px solid var(--ink);
       overflow: hidden;
     }
 
@@ -778,21 +795,22 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 5px 9px;
+      gap: 2px;
+      padding: 0 5px 1px 4px;
       border-radius: 999px;
-      border: 2.5px solid var(--ink);
+      border: 1.5px solid var(--ink);
       background: #FFF1A8;
       color: var(--ink);
-      font-size: 12.5px;
+      font-size: 10.5px;
       font-weight: 900;
-      box-shadow: 0 2px 0 rgba(74, 46, 27, 0.7);
+      line-height: 1.1;
+      white-space: nowrap;
       flex: 0 0 auto;
     }
 
     #kiwi-save-badge svg {
-      width: 15px;
-      height: 15px;
+      width: 10px;
+      height: 10px;
       display: block;
     }
 
@@ -1283,6 +1301,11 @@
     .recap-card.is-done { background: linear-gradient(180deg, #F2FFE9 0%, #BDEBA6 100%); animation: recapShake 260ms 150ms linear backwards; }
     @keyframes recapShake { 0%, 100% { transform: none; } 25% { transform: translate(-4px, 3px) rotate(-1deg); } 60% { transform: translate(4px, -2px) rotate(1deg); } }
 
+    /* A finished mission goes off one side, and its replacement comes in from the other */
+    .recap-card.is-leaving { animation: recapLeave 380ms cubic-bezier(.5, -0.3, .8, .5) forwards; }
+    @keyframes recapLeave { to { transform: translateX(-118%) rotate(-5deg); opacity: 0.4; } }
+    .recap-card.is-fresh .recap-tag { visibility: visible; background: linear-gradient(180deg, #8FD0FF 0%, #3F8FE0 100%); animation: recapTag 420ms 300ms cubic-bezier(.2, 1.9, .4, 1) backwards; }
+
     .recap-icon { flex: 0 0 auto; width: 44px; height: 44px; border: 2.5px solid var(--ink); border-radius: 14px; background: linear-gradient(180deg, #E4F3FF 0%, #BFE0FA 100%); font-size: 24px; line-height: 38px; text-align: center; }
     .recap-body { flex: 1 1 auto; min-width: 0; }
     .recap-text { font-size: 15.5px; font-weight: 900; line-height: 1.12; }
@@ -1354,7 +1377,8 @@
     .recap-wallet { padding: 4px 17px 6px; border: 3px solid var(--ink); border-radius: 999px; background: #FFFDF5; font-size: 20px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
     .recap-wallet.is-paid { animation: recapPaid 360ms cubic-bezier(.2, 1.9, .4, 1); }
     @keyframes recapPaid { from { transform: scale(1.4); background: #FFE066; } }
-    #recap-prompt { color: #C9D4FF; font-size: 13px; font-weight: 800; }
+    #recap-prompt { padding: 5px 20px 7px; border: 3px solid transparent; border-radius: 999px; color: #C9D4FF; font-size: 13px; font-weight: 800; line-height: 1.3; }
+    #recap-prompt.is-ready { border-color: var(--ink); background: linear-gradient(180deg, #FFF1B8 0%, #FFCF5A 100%); box-shadow: 0 3px 0 #131B40; color: var(--ink); font-size: 16px; font-weight: 900; line-height: 1.06; animation: recapTag 380ms cubic-bezier(.2, 1.9, .4, 1) backwards, bafPulseSoft 1.4s 380ms ease-in-out infinite; }
 
     #recap-paw { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; font-size: 30px; line-height: 40px; text-align: center; visibility: hidden; pointer-events: none; }
     #recap-paw.is-off { visibility: visible; animation: recapPaw 360ms cubic-bezier(.4, 0, .7, 1) both; }
@@ -1473,15 +1497,6 @@
     @keyframes juiceWord { 0% { transform: translate(var(--x), var(--y)) translate(-50%, -80%) scale(0.5); } 18% { transform: translate(var(--x), var(--y)) translate(-50%, -140%) scale(1.15); } 75% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) translate(-50%, -260%); opacity: 0; } }
     @keyframes juiceFly { from { transform: translate(var(--x), var(--y)); } 92% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0.6); opacity: 0; } }
 
-    /* The three on the go, small enough to ignore, in the corner of a climb */
-    .hud-missions { display: grid; gap: 3px; margin: 2px 0 0 2px; opacity: 0.88; }
-    .hud-missions > div { display: flex; align-items: center; gap: 3px; }
-    .hud-missions i { width: 15px; font-size: 11.5px; font-style: normal; line-height: 1; text-align: center; }
-    .hud-missions b { display: block; width: 40px; height: 8px; border: 1.8px solid var(--ink); border-radius: 999px; background: rgba(255, 253, 245, 0.85); overflow: hidden; }
-    .hud-missions .is-done b { background: #6FD16A; }
-    .hud-missions s { display: block; height: 100%; background: #6FD16A; transform-origin: 0 50%; transition: transform 0.25s ease-out; }
-    #hud.is-practice .hud-missions { display: none; }
-
     @media (prefers-reduced-motion: reduce) {
       .timer.is-ready b, .has-dot::before { animation: none; }
       #juice { display: none; }
@@ -1534,6 +1549,7 @@
       .go-missions { gap: 4px; }
       .go-mission { min-height: 24px; padding-top: 2px; padding-bottom: 2px; }
       .timer { height: 27px; }
+      .timer b { font-size: 13px; }
       .go-tiles .tile-icon { font-size: 16px; line-height: 1.1; }
     }
 
@@ -2244,7 +2260,7 @@
     .mm-reel { position: relative; flex: 1 1 0; min-width: 0; height: calc(var(--cell) * 2.3); border: 2.5px solid #26140A; border-radius: 11px; background: #FFFDF5; overflow: hidden; }
     .mm-reel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(74, 38, 14, 0.62) 0%, rgba(74, 38, 14, 0.12) 27%, rgba(74, 38, 14, 0) 38%, rgba(74, 38, 14, 0) 62%, rgba(74, 38, 14, 0.12) 73%, rgba(74, 38, 14, 0.62) 100%); }
     .mm-reel > div { will-change: transform; }
-    .mm-reel span { display: block; height: var(--cell); font-size: calc(var(--cell) * 0.66); line-height: var(--cell); text-align: center; }
+    .mm-reel span { display: block; height: var(--cell); background: center / auto 84% no-repeat; }
     .mm-reel.is-stop { animation: reelStop 240ms ease-out; }
     @keyframes reelStop { 30% { transform: translateY(6px); } 65% { transform: translateY(-3px); } }
     .mm-reel.is-match { background: linear-gradient(180deg, #FFE9A8 0%, #FFD85E 50%, #FFE9A8 100%); }
@@ -2876,13 +2892,13 @@
     }
 
     /* ---- House ---- */
-    #house-page {
+    #house-page, #visit-page {
       padding: 0;
       background: #BFE6F7;
       overflow: hidden;
     }
 
-    #house-canvas {
+    #house-canvas, #visit-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -2907,7 +2923,21 @@
 
     .house-bar-bottom {
       bottom: calc(var(--safe-bottom) + 12px);
+      flex-wrap: wrap;
       justify-content: center;
+      row-gap: 11px;
+    }
+
+    /* How far to the next room */
+    #house-next { flex: 0 0 100%; max-width: 372px; padding: 6px 12px 9px; border: 3px solid var(--ink); border-radius: 15px; background: linear-gradient(180deg, #FFFDF6 0%, #FFF0CC 100%); box-shadow: 0 4px 0 var(--ink); }
+    #house-next.is-hidden { display: none; }
+    .house-next-line { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 13.5px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
+    .house-next-line b::before { content: "\1F511\00A0"; }
+    .house-next-line span { color: var(--ink-soft); font-weight: 800; font-variant-numeric: tabular-nums; }
+    @media (max-width: 350px) {
+      .house-next-line { font-size: 12px; }
+      .house-title { padding: 6px 11px 7px !important; font-size: 13.5px !important; }
+      #deco-page .plaque-title { font-size: 15px; }
     }
 
     .house-bar-bottom .sb-btn {
@@ -2918,7 +2948,7 @@
 
     #btn-house-night { background: linear-gradient(180deg, #3D4C93 0%, #232C5C 100%); color: #FFF6DE; min-width: 104px; }
     #house-page.is-night #btn-house-night { background: linear-gradient(180deg, #DDF3FF 0%, #9BD7F5 100%); color: var(--ink); }
-    #house-page.is-night { background: #1B2450; }
+    #house-page.is-night, #visit-page.is-night { background: #1B2450; }
 
     .house-title {
       padding: 7px 16px 8px;
@@ -2931,6 +2961,131 @@
       white-space: nowrap;
       pointer-events: none;
     }
+
+    /* ---- Friends, and visiting them ---- */
+    .title-friends { background: linear-gradient(180deg, #FFFDF5 0%, #D6EBFF 100%); }
+    .friends-more { font-size: 18px; line-height: 0.7; }
+
+    /* No room for both on a short screen in a browser, and the banner is the way in to Friends */
+    @media (max-height: 700px) {
+      body.is-browser-mode #a2hs-banner:not(.is-dismissed) ~ .title-friends { display: none; }
+    }
+
+    #friends-page .page-card { background: linear-gradient(180deg, #FFFDF5 0%, #DDEFFF 100%); }
+    #friends-body { margin-right: -8px; padding: 1px 8px 4px 1px; }
+
+    .friend-list { display: flex; flex-direction: column; gap: 7px; }
+
+    .friend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 3px 11px 3px 8px;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      background: #FFFDF7;
+      color: var(--ink);
+      font-family: var(--font-storybook);
+      text-align: left;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    .friend-row:active { transform: translateY(1px); }
+    .friend-row.is-me { background: linear-gradient(180deg, #FFF6CF 0%, #FFE48F 100%); }
+    .friend-row canvas { flex: 0 0 auto; width: 46px; height: 54px; }
+
+    .friend-place {
+      flex: 0 0 auto;
+      min-width: 27px;
+      height: 27px;
+      padding: 0 3px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #F3EADA;
+      font-size: 13.5px;
+      font-weight: 900;
+      line-height: 23px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .friend-row.is-top1 .friend-place { background: #FFD15C; }
+    .friend-row.is-top2 .friend-place { background: #D5DFEA; }
+    .friend-row.is-top3 .friend-place { background: #EDB07E; }
+
+    .friend-who { flex: 1 1 auto; min-width: 0; }
+    .friend-who b { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
+    .friend-who i { flex: 0 0 auto; padding: 1px 7px 2px; border-radius: 999px; background: var(--ink); color: #FFF6DE; font-size: 10.5px; font-style: normal; line-height: 1.2; }
+    .friend-who small { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 700; line-height: 1.2; color: var(--ink-soft); }
+    .friend-best { flex: 0 0 auto; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 350px) {
+      .friend-row { gap: 6px; padding-left: 6px; padding-right: 9px; }
+      .friend-row canvas { width: 40px; }
+      .friend-who b { flex-wrap: wrap; gap: 1px 5px; font-size: 14px; }
+      .friend-who small span { display: none; }
+      .friend-best { font-size: 13.5px; }
+    }
+
+    .friends-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
+    .friends-foot .sb-btn { padding: 8px 6px 9px; border-width: 2.5px; border-radius: 14px; font-size: 13.5px; box-shadow: 0 3.5px 0 var(--ink); }
+
+    .friends-scene { display: flex; justify-content: center; border-radius: 18px; background: linear-gradient(180deg, #CFEBFB 0%, #EAF6DC 100%); }
+    .friends-scene canvas { width: 88px; height: 92px; }
+    .friends-title { margin: 12px 0 0; font-size: 19px; font-weight: 900; line-height: 1.15; text-align: center; }
+    .friends-text { margin: 6px 4px 0; font-size: 14px; font-weight: 700; line-height: 1.35; text-align: center; color: var(--ink-soft); }
+    .friends-note { margin: 10px 4px 0; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; color: var(--ink-soft); }
+    .friends-error { min-height: 19px; margin: 5px 4px 6px; font-size: 13.5px; font-weight: 800; line-height: 1.35; text-align: center; color: #A8382A; }
+    .friends-form { display: flex; flex-direction: column; }
+    .friends-form .sb-btn + .sb-btn { margin-top: 9px; }
+
+    /* 17px or more, or an iPhone zooms the whole game in when it's tapped */
+    .friends-input {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 14px 11px;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--font-storybook);
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      -webkit-user-select: text;
+      user-select: text;
+      touch-action: manipulation;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .friends-input::placeholder { color: #A08B78; }
+    .friends-input:focus { outline: 3px solid #5C7CE5; outline-offset: 2px; }
+
+    .visit-balance { width: 38px; }
+
+    .visit-card {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      max-width: 372px;
+      height: 98px;
+      padding: 7px 12px 7px 8px;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      background: linear-gradient(180deg, #FFFDF6 0%, #FFF0CC 100%);
+      box-shadow: 0 4px 0 var(--ink);
+      text-align: left;
+    }
+
+    .visit-face { align-self: stretch; border-radius: 13px; background: linear-gradient(180deg, #DDF1FB 0%, #F9EFCF 100%); overflow: hidden; }
+    .visit-face canvas { display: block; width: 78px; height: 78px; }
+    .visit-info { min-width: 0; }
+    .visit-info p { margin: 2px 0 0; font-size: 12.5px; font-weight: 700; line-height: 1.22; color: var(--ink-soft); }
 
     /* ---- Furniture shop ---- */
     #deco-page .boutique-card {
@@ -2996,7 +3151,14 @@
       margin-bottom: 7px;
     }
 
-    #deco-pills .form-pill { padding: 4px 6px; }
+    #deco-pills .form-pill { position: relative; padding: 4px 6px; }
+
+    /* A room that hasn't opened yet: they can look, but not buy */
+    #deco-pills .form-pill.is-shut:not(.is-active) { background: #D9D2C4; color: var(--ink-soft); }
+    #deco-pills .form-pill.is-shut::after { content: "\1F512"; position: absolute; top: -9px; right: -4px; font-size: 11px; line-height: 1; }
+    #deco-lock { display: none; position: absolute; z-index: 2; top: 9px; left: 50%; padding: 4px 13px 5px; border: 2.5px solid var(--ink); border-radius: 999px; background: linear-gradient(180deg, #FFF1B8 0%, #FFCF5A 100%); color: var(--ink); font-size: 13.5px; font-weight: 900; white-space: nowrap; transform: translateX(-50%); }
+    #deco-page.is-shut #deco-lock { display: block; }
+    #deco-page.is-shut #deco-canvas { opacity: 0.5; }
 
     .deco-counter {
       flex: 0 0 auto;
@@ -3557,7 +3719,6 @@
     }
 
     #coach { margin-top: 10px; }
-    #hud.is-practice #form-timer.is-hidden { display: none; }
     #coach.is-fresh { animation: bafCoachIn 300ms cubic-bezier(.22, 1.4, .36, 1); }
 
     @keyframes bafCoachIn {
@@ -3853,13 +4014,19 @@ if ('serviceWorker' in navigator) {
 
         <div class="title-actions">
           <div id="a2hs-banner">
-            <span>📲 Add to Home Screen for full-screen app &amp; permanent saves</span>
+            <span>📲 Add to Home Screen to play with friends, full screen, with permanent saves</span>
             <button type="button" id="btn-a2hs-dismiss" aria-label="Dismiss tip">&times;</button>
           </div>
 
           <button type="button" class="title-today" id="btn-missions-title">
             <span class="today-part"><span aria-hidden="true">🎯</span> Missions <span class="today-pips" id="title-pips" aria-hidden="true"></span></span>
             <span class="today-part"><span id="title-rank"></span> <span class="today-pips" aria-hidden="true"><i class="is-rank"><b id="title-rank-fill"></b></i></span></span>
+            <span class="new-badge tile-new">NEW!</span>
+          </button>
+
+          <button type="button" class="title-today title-friends" id="btn-friends-title">
+            <span class="today-part"><span aria-hidden="true">🏆</span> Friends</span>
+            <span class="today-part"><span id="title-friends"></span><span class="friends-more" aria-hidden="true">›</span></span>
             <span class="new-badge tile-new">NEW!</span>
           </button>
 
@@ -3924,52 +4091,47 @@ if ('serviceWorker' in navigator) {
               <svg class="life-heart" style="display:none" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.7-9.2-9.5A5.3 5.3 0 0 1 12 6.2a5.3 5.3 0 0 1 9.2 4.8c-1.7 4.8-9.2 9.5-9.2 9.5z"/></svg>
               <svg class="life-heart" style="display:none" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.7-9.2-9.5A5.3 5.3 0 0 1 12 6.2a5.3 5.3 0 0 1 9.2 4.8c-1.7 4.8-9.2 9.5-9.2 9.5z"/></svg>
             </div>
-            <div class="hud-missions" id="hud-missions" aria-hidden="true"><div><i></i><b><s></s></b></div><div><i></i><b><s></s></b></div><div><i></i><b><s></s></b></div></div>
           </div>
 
-          <div class="hud-right-cluster">
-            <div class="sb-pill hud-berry-pill" title="Berries this climb (berries in total)">
-              <svg class="berry-svg" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="13.5" r="8" fill="#5C7CE5" stroke="#4A2E1B" stroke-width="2.3"/>
-                <ellipse cx="9.2" cy="10.8" rx="2.3" ry="1.5" transform="rotate(-25 9.2 10.8)" fill="#A9C1FF"/>
-                <path d="M9.5 6.2L12 3.2l2.5 3" fill="none" stroke="#4A2E1B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M12 6c2.2-2.6 5.5-2.5 6.4-1.2-1.4 1.8-3.6 2.6-6.4 1.2z" fill="#6FD16A" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/>
-              </svg>
-              <span id="hud-run-berries">0</span>
-              <span class="hud-berry-wallet" id="hud-total-berries">(0)</span>
+          <div class="hud-right-column">
+            <div class="hud-right-cluster">
+              <div class="sb-pill hud-berry-pill" title="Berries this climb (berries in total)">
+                <svg class="berry-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="13.5" r="8" fill="#5C7CE5" stroke="#4A2E1B" stroke-width="2.3"/>
+                  <ellipse cx="9.2" cy="10.8" rx="2.3" ry="1.5" transform="rotate(-25 9.2 10.8)" fill="#A9C1FF"/>
+                  <path d="M9.5 6.2L12 3.2l2.5 3" fill="none" stroke="#4A2E1B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 6c2.2-2.6 5.5-2.5 6.4-1.2-1.4 1.8-3.6 2.6-6.4 1.2z" fill="#6FD16A" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+                <span id="hud-run-berries">0</span>
+                <span class="hud-berry-wallet" id="hud-total-berries">(0)</span>
+              </div>
+              <button type="button" class="sb-icon-btn" id="btn-mute-hud" aria-label="Toggle sound" title="Sound">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 5L6 9H3v6h3l5 4V5z" fill="#FFE6A8"/>
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                  <path d="M18.8 5.8a9 9 0 0 1 0 12.4"/>
+                </svg>
+              </button>
+              <button type="button" class="sb-icon-btn" id="btn-pause" aria-label="Pause" title="Pause">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="#FFD466"/>
+                  <rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="#FFD466"/>
+                </svg>
+              </button>
             </div>
-            <button type="button" class="sb-icon-btn" id="btn-mute-hud" aria-label="Toggle sound" title="Sound">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 5L6 9H3v6h3l5 4V5z" fill="#FFE6A8"/>
-                <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
-                <path d="M18.8 5.8a9 9 0 0 1 0 12.4"/>
-              </svg>
-            </button>
-            <button type="button" class="sb-icon-btn" id="btn-pause" aria-label="Pause" title="Pause">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-                <rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="#FFD466"/>
-                <rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="#FFD466"/>
-              </svg>
-            </button>
-          </div>
-        </div>
 
-        <div id="form-timer" class="is-hidden" data-form="redpanda">
-          <div class="form-timer-body">
-            <div class="form-timer-meta">
+            <div id="form-timer" class="is-hidden" data-form="redpanda">
               <span id="form-timer-name">Pobble</span>
-              <span class="level-tag" id="form-timer-level">Level 1</span>
-            </div>
-            <div class="form-timer-track">
-              <div id="form-timer-fill"></div>
+              <span class="level-tag" id="form-timer-level" title="Level">1</span>
+              <div class="form-timer-track"><div id="form-timer-fill"></div></div>
+              <span id="kiwi-save-badge" class="is-hidden" title="Rescue hops left">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 20s-7-4.5-8.5-9A5 5 0 0 1 12 6.5 5 5 0 0 1 20.5 11C19 15.5 12 20 12 20z" fill="#FF7B89" stroke="#4A2E1B" stroke-width="2.2" stroke-linejoin="round"/>
+                </svg>
+                <span id="kiwi-save-text">Save</span>
+              </span>
             </div>
           </div>
-          <span id="kiwi-save-badge" class="is-hidden" title="Rescue hops left">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 20s-7-4.5-8.5-9A5 5 0 0 1 12 6.5 5 5 0 0 1 20.5 11C19 15.5 12 20 12 20z" fill="#FF7B89" stroke="#4A2E1B" stroke-width="2.2" stroke-linejoin="round"/>
-            </svg>
-            <span id="kiwi-save-text">Save</span>
-          </span>
         </div>
 
         <!-- A mission finished mid-climb -->
@@ -4033,6 +4195,7 @@ if ('serviceWorker' in navigator) {
       <div id="pause-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Paused">
         <div class="sb-card modal-card">
           <h2 class="modal-title">Cozy Break</h2>
+          <div class="go-missions" id="pause-missions" role="group" aria-label="Missions"></div>
           <div class="modal-actions">
             <button type="button" class="sb-btn sb-btn-play" id="btn-resume">▶ Resume Climb</button>
           </div>
@@ -4216,6 +4379,10 @@ if ('serviceWorker' in navigator) {
           <div class="sb-pill" title="Berries"><svg class="berry-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8" fill="#5C7CE5" stroke="#4A2E1B" stroke-width="2.3"/><ellipse cx="9.2" cy="10.8" rx="2.3" ry="1.5" transform="rotate(-25 9.2 10.8)" fill="#A9C1FF"/><path d="M9.5 6.2L12 3.2l2.5 3" fill="none" stroke="#4A2E1B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6c2.2-2.6 5.5-2.5 6.4-1.2-1.4 1.8-3.6 2.6-6.4 1.2z" fill="#6FD16A" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-berries>0</span></div>
         </div>
         <div class="house-bar house-bar-bottom">
+          <div id="house-next" class="is-hidden" role="status">
+            <div class="house-next-line"><b id="house-next-name"></b><span id="house-next-left"></span></div>
+            <div class="goal-track"><div class="goal-fill" id="house-next-fill"></div></div>
+          </div>
           <button type="button" class="sb-btn" id="btn-house-night">🌙 Night</button>
           <button type="button" class="sb-btn sb-btn-honey" id="btn-house-deco">🛋️ Furniture Shop</button>
         </div>
@@ -4241,7 +4408,7 @@ if ('serviceWorker' in navigator) {
             <div class="boutique-wallet-pill" title="Berries"><svg class="berry-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8" fill="#5C7CE5" stroke="#4A2E1B" stroke-width="2.3"/><ellipse cx="9.2" cy="10.8" rx="2.3" ry="1.5" transform="rotate(-25 9.2 10.8)" fill="#A9C1FF"/><path d="M9.5 6.2L12 3.2l2.5 3" fill="none" stroke="#4A2E1B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6c2.2-2.6 5.5-2.5 6.4-1.2-1.4 1.8-3.6 2.6-6.4 1.2z" fill="#6FD16A" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-berries>0</span></div>
             <button type="button" class="boutique-close-btn" data-close-page aria-label="Close shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
-          <div class="shop-window-stage"><div id="deco-xp"><span class="level-tag" id="deco-level">Level 1</span><div class="xp-track"><div class="xp-fill" id="deco-xp-fill"></div><span class="xp-text" id="deco-xp-text"></span></div></div><canvas id="deco-canvas" aria-hidden="true"></canvas></div>
+          <div class="shop-window-stage"><div id="deco-lock"></div><div id="deco-xp"><span class="level-tag" id="deco-level">Level 1</span><div class="xp-track"><div class="xp-fill" id="deco-xp-fill"></div><span class="xp-text" id="deco-xp-text"></span></div></div><canvas id="deco-canvas" aria-hidden="true"></canvas></div>
           <div id="deco-pills" role="tablist" aria-label="Choose a room">
             <button type="button" class="form-pill" data-room="house">House</button>
             <button type="button" class="form-pill" data-room="bear">Bob</button>
@@ -4281,6 +4448,36 @@ if ('serviceWorker' in navigator) {
             <button type="button" class="sb-icon-btn" data-close-page aria-label="Close stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
           <div class="page-scroll" id="stats-body"></div>
+        </div>
+      </div>
+
+      <!-- ==================== FRIENDS ==================== -->
+      <div id="friends-page" class="modal-backdrop page is-hidden" role="dialog" aria-modal="true" aria-label="Friends">
+        <div class="sb-card page-card">
+          <div class="page-head">
+            <div class="page-head-text"><h2>Friends</h2><p id="friends-sub"></p></div>
+            <button type="button" class="sb-icon-btn" data-close-page aria-label="Close friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+          <div class="page-scroll" id="friends-body"></div>
+        </div>
+      </div>
+
+      <!-- ==================== VISITING A FRIEND'S HOUSE ==================== -->
+      <div id="visit-page" class="modal-backdrop page is-hidden" role="dialog" aria-modal="true" aria-labelledby="visit-title">
+        <canvas id="visit-canvas" aria-label="A friend's house, cut away. Tap a room to see who lives there."></canvas>
+        <div class="house-bar house-bar-top">
+          <button type="button" class="sb-icon-btn" data-close-page aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+          <div class="house-title" id="visit-title"></div>
+          <span class="visit-balance" aria-hidden="true"></span>
+        </div>
+        <div class="house-bar house-bar-bottom">
+          <div class="visit-card">
+            <div class="visit-face"><canvas id="visit-face" aria-hidden="true"></canvas></div>
+            <div class="visit-info" role="status" aria-live="polite">
+              <div class="level-head"><div class="level-name" id="visit-name"></div><span class="level-tag" id="visit-tag"></span></div>
+              <div id="visit-lines"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -4587,7 +4784,7 @@ if ('serviceWorker' in navigator) {
       duration: 10.0,
       style: 'plush',
       skillTitle: '2.2x Mega-Bound & Antler Ram',
-      skillDesc: 'Leaps 2.2x higher and velvet antlers smash bees, owls, and storm clouds safely from ANY direction!'
+      skillDesc: 'Leaps 2.2x higher and velvet antlers smash bees, rainclouds, and owls safely from ANY direction!'
     }
   };
 
@@ -12278,6 +12475,111 @@ if ('serviceWorker' in navigator) {
     ctx.stroke();
   }
 
+  // A long wing with three big feathers, for swooping. The shoulder is at 0, 0
+  function paintOwlSwoopWing(ctx, r) {
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.12, -r * 0.10);
+    ctx.bezierCurveTo(r * 0.30, -r * 0.62, r * 0.92, -r * 0.92, r * 1.56, -r * 0.84);
+    ctx.quadraticCurveTo(r * 1.62, -r * 0.52, r * 1.24, -r * 0.42);
+    ctx.quadraticCurveTo(r * 1.30, -r * 0.14, r * 0.88, -r * 0.10);
+    ctx.quadraticCurveTo(r * 0.88, r * 0.18, r * 0.46, r * 0.16);
+    ctx.quadraticCurveTo(r * 0.20, r * 0.42, -r * 0.12, r * 0.26);
+    ctx.closePath();
+    var grad = ctx.createLinearGradient(0, r * 0.3, r * 1.4, -r * 0.8);
+    grad.addColorStop(0, '#8C644B');
+    grad.addColorStop(1, '#6B4835');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(246, 234, 215, 0.5)';
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(r * 0.44, -r * 0.28); ctx.lineTo(r * 1.16, -r * 0.60);
+    ctx.moveTo(r * 0.30, -r * 0.06); ctx.lineTo(r * 0.80, -r * 0.26);
+    ctx.stroke();
+  }
+
+  // Mid-swoop: leaning into it, wings out, with the air rushing past
+  function drawOwlSwoop(ctx, r, time, haz) {
+    var dir = haz.vx < 0 ? -1 : 1;
+    var fall = Math.atan2(haz.vy || 0, Math.abs(haz.vx) || 1);
+    ctx.scale(dir, 1);
+
+    ctx.save();
+    ctx.rotate(fall);
+    ctx.strokeStyle = 'rgba(255, 248, 224, 0.6)';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (var i = -1; i <= 1; i++) {
+      var back = -r * (1.75 + 0.25 * Math.sin(time * 21 + i * 2));
+      ctx.moveTo(back, i * r * 0.62);
+      ctx.lineTo(back - r * (i ? 0.8 : 1.3), i * r * 0.62);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.rotate(fall * 0.6);
+    for (var s = -1; s <= 1; s += 2) {
+      ctx.save();
+      ctx.translate(s * r * 0.62, -r * 0.12);
+      ctx.scale(s, 1);
+      ctx.rotate(Math.sin(time * 17) * 0.13);
+      drawSprite(ctx, 'owlSwoop' + r, r * 0.35, r * 1.15, r * 2.2, r * 1.7, paintOwlSwoopWing, r);
+      ctx.restore();
+    }
+    drawSprite(ctx, 'owl' + r, r * 1.1, r * 1.2, r * 2.2, r * 2.4, paintOwlBody, r);
+  }
+
+  // "Owl coming!": a badge at the edge of the screen, and dashes running along the way it'll go. They're
+  // coral with a dark edge, as anything small and pale is lost among the stars up there.
+  function drawOwlWarning(ctx, haz, time) {
+    var alpha = ctx.globalAlpha;
+    var trail = haz.trail || [];
+    ctx.lineCap = 'round';
+    for (var i = 0; i < trail.length - 1; i++) {
+      var p = trail[i];
+      var q = trail[i + 1];
+      var run = 0.5 + 0.5 * Math.sin(time * 13 - i * 0.75);
+      ctx.globalAlpha = alpha * (0.55 + 0.45 * run);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + (q.x - p.x) * 0.42, p.y + (q.y - p.y) * 0.42);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 8 + run * 1.5;
+      ctx.stroke();
+      ctx.strokeStyle = '#FF8FA3';
+      ctx.lineWidth = 4 + run * 1.5;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = alpha;
+
+    var pop = 1 + 0.12 * Math.sin(time * 13);
+    ctx.scale(pop, pop);
+    ctx.fillStyle = '#FFF6DC';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#E8526A';
+    ctx.beginPath();
+    ctx.moveTo(-3.6, -10.5);
+    ctx.quadraticCurveTo(0, -13, 3.6, -10.5);
+    ctx.lineTo(2, 3);
+    ctx.quadraticCurveTo(0, 4.6, -2, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 8.6, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   function drawOwl(ctx, r, time) {
     var flap = Math.sin(time * 9.5) * 0.32;
 
@@ -12310,7 +12612,7 @@ if ('serviceWorker' in navigator) {
   }
 
   function paintStormCloud(ctx, r) {
-    // Fluffy slate-blue storm cloud puff centered tightly inside radius r (matches bee & owl!)
+    // Fluffy slate-blue storm cloud puff centered tightly inside radius r
     ctx.beginPath();
     ctx.moveTo(-r * 0.72, r * 0.50);
     ctx.bezierCurveTo(-r * 0.98, r * 0.48, -r * 0.96, -r * 0.12, -r * 0.58, -r * 0.14);
@@ -12383,11 +12685,26 @@ if ('serviceWorker' in navigator) {
   }
 
   function drawStorm(ctx, r, time) {
-    ctx.translate(0, Math.sin(time * 5.2) * 1.2);
+    var baseAlpha = ctx.globalAlpha;
+
+    // A light shower underneath, fading away before it gets anywhere. Only for show
+    ctx.strokeStyle = '#A9D2FF';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    for (var d = 0; d < 6; d++) {
+      var fall = (time * 1.5 + d * 0.39) % 1;
+      var dx = (d - 2.5) * r * 0.25;
+      var dy = r * (0.45 + fall * 0.95);
+      ctx.globalAlpha = baseAlpha * 0.85 * Math.sin(Math.PI * fall);
+      ctx.beginPath();
+      ctx.moveTo(dx, dy);
+      ctx.lineTo(dx - 1.5, dy + r * 0.24);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = baseAlpha;
 
     // Crackling tiny golden spark bolts tucked tightly inside hazard radius r
     var flicker = 0.5 + 0.5 * Math.sin(time * 18);
-    var baseAlpha = ctx.globalAlpha;
     for (var b = -1; b <= 1; b += 2) {
       var pulse = b === -1 ? flicker : 1 - flicker * 0.7;
       if (pulse < 0.25) continue;
@@ -12408,6 +12725,12 @@ if ('serviceWorker' in navigator) {
 
     ctx.save();
     ctx.translate(screenX, screenY);
+    if (haz.wait > 0) {
+      drawOwlWarning(ctx, haz, t);
+      ctx.restore();
+      return;
+    }
+    if (haz.fade !== undefined) ctx.globalAlpha *= haz.fade;
 
     if (haz.bonked) {
       ctx.rotate((haz.spin || 0));
@@ -12429,7 +12752,8 @@ if ('serviceWorker' in navigator) {
       ctx.scale(flip, 1);
       drawBee(ctx, r, t);
     } else if (haz.type === 'owl') {
-      drawOwl(ctx, r, t);
+      if (haz.flown !== undefined) drawOwlSwoop(ctx, r, t, haz);
+      else drawOwl(ctx, r, t);
     } else {
       drawStorm(ctx, r, t);
     }
@@ -12472,6 +12796,7 @@ if ('serviceWorker' in navigator) {
   var HW = 390, HH = 570;
   var ROOMS = ['bear', 'redpanda', 'pigeon', 'kiwi', 'deer'];
   var night = false; // set by whichever of drawHouse / drawRoom / drawIcon is running
+  var shut = {};     // rooms that haven't opened yet, and what their padlock says. Set by drawHouse
 
   // ───────────────────────── drawing helpers ─────────────────────────
   // lw: undefined = normal ink outline, 0 = none
@@ -15952,6 +16277,51 @@ if ('serviceWorker' in navigator) {
     c.restore();
   }
 
+  // A room that hasn't opened yet: dark, dusty and boarded up, with a tag saying when it will
+  function boardUp(c, tag) {
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    c.fillStyle = night ? 'rgba(16, 14, 40, 0.74)' : 'rgba(48, 32, 44, 0.76)';
+    c.fillRect(0, 0, RW, RH);
+    // cobwebs in the bottom corners, clear of the attic's sloping ones
+    [1, -1].forEach(function (d) {
+      c.save();
+      c.translate(d > 0 ? 0 : RW, RH - 4);
+      c.scale(d, -1);
+      L(c, 'M0 0L34 7M0 0L27 20M0 0L9 32M0 13Q9 13 13 10Q16 6 15 3M0 24Q14 24 20 15Q25 9 25 5', 1.1, 'rgba(255, 246, 224, 0.42)');
+      c.restore();
+    });
+    [-0.19, 0.17].forEach(function (rot, i) {
+      at(c, 90, 58 + i * 4, 1, rot, function () {
+        R(c, -78, -8.5, 156, 17, 2, i ? '#C98A55' : '#B97B46', 1.9);
+        c.fillStyle = 'rgba(255, 255, 255, 0.24)';
+        c.fillRect(-76, -7, 152, 1.8);
+        L(c, 'M-60 1.6H-26M20 -1.6H58M-8 3.6H12', 0.9, 'rgba(90, 52, 24, 0.5)');
+        [-70, 70].forEach(function (x) { O(c, x, 0, 2.3, 2.3, '#E4E7EC', 1.1); });
+      });
+    });
+    // padlock
+    c.beginPath();
+    c.arc(90, 46, 11.5, Math.PI, 0);
+    c.lineTo(101.5, 56);
+    c.moveTo(78.5, 46);
+    c.lineTo(78.5, 56);
+    c.lineWidth = 8.4; c.strokeStyle = INK; c.stroke();
+    c.lineWidth = 4.8; c.strokeStyle = '#D5DAE2'; c.stroke();
+    R(c, 71, 51, 38, 29, 6, '#FFC94F', 2);
+    R(c, 74, 54, 32, 5, 2.5, 'rgba(255, 255, 255, 0.45)', 0);
+    O(c, 90, 64, 4, 4, INK, 0);
+    R(c, 88.2, 65, 3.6, 9, 1.6, INK, 0);
+    // tag
+    c.font = '900 19px ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    var m = c.measureText(tag), w = ((m && m.width) || tag.length * 10) + 22;
+    R(c, 90 - w / 2, 88, w, 27, 13.5, '#FFF8E6', 2);
+    c.fillStyle = INK;
+    c.fillText(tag, 90, 102.4);
+  }
+
   // The whole still picture
   function paintHouse(c, placed, berries) {
     c.lineJoin = 'round';
@@ -15979,6 +16349,7 @@ if ('serviceWorker' in navigator) {
       inRoom(c, key, function () {
         paintRoomStill(c, key, placed, berries);
         roomShade(c, key === 'kiwi' || key === 'store' ? 0.6 : 1);
+        if (shut[key]) boardUp(c, shut[key]);
       });
     })(ORDER[i]);
     c.lineJoin = 'round';
@@ -16102,9 +16473,11 @@ if ('serviceWorker' in navigator) {
     if (!ctx) return;
     var o = opts || {}, placed = o.placed || {}, t = o.time || 0, n = o.berries || 0, i;
     night = !!o.night;
+    shut = o.shut || {};
     var sc = bakeScale(o.pxScale, 4);
     var key = 'house|' + sc + '|' + (night ? 'night|' : '') + storeBucket(n) + '|' + placedKey('house', placed);
     for (i = 0; i < ROOMS.length; i++) key += placedKey(ROOMS[i], placed);
+    for (i = 0; i < ORDER.length; i++) if (shut[ORDER[i]]) key += '|' + ORDER[i] + shut[ORDER[i]];
     var b = o.bounce, tapped = b && RECTS[b.room] ? b.room : null;
     var near = tapped ? null : closeUp(ctx, sc, key, placed, n);
     var img = near ? null : bake(key, HW, HH, sc, function (c) { paintHouse(c, placed, n); });
@@ -16130,6 +16503,7 @@ if ('serviceWorker' in navigator) {
   }
 
   function houseRoom(c, key, placed, t, n, gear, pose) {
+    if (shut[key]) return;    // nobody home
     inRoom(c, key, function () {
       liveLayer(c, key, placed, t, 'live', n);
       if (ROOMS.indexOf(key) !== -1) animal(c, key, t, gearFor(gear, key), pose || (night ? sleepPose(key, t) : null), 0.92);
@@ -16848,7 +17222,7 @@ if ('serviceWorker' in navigator) {
 /**
  * Bob and Friends - Missions
  * The rules for the three missions on the go, the stamp card they fill and the card of climbing
- * days. A finished one keeps its place until the next climb begins, so three is the most anyone can
+ * days. A finished one keeps its place until its climb is over, so three is the most anyone can
  * finish in one. Nothing here is saved or drawn: BAF.Storage keeps a player's own missions, engine.js
  * says what happens in a climb, and audio_ui.js, recap.js and home_ui.js show it all.
  *
@@ -16955,7 +17329,7 @@ if ('serviceWorker' in navigator) {
     },
     bonk: {
       icon: '\uD83D\uDCA5', pay: 30, from: 18000, only: ['any', 'bee', 'owl'],
-      fromOnly: { owl: 25000 },
+      fromOnly: { owl: 35000 },   // they start at 22,000m, and each one only gives you the one chance
       target: function (pal, f) { return Math.round(f === 'any' ? Math.max(3, Math.min(10, pal.best / 8000)) * between(0.7, 1.1) : (f === 'owl' ? 2 : between(2, 4))); },
       text: function (m) { return 'Bonk ' + m.n + ' ' + (FOES[m.f] || 'baddies'); }
     },
@@ -17159,6 +17533,368 @@ if ('serviceWorker' in navigator) {
 })();
 
 </script>
+<script data-module="online.js">
+/**
+ * Bob and Friends - Online
+ * The one shared group: everyone who joins can see everyone else's best climb, house and animals.
+ * This file does the talking to Supabase; friends.js shows it, and engine.js draws the lines in the sky.
+ *
+ * The game never waits for any of this. What was last seen is kept on the phone, so the board and
+ * the lines still work with no signal, and anything new is sent the next time there is some.
+ *
+ * It keeps its own record, apart from the save: nothing here can harm a player's progress.
+ */
+(function () {
+  'use strict';
+
+  var BAF = (window.BAF = window.BAF || {});
+
+  // The address and the public key. This key is made to be seen: what it can reach is decided by
+  // the rules in supabase/setup.sql. The secret key must never be put in the game.
+  var SERVER = 'https://sasolhrgtkdqqycthoki.supabase.co';
+  var PUBLIC_KEY = 'sb_publishable_H6MokDcYuwybc-5h0eRTnw_kI03t9qA';
+
+  var STORE_KEY = 'bob_and_friends_online_v1';
+  var TIMEOUT_MS = 12000;
+  var LIST_EVERY_MS = 60 * 1000;   // the board isn't fetched again sooner than this, unless it's being looked at
+  var MOST_PLAYERS = 100;
+  var NICKNAME = /^[\p{L}\p{N}][\p{L}\p{N} .'_-]{0,12}[\p{L}\p{N}]$/u;
+  var FORMS = ['bear', 'redpanda', 'pigeon', 'kiwi', 'deer'];
+
+  // ---- what's kept on the phone ----
+  //   id, access, refresh, until   this player's sign-in, made for them when they join
+  //   name                         their nickname, once they're in the group
+  //   sent                         what everyone else can see of them now, to tell when there's news
+  //   list, listAt                 the board as last seen
+  //   leaving                      asked to go, but there was no signal to say so
+  //   seen                         they've looked at the Friends page
+  var me = {};
+  var canKeep = false;
+  try {
+    me = JSON.parse(window.localStorage.getItem(STORE_KEY)) || {};
+    window.localStorage.setItem(STORE_KEY, JSON.stringify(me));
+    canKeep = true;
+  } catch (e) {}
+
+  function keep() {
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(me)); } catch (e) {}
+  }
+
+  function forgetMe() {
+    me = { seen: me.seen };
+    keep();
+    changed();
+  }
+
+  var listeners = [];
+  function changed() { listeners.forEach(function (fn) { fn(); }); }
+
+  // ---- talking to the server ----
+  // Failures come back as an Error whose `why` is one of:
+  //   offline   no signal, or the server's away: worth trying again later
+  //   taken     someone has that nickname
+  //   gone      this player isn't in the group any more
+  //   refused   anything else
+  function fail(why, code) {
+    var e = new Error(why);
+    e.why = why;
+    e.code = code || '';
+    return e;
+  }
+
+  function send(method, path, body, token, prefer) {
+    var stop = new AbortController();
+    var timer = window.setTimeout(function () { stop.abort(); }, TIMEOUT_MS);
+    var headers = { apikey: PUBLIC_KEY, 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    if (prefer) headers.Prefer = prefer;
+    return fetch(SERVER + path, {
+      method: method, headers: headers, signal: stop.signal, cache: 'no-store',
+      body: body === undefined ? undefined : JSON.stringify(body)
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { throw fail('offline'); }
+        if (res.ok) return data;
+        var code = String((data && (data.code || data.error_code)) || res.status);
+        if (data && data.error_code) code = data.error_code;
+        if (code === '23505') throw fail(/players_pkey/.test(data.message) ? 'already' : 'taken', code);
+        throw fail(res.status >= 500 || res.status === 429 ? 'offline' : 'refused', res.status === 401 ? 'token' : code);
+      });
+    }, function () {
+      throw fail('offline');
+    }).finally(function () { window.clearTimeout(timer); });
+  }
+
+  function signedIn(data) {
+    if (!data || !data.access_token || !data.user) throw fail('offline');
+    me.id = data.user.id;
+    me.access = data.access_token;
+    me.refresh = data.refresh_token;
+    me.until = Date.now() + (Number(data.expires_in) || 3600) * 1000;
+    keep();
+    return me.access;
+  }
+
+  function signUp() { return send('POST', '/auth/v1/signup', { data: {} }).then(signedIn); }
+
+  // Only these mean the sign-in is really finished with. Anything else might come right by itself,
+  // and a sign-in thrown away can never be got back.
+  var FINISHED = ['refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired', 'user_not_found'];
+
+  var renewing = null;
+  function token(fresh) {
+    if (!me.refresh) return Promise.reject(fail('gone'));
+    if (!fresh && me.access && me.until - Date.now() > 60 * 1000) return Promise.resolve(me.access);
+    if (!renewing) {
+      renewing = send('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: me.refresh }).then(signedIn, function (e) {
+        if (FINISHED.indexOf(e.code) === -1) throw e.why === 'refused' ? fail('offline', e.code) : e;
+        forgetMe();
+        throw fail('gone');
+      }).finally(function () { renewing = null; });
+    }
+    return renewing;
+  }
+
+  function asMe(method, path, body, prefer) {
+    return token().then(function (t) {
+      return send(method, path, body, t, prefer).catch(function (e) {
+        if (e.code !== 'token') throw e;
+        return token(true).then(function (t2) { return send(method, path, body, t2, prefer); });
+      });
+    });
+  }
+
+  // ---- what everyone else gets to see ----
+  function clip(n, most) { return Math.max(0, Math.min(most, Math.floor(Number(n) || 0))); }
+
+  function myProfile() {
+    var S = BAF.Storage;
+    var save = S.load();
+    var look = { gear: {}, levels: {}, decor: save.decorPlaced.slice().sort(), night: save.night ? 1 : 0, berries: clip(save.totalBlueberries, 1e9) };
+    FORMS.forEach(function (f) {
+      look.gear[f] = [save.equippedHats[f], save.equippedOutfits[f]];
+      look.levels[f] = S.getLevel(f).level;
+    });
+    return { best: clip(save.highScore, 1e7), distance: clip(save.stats.distance, 1e9), look: look };
+  }
+
+  // Blueberries come and go all the time, so on their own they aren't news
+  function news(p) {
+    var look = Object.assign({}, p.look);
+    delete look.berries;
+    return JSON.stringify([p.best, p.distance, look]);
+  }
+
+  // Someone else's profile, made safe to draw: only things this version of the game knows about
+  function readPlayer(row) {
+    if (!row || typeof row.nickname !== 'string') return null;
+    var look = row.look && typeof row.look === 'object' ? row.look : {};
+    var gear = look.gear || {};
+    var levels = look.levels || {};
+    var out = {
+      id: String(row.id), name: row.nickname.slice(0, 14),
+      best: clip(row.best, 1e7), distance: clip(row.distance, 1e9),
+      gear: {}, levels: {}, placed: {}, night: Boolean(look.night), berries: clip(look.berries, 1e9)
+    };
+    FORMS.forEach(function (f) {
+      var worn = Array.isArray(gear[f]) ? gear[f] : [];
+      out.gear[f] = { hatId: known('hats', f, worn[0]), outfitId: known('outfits', f, worn[1]) };
+      out.levels[f] = Math.max(1, clip(levels[f], 10));
+    });
+    (Array.isArray(look.decor) ? look.decor : []).forEach(function (id) {
+      if (typeof id === 'string' && BAF.House.get(id)) out.placed[id] = true;
+    });
+    return out;
+  }
+
+  function known(kind, form, id) {
+    return BAF.WARDROBE[kind][form].some(function (i) { return i.id === id; }) ? id : 'none';
+  }
+
+  // ---- keeping up to date ----
+  function sendNews() {
+    var p = myProfile();
+    var now = news(p);
+    if (now === me.sent) return Promise.resolve();
+    return asMe('PATCH', '/rest/v1/players?select=id&id=eq.' + me.id, p, 'return=representation').then(function (rows) {
+      if (!rows || !rows.length) {     // taken off the board from the other end
+        forgetMe();
+        throw fail('gone');
+      }
+      me.sent = now;
+      keep();
+    });
+  }
+
+  function getList() {
+    return asMe('GET', '/rest/v1/players?select=id,nickname,best,distance,look&order=best.desc,joined_at.asc&limit=' + MOST_PLAYERS).then(function (rows) {
+      if (!Array.isArray(rows)) throw fail('offline');
+      me.list = rows;
+      me.listAt = Date.now();
+      people = null;
+      keep();
+      changed();
+    });
+  }
+
+  // Sends any news and fetches the board. One at a time, and never while it isn't needed.
+  var busy = null;
+  function sync(now) {
+    if (!isIn()) return finishLeaving();
+    if (busy) return busy;
+    busy = sendNews().then(function () {
+      if (now || !me.listAt || Date.now() - me.listAt > LIST_EVERY_MS || Date.now() < me.listAt) return getList();
+    }).finally(function () { busy = null; });
+    return busy;
+  }
+
+  // Something may have changed: look once things have settled. Quietly, as it'll be tried again.
+  var pokeTimer = null;
+  function poke() {
+    if (!canKeep || (!me.name && !me.leaving)) return;
+    window.clearTimeout(pokeTimer);
+    pokeTimer = window.setTimeout(function () { sync(false).catch(function () {}); }, 1200);
+  }
+
+  function finishLeaving() {
+    if (!me.leaving) return Promise.resolve();
+    return asMe('POST', '/rest/v1/rpc/leave_group', {}).then(forgetMe, function (e) {
+      if (e.why !== 'gone') throw e;
+      forgetMe();
+    });
+  }
+
+  function isIn() { return Boolean(me.name && me.refresh && !me.leaving); }
+
+  // Curly apostrophes come from phone keyboards; double spaces from thumbs
+  function tidy(name) {
+    return String(name || '').normalize('NFC').replace(/[\u2018\u2019]/g, '\'').replace(/\s+/g, ' ').trim();
+  }
+
+  // ---- everyone, best first, with this player's own row always up to the minute ----
+  var people = null;
+  function everyone() {
+    if (!people) people = (me.list || []).map(readPlayer).filter(function (p) { return p && p.id !== me.id; });
+    var out = people.slice();
+    if (isIn()) {
+      var mine = readPlayer(Object.assign({ id: me.id, nickname: me.name }, myProfile()));
+      mine.me = true;
+      out.push(mine);
+    }
+    out.sort(function (a, b) { return b.best - a.best || (a.me ? 1 : 0) - (b.me ? 1 : 0); });
+    out.forEach(function (p, i) { p.place = i && out[i - 1].best === p.best ? out[i - 1].place : i + 1; });
+    return out;
+  }
+
+  BAF.Online = {
+    // 'no-room': nothing can be kept here. 'safari': an iPhone browser, whose storage is separate
+    // from the Home Screen game's, so joining here would leave a second player behind.
+    where: function () {
+      if (!canKeep) return 'no-room';
+      if (navigator.standalone === false && navigator.maxTouchPoints > 1) return 'safari';
+      return 'ok';
+    },
+
+    isIn: isIn,
+    name: function () { return me.name || ''; },
+    listAt: function () { return me.listAt || 0; },
+    everyone: everyone,
+    onChange: function (fn) { listeners.push(fn); },
+    poke: poke,
+    refresh: function () { return sync(true); },
+
+    hasSeen: function () { return Boolean(me.seen); },
+    markSeen: function () {
+      if (me.seen) return;
+      me.seen = true;
+      keep();
+    },
+
+    // '' if a nickname will do, or what's wrong with it
+    checkName: function (raw) {
+      var name = tidy(raw);
+      if (name.length < 2) return 'Two letters or more, please!';
+      if (name.length > 14) return 'That\u2019s a bit long: 14 letters at most';
+      return NICKNAME.test(name) ? '' : 'Just letters, numbers and spaces, please';
+    },
+
+    join: function (raw) {
+      var name = tidy(raw);
+      return finishLeaving().then(function () {
+        // A sign-in left over from a nickname that was taken does for the next try
+        return me.refresh ? token().catch(function (e) {
+          if (e.why !== 'gone') throw e;
+          return signUp();
+        }) : signUp();
+      }).then(function () {
+        var p = myProfile();
+        var row = Object.assign({ nickname: name }, p);
+        return asMe('POST', '/rest/v1/players', row, 'return=minimal').catch(function (e) {
+          // That sign-in was deleted at the other end: start again with a new one
+          if (e.code !== '23503') throw e;
+          forgetMe();
+          return signUp().then(function () { return asMe('POST', '/rest/v1/players', row, 'return=minimal'); });
+        }).catch(function (e) {
+          // They're in already: the last try worked, but the answer never got back
+          if (e.why !== 'already') throw e;
+          return asMe('PATCH', '/rest/v1/players?id=eq.' + me.id, row, 'return=minimal');
+        }).then(function () {
+          me.name = name;
+          me.sent = news(p);
+          keep();
+          changed();
+          return getList().catch(function () {});
+        });
+      });
+    },
+
+    rename: function (raw) {
+      var name = tidy(raw);
+      return asMe('PATCH', '/rest/v1/players?select=id&id=eq.' + me.id, { nickname: name }, 'return=representation').then(function (rows) {
+        if (!rows || !rows.length) {
+          forgetMe();
+          throw fail('gone');
+        }
+        me.name = name;
+        keep();
+        changed();
+      });
+    },
+
+    leave: function () {
+      me.leaving = true;
+      return finishLeaving().catch(function (e) {
+        me.leaving = false;
+        throw e;
+      });
+    },
+
+    // For Reset Game: they go now if there's a signal, or the next time the game is opened
+    leaveSoon: function () {
+      if (!me.refresh) return Promise.resolve();
+      me = { refresh: me.refresh, access: me.access, until: me.until, id: me.id, leaving: true };
+      people = null;
+      keep();
+      return finishLeaving().catch(function () {});
+    },
+
+    // The lines in the sky for a climb, lowest first: [{m, name, gear}]
+    lines: function () {
+      if (!isIn()) return [];
+      return everyone().filter(function (p) { return !p.me; }).map(function (p) {
+        return { m: p.best, name: p.name, gear: p.gear.bear };
+      }).reverse();
+    }
+  };
+
+  window.addEventListener('online', poke);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') poke();
+  });
+})();
+
+</script>
 <script data-module="audio_ui.js">
 window.BAF = window.BAF || {};
 
@@ -17183,7 +17919,7 @@ window.BAF = window.BAF || {};
     redpanda: { id: 'redpanda', name: 'Pobble',    banner: 'Pobble Activated',    duration: 10.0, style: 'tuft',  skillTitle: 'Berry Boom', skillDesc: 'Gobble blueberries to puff Pobble up. When they\'re full, the next landing goes BOOM: every baddie in sight is knocked out and berries come flying in! Blocks 1 enemy hit, too.' },
     pigeon:   { id: 'pigeon',   name: 'Pigeozzle', banner: 'Pigeozzle Activated', duration: 6.0,  style: 'plush', skillTitle: 'Skyward Wing Surge', skillDesc: 'Flies straight up invincibly, blasting enemies out of the way and leaving a safe landing ledge!' },
     kiwi:     { id: 'kiwi',     name: 'Kwobble',   banner: 'Kwobble Activated',   duration: 10.0, style: 'plush', skillTitle: '3x Golden Forage & Rescue Hop', skillDesc: 'Zippy agile hops, turns blueberries into 3x Golden Berries, grants 1 bottom Rescue Hop, and blocks 1 hit!' },
-    deer:     { id: 'deer',     name: 'Deer',      banner: 'Deer Activated',      duration: 10.0, style: 'plush', skillTitle: '2.2x Mega-Bound & Antler Ram', skillDesc: 'Leaps 2.2x higher and velvet antlers smash bees, owls, and storm clouds safely from ANY direction!' }
+    deer:     { id: 'deer',     name: 'Deer',      banner: 'Deer Activated',      duration: 10.0, style: 'plush', skillTitle: '2.2x Mega-Bound & Antler Ram', skillDesc: 'Leaps 2.2x higher and velvet antlers smash bees, rainclouds, and owls safely from ANY direction!' }
   };
 
   var FALLBACK_RARITIES = {
@@ -17262,7 +17998,14 @@ window.BAF = window.BAF || {};
   var PERSIST_DEBOUNCE_MS = 4000;
 
   // ---- progression ----
-  var HOUSE_GOAL_M = 200000;        // lifetime metres that unlock the house + furniture shop
+  // The house opens a room at a time, going by every metre ever climbed. The front hall and the
+  // furniture shop come with the first.
+  var ROOM_STEP_M = 100000;
+  var ROOM_ORDER = ['bear', 'redpanda', 'pigeon', 'kiwi', 'deer', 'store'];
+  var ROOM_NAMES = {
+    bear: 'Bob\u2019s room', redpanda: 'Pobble\u2019s room', pigeon: 'Pigeozzle\u2019s room',
+    kiwi: 'Kwobble\u2019s room', deer: 'Deer\u2019s room', store: 'the Blueberry Store'
+  };
   var BASE_LIVES = 3;
   var MAX_LIVES = 5;
   var OLD_UPGRADE_COST = 500;       // what the old Power Up shop charged; paid back to anyone who bought there
@@ -17541,6 +18284,8 @@ window.BAF = window.BAF || {};
     save.starter = o.starter === true;     // a new player's starting berries have been handed over
     save.introDone = o.introDone === true;   // the "tutorial or skip" card has been dealt with
     save.seenHouse = o.seenHouse === true;
+    // How many rooms were open last time they looked. A save from before rooms opened one by one has seen them all.
+    save.seenRooms = o.seenRooms === undefined && save.seenHouse ? ROOM_ORDER.length : whole(o.seenRooms, ROOM_ORDER.length);
     save.seenLevels = o.seenLevels === true;
     save.night = o.night === true;
     save.refund = whole(o.refund);   // berries just handed back, until the player has been told
@@ -17641,6 +18386,7 @@ window.BAF = window.BAF || {};
     out.starter = s.starter;
     out.introDone = s.introDone;
     out.seenHouse = s.seenHouse;
+    out.seenRooms = s.seenRooms;
     out.seenLevels = s.seenLevels;
     out.night = s.night;
     out.refund = s.refund;
@@ -18024,6 +18770,20 @@ window.BAF = window.BAF || {};
   }
   var leaving = [];    // missions on their way out, so the same kind doesn't come straight back
 
+  // Empties the slots of finished missions. Returns which ones: [true or false, ...]
+  function dropFinished() {
+    return memorySave.missions.map(function (m, i) {
+      if (!m || !m.done) return false;
+      leaving.push(m);
+      memorySave.missions[i] = null;
+      return true;
+    });
+  }
+
+  function counter(m) {
+    return function (p) { return BAF.Missions.progress({ k: m.k, f: m.f, n: m.n, p: p }); };
+  }
+
   // Pays a finished mission and stamps the card. A full card is a free box, and a fresh card.
   function finishMission(m, slot) {
     var s = memorySave;
@@ -18050,10 +18810,17 @@ window.BAF = window.BAF || {};
     memorySave.stats.berries += berries;
   }
 
+  // Every piece of furniture still to buy, for the rooms that are open
+  function forSale() {
+    var open = {};
+    Storage.getProgress().rooms.forEach(function (r) { open[r.key] = r.open; });
+    return BAF.House.CATALOG.filter(function (c) { return (c.room === 'house' || open[c.room]) && !Storage.ownsDecor(c.id); });
+  }
+
   // How many pieces of furniture there are the berries for
   function affordable() {
     if (!BAF.House || !Storage.getProgress().houseUnlocked) return 0;
-    return BAF.House.CATALOG.filter(function (c) { return c.price <= memorySave.totalBlueberries && !Storage.ownsDecor(c.id); }).length;
+    return forSale().filter(function (c) { return c.price <= memorySave.totalBlueberries; }).length;
   }
 
   function levelSum() {
@@ -18150,15 +18917,42 @@ window.BAF = window.BAF || {};
     },
 
     // ---- unlocks & levels ----
+    // [{key, name, goal, open}] in the order they open, for anyone who has climbed this far in all
+    roomsAt: function (distance, decorIds) {
+      var lived = {};      // a room with furniture bought for it always stays open
+      if (BAF.House) {
+        decorIds.forEach(function (id) {
+          var item = BAF.House.get(id);
+          if (item) lived[item.room] = true;
+        });
+      }
+      return ROOM_ORDER.map(function (key, i) {
+        var goal = (i + 1) * ROOM_STEP_M;
+        return { key: key, name: ROOM_NAMES[key], goal: goal, open: distance >= goal || Boolean(lived[key]) };
+      });
+    },
+
+    // rooms is that list for whoever's playing, and next is the first that hasn't opened yet
     getProgress: function () {
       var s = memorySave;
+      var rooms = Storage.roomsAt(s.dev ? Infinity : s.stats.distance, s.decorOwned);
+      var open = rooms.filter(function (r) { return r.open; }).length;
       return {
         distance: s.stats.distance,
-        houseGoal: HOUSE_GOAL_M,
-        houseUnlocked: s.dev || s.stats.distance >= HOUSE_GOAL_M,
+        houseGoal: ROOM_STEP_M,
+        houseUnlocked: open > 0,
+        rooms: rooms,
+        open: open,
+        next: rooms.filter(function (r) { return !r.open; })[0] || null,
         highScore: s.highScore,
         dev: s.dev
       };
+    },
+
+    roomOpen: function (key) {
+      var p = Storage.getProgress();
+      var room = p.rooms.filter(function (r) { return r.key === key; })[0];
+      return room ? room.open : p.houseUnlocked;
     },
 
     xpOf: xpOf,
@@ -18262,7 +19056,7 @@ window.BAF = window.BAF || {};
 
     buyDecor: function (id) {
       var item = BAF.House && BAF.House.get(id);
-      if (!item || Storage.ownsDecor(id) || !Storage.getProgress().houseUnlocked) return false;
+      if (!item || Storage.ownsDecor(id) || !Storage.roomOpen(item.room)) return false;
       if (!Storage.spendBlueberries(item.price)) return false;
       memorySave.decorOwned.push(id);
       return Storage.placeDecor(id, true);
@@ -18272,6 +19066,7 @@ window.BAF = window.BAF || {};
       if (what === 'missions') memorySave.news = false;
       if (what === 'levels') memorySave.seenLevelSum = levelSum();
       if (what === 'deco') memorySave.seenAfford = affordable();
+      if (what === 'house') memorySave.seenRooms = Storage.getProgress().open;
       persist(true);
       var key = { house: 'seenHouse', levels: 'seenLevels', missions: 'seenMissions' }[what];
       if (!key) return;
@@ -18331,18 +19126,26 @@ window.BAF = window.BAF || {};
       return true;
     },
 
-    // Three missions to a climb: this is the only time finished ones make way for new ones
+    // Any that are still here finished in a climb that was left before its recap
     beginClimb: function () {
       climbWon = [];
-      memorySave.missions = memorySave.missions.map(function (m) {
-        if (!m || !m.done) return m;
-        leaving.push(m);
-        return null;
-      });
+      dropFinished();
       climbFrom = fillMissions().map(function (m) { return m.p; });
       climbFromStamps = memorySave.stamps;
       climb = {};
       persist(false);
+    },
+
+    // The climb's over: finished missions make way for new ones. Returns the new one for each slot, or
+    // null where the old one stays. Nothing more counts until the next climb, so three is still the most.
+    renewMissions: function () {
+      climb = null;
+      var gone = dropFinished();
+      var now = fillMissions();
+      persist(false);
+      return now.map(function (m, i) {
+        return gone[i] ? { icon: BAF.Missions.icon(m), text: BAF.Missions.text(m), pay: m.pay, count: counter(m) } : null;
+      });
     },
 
     // Something happened in the climb: `by` more of it, or with `upTo`, that much of it at once.
@@ -18356,7 +19159,7 @@ window.BAF = window.BAF || {};
         var m = memorySave.missions[i];
         if (!m || m.done || BAF.Missions.key(m) !== key) continue;
         m.p = Math.min(m.n, BAF.Missions.once(m) ? Math.max(m.p, now) : m.p + now - before);
-        // A finished one keeps its place, ticked, until the next climb begins
+        // A finished one keeps its place, ticked, until the recap
         if (BAF.Missions.once(m) ? now >= m.n : m.p >= m.n) (won = won || []).push(finishMission(m, i));
       }
       return won;
@@ -18370,7 +19173,7 @@ window.BAF = window.BAF || {};
         return {
           icon: BAF.Missions.icon(m), text: BAF.Missions.text(m), from: Math.min(climbFrom[i] || 0, m.p), p: m.p, n: m.n, pay: m.pay,
           done: m.done, full: Boolean(won && won.full), once: BAF.Missions.once(m), left: BAF.Missions.left(m),
-          count: function (p) { return BAF.Missions.progress({ k: m.k, f: m.f, n: m.n, p: p }); }
+          count: counter(m)
         };
       });
     },
@@ -19032,6 +19835,24 @@ window.BAF = window.BAF || {};
       playPluck({ ctx: ctx, time: t + 0.06, freq: NOTE.G5, dur: 0.2, vol: 0.18, wave: 'sine', harmonicVol: 0.35, harmonicMult: 2 });
     },
 
+    // An owl about to swoop: hoo-HOO
+    playHoot: function () {
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      [[0, 0.13, 0.17], [0.2, 0.34, 0.24]].forEach(function (n) {
+        playPluck({ ctx: ctx, time: ctx.currentTime + n[0], freq: 440, endFreq: 370, dur: n[1], vol: n[2], wave: 'sine', harmonicVol: 0.12, harmonicMult: 2 });
+      });
+    },
+
+    // ...and off it goes
+    playSwoop: function () {
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      playNoise({ ctx: ctx, time: t, dur: 0.75, filterType: 'bandpass', freq: 2100, endFreq: 420, q: 1.3, vol: 0.2 });
+      playNoise({ ctx: ctx, time: t + 0.12, dur: 0.4, filterType: 'lowpass', freq: 700, endFreq: 240, q: 0.8, vol: 0.1 });
+    },
+
     playTransform: function (formId) {
       var ctx = readyForPlay();
       if (!ctx) return;
@@ -19682,7 +20503,7 @@ window.BAF = window.BAF || {};
     el.timerRow = document.getElementById('timer-row');
     el.timers = {};
     BAF.Loops.TIMERS.forEach(function (t) { el.timers[t.id] = document.getElementById('timer-' + t.id); });
-    el.hudMissions = document.getElementById('hud-missions');
+    el.pauseMissions = document.getElementById('pause-missions');
     el.mmReels = document.getElementById('mm-reels');
     el.mmCabinet = document.getElementById('mm-cabinet');
     el.mmRig = document.getElementById('mm-rig');
@@ -19934,7 +20755,7 @@ window.BAF = window.BAF || {};
     el.btnResetYes.disabled = el.btnResetNo.disabled = true;
     Audio.playCloudPoof();
     var soon = new Promise(function (resolve) { window.setTimeout(resolve, 6000); });
-    Promise.race([Promise.all([Storage.erase(), refreshFiles()]), soon]).then(function () { window.location.reload(); });
+    Promise.race([Promise.all([Storage.erase(), refreshFiles(), BAF.Online.leaveSoon()]), soon]).then(function () { window.location.reload(); });
   }
 
   // Overwrites each saved file with a fresh copy; any that can't be fetched is left alone
@@ -19973,7 +20794,9 @@ window.BAF = window.BAF || {};
     var prog = Storage.getProgress();
     if (el.btnHouseTitle) {
       el.btnHouseTitle.classList.toggle('is-locked', !prog.houseUnlocked);
-      el.btnHouseTitle.classList.toggle('is-new', prog.houseUnlocked && !save.seenHouse);
+      if (prog.open < save.seenRooms) save.seenRooms = prog.open;
+      el.btnHouseTitle.classList.toggle('is-new', prog.open > save.seenRooms || (prog.houseUnlocked && !save.seenHouse));
+      el.btnHouseTitle.querySelector('.tile-new').textContent = save.seenHouse ? 'NEW ROOM!' : 'OPEN!';
     }
     if (el.btnDecoTitle) el.btnDecoTitle.classList.toggle('is-locked', !prog.houseUnlocked);
 
@@ -19993,6 +20816,7 @@ window.BAF = window.BAF || {};
     }
     showTimers();
     showDots();
+    if (BAF.Friends) BAF.Friends.showTitle();
   }
 
   // One more berry, dropped by one of the gang: the count goes up with a hop
@@ -20182,9 +21006,12 @@ window.BAF = window.BAF || {};
     var togo = M.CARD - s.stamps;
     add(s.stamps / M.CARD, '\uD83D\uDC3E ' + (togo === 1 ? 'One more mission' : togo + ' more missions') + ' for a free box');
     var prog = Storage.getProgress();
-    if (!prog.houseUnlocked) add(prog.distance / prog.houseGoal, '\uD83D\uDD11 ' + formatNum(prog.houseGoal - prog.distance) + 'm to the house keys');
-    else if (BAF.House) {
-      var dear = BAF.House.CATALOG.filter(function (c) { return !Storage.ownsDecor(c.id) && c.price > s.totalBlueberries; })
+    if (prog.next) {
+      var away = prog.next.goal - prog.distance;
+      add(Math.max(0, 1 - away / ROOM_STEP_M), '\uD83D\uDD11 ' + formatNum(away) + 'm to open ' + prog.next.name);
+    }
+    if (prog.houseUnlocked && BAF.House) {
+      var dear = forSale().filter(function (c) { return c.price > s.totalBlueberries; })
         .sort(function (a, b) { return a.price - b.price; })[0];
       if (dear) add(s.totalBlueberries / dear.price, '\uD83D\uDECB\uFE0F ' + formatNum(dear.price - s.totalBlueberries) + B + ' more for ' + (/^Bob/.test(dear.name) ? '' : 'the ') + dear.name);
     }
@@ -20207,9 +21034,9 @@ window.BAF = window.BAF || {};
     return goals.sort(function (a, b) { return b.rank - a.rank; })[0];
   }
 
-  // The missions on the end-of-climb card, each a bar of its own progress
-  function showGoMissions() {
-    el.goMissions.innerHTML = '';
+  // The three missions, each a bar of its own progress: on the end-of-climb card and the pause menu
+  function showMissionBars(box) {
+    box.innerHTML = '';
     Storage.getMissions().forEach(function (m) {
       var row = document.createElement('div');
       row.className = 'go-mission' + (m.done ? ' is-done' : '');
@@ -20221,24 +21048,16 @@ window.BAF = window.BAF || {};
         row.appendChild(n);
       });
       row.firstChild.style.transform = 'scaleX(' + (m.p / m.n).toFixed(3) + ')';
-      el.goMissions.appendChild(row);
+      box.appendChild(row);
     });
   }
 
-  // The same three in the corner of a climb. Asked for often, so it only touches what has changed.
-  var hudShown = ['', '', ''];
-  function showHudMissions() {
-    for (var i = 0; i < 3; i++) {
-      var m = memorySave.missions[i];
-      if (!m) continue;
-      var key = m.k + (m.f || '') + (m.done ? 'done' : Math.round(m.p / m.n * 40));
-      if (hudShown[i] === key) continue;
-      hudShown[i] = key;
-      var row = el.hudMissions.children[i];
-      row.firstElementChild.textContent = m.done ? '\u2705' : BAF.Missions.icon(m);
-      row.classList.toggle('is-done', m.done);
-      row.lastElementChild.firstElementChild.style.transform = 'scaleX(' + (m.p / m.n).toFixed(3) + ')';
-    }
+  // rooms is every room a climb has just opened, as [{key, name}]
+  function roomNews(rooms) {
+    if (rooms.length > 1) return '\uD83D\uDD11 ' + rooms.length + ' new rooms are open at the house!';
+    if (rooms[0].key === ROOM_ORDER[0]) return '\uD83C\uDFE0 The house is open! Go and see ' + rooms[0].name + '.';
+    var name = rooms[0].name;
+    return '\uD83D\uDD11 ' + name.charAt(0).toUpperCase() + name.slice(1) + ' is open!';
   }
 
   // ---- what the climb earned, shown off before the card comes up (see recap.js) ----
@@ -20247,10 +21066,11 @@ window.BAF = window.BAF || {};
     var extras = [];
     if (s.day) extras.push({ text: '\uD83D\uDCC5 Climbing day ' + s.day.day + ': ' + dayPay(s.day.pay), pay: s.day.pay === 'box' ? 0 : s.day.pay });
     if (s.picnic) extras.push({ text: '\uD83E\uDD6A Picnic: +' + s.picnic + ' \uD83E\uDED0', pay: s.picnic });
+    var missions = Storage.climbMissions();      // before the finished ones go
     return {
-      missions: Storage.climbMissions(), stamps: Storage.climbStamps(), stampsNow: memorySave.stamps,
+      missions: missions, fresh: Storage.renewMissions(), stamps: Storage.climbStamps(), stampsNow: memorySave.stamps,
       meters: Math.max(0, Math.floor(s.meters || 0)), distance: memorySave.stats.distance, ups: rank.ups || [],
-      extras: extras, berries: memorySave.totalBlueberries
+      extras: extras, berries: memorySave.totalBlueberries, rooms: s.rooms || []
     };
   }
 
@@ -20788,9 +21608,71 @@ window.BAF = window.BAF || {};
   // ---- the reels ----
   // The box is already chosen, and the reels only ever say what's in it: three of a kind for a
   // prize or berries, anything else for nothing. They roll downwards, and the line is across the middle.
-  var REELS = { hat: '\uD83C\uDFA9', outfit: '\uD83E\uDDE5', epic: '\uD83D\uDC8E', fabtastic: '\uD83E\uDDF5', berries: '\uD83E\uDED0', none: '\uD83D\uDC3E' };
+  var REELS = { hat: 'hat', outfit: 'outfit', epic: 'epic', fabtastic: 'fabtastic', berries: 'berries', none: 'none' };
   var REEL_FACES = Object.keys(REELS).map(function (k) { return REELS[k]; });
   var REEL_PACE = 8.5;      // pictures a second at full tilt
+
+  // The pictures on the reels, each with a little face. Drawn on a 100 x 100 square.
+  var REEL_ART = (function () {
+    var INK = '#3B2110';
+    // Two shiny eyes, rosy cheeks and a smile, centred on x, y
+    function face(x, y, mood) {
+      var eye = function (ex) {
+        return mood === 'sleepy'
+          ? '<path d="M' + (ex - 4.5) + ' ' + y + 'q4.5 4.5 9 0" fill="none" stroke-width="2.8"/>'
+          : '<ellipse cx="' + ex + '" cy="' + y + '" rx="4" ry="5" fill="' + INK + '" stroke="none"/><circle cx="' + (ex + 1.4) + '" cy="' + (y - 1.9) + '" r="1.7" fill="#fff" stroke="none"/>';
+      };
+      var mouth = mood === 'happy'
+        ? '<path d="M' + (x - 5) + ' ' + (y + 4) + 'h10q-.6 7.5-5 7.5t-5-7.5Z" fill="#D9485F" stroke-width="2.2"/>'
+        : '<path d="M' + (x - 4) + ' ' + (y + 4.5) + 'q4 4.5 8 0" fill="none" stroke-width="2.6"/>';
+      return '<g fill="#FF8FA0" stroke="none" opacity=".85"><ellipse cx="' + (x - 17) + '" cy="' + (y + 6) + '" rx="4.6" ry="3"/><ellipse cx="' + (x + 17) + '" cy="' + (y + 6) + '" rx="4.6" ry="3"/></g>' +
+        eye(x - 10) + eye(x + 10) + mouth;
+    }
+    var shine = function (d, o) { return '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="4" opacity="' + (o || 0.6) + '"/>'; };
+    var pictures = {
+      // A plum top hat with a daisy in its ribbon
+      hat: '<ellipse cx="50" cy="79" rx="42" ry="11" fill="#6D3F8C"/>' +
+        '<path d="M24 77Q27 48 20 20Q50 9 80 20Q73 48 76 77Q50 86 24 77Z" fill="#8E57B3"/>' +
+        '<ellipse cx="50" cy="19.5" rx="30" ry="7.5" fill="#A974CC"/>' +
+        '<path d="M24.5 63Q50 72 75.5 63L76 77Q50 86 24 77Z" fill="#FFC94D"/>' + shine('M29 32Q32 42 32 53', 0.4) + face(51, 43) +
+        '<g fill="#fff" stroke-width="2"><circle cx="72" cy="62" r="5"/><circle cx="79" cy="67" r="5"/><circle cx="76.5" cy="75" r="5"/><circle cx="67.5" cy="75" r="5"/><circle cx="65" cy="67" r="5"/></g><circle cx="72" cy="69" r="4.5" fill="#FFB52E" stroke-width="2"/>',
+      // A red duffle coat with a cream collar and toggles
+      outfit: '<path d="M27 27L8 60Q12 69 23 69L33 52Z" fill="#D8483F"/><path d="M73 27L92 60Q88 69 77 69L67 52Z" fill="#D8483F"/>' +
+        '<path d="M9 58Q15 66 26 65L23 73Q11 73 6 65Z" fill="#FFF3DC"/><path d="M91 58Q85 66 74 65L77 73Q89 73 94 65Z" fill="#FFF3DC"/>' +
+        '<path d="M28 23Q50 15 72 23Q76 52 81 85Q50 95 19 85Q24 52 28 23Z" fill="#EE6055"/>' +
+        '<path d="M20 78Q50 88 80 78L81 87Q50 97 19 87Z" fill="#FFF3DC"/>' +
+        '<path d="M50 68V81" stroke-width="2.6"/><circle cx="43" cy="72" r="3" fill="#FFC94D" stroke-width="2"/><circle cx="57" cy="72" r="3" fill="#FFC94D" stroke-width="2"/>' +
+        '<path d="M50 32Q31 41 25 27Q29 12 50 13Q71 12 75 27Q69 41 50 32Z" fill="#FFF3DC"/><path d="M41 19Q50 25 59 19" fill="none" stroke-width="2.6"/>' + face(50, 51, 'happy'),
+      // A violet gem with a twinkle
+      epic: '<path d="M27 16H73L93 41L50 91L7 41Z" fill="#A66BEA"/><g stroke="none"><path d="M27 16L33 41H7Z" fill="#C79BF7"/><path d="M27 16H73L67 41H33Z" fill="#DDBFFF"/><path d="M73 16L93 41H67Z" fill="#B782F2"/><path d="M7 41H33L50 91Z" fill="#9355DB"/><path d="M93 41H67L50 91Z" fill="#7F42C8"/></g>' +
+        '<path d="M27 16H73L93 41L50 91L7 41Z" fill="none"/><path d="M8 41H92M27 16L33 41M73 16L67 41" fill="none" stroke="#6B35AD" stroke-width="2"/>' + shine('M36 23H51', 0.9) + face(50, 53, 'happy') +
+        '<path d="M84 6Q85.5 15 94 17Q85.5 19 84 28Q82.5 19 74 17Q82.5 15 84 6Z" fill="#FFF3B0" stroke-width="2.4"/>',
+      // A spool of golden thread, with its needle
+      fabtastic: '<path d="M71 58Q91 61 87 40" fill="none" stroke="' + INK + '" stroke-width="7"/><path d="M71 58Q91 61 87 40" fill="none" stroke="#FFC62E" stroke-width="3.2"/>' +
+        '<path d="M88 13Q93 14 92 22L87 57L83 22Q83 14 88 13Z" fill="#E4ECF5" stroke-width="2.6"/><path d="M88 19V27" stroke-width="2.6"/>' +
+        '<path d="M22 27Q15 50 22 74H70Q77 50 70 27Z" fill="#FFC62E"/><g fill="none" stroke="#E39A12" stroke-width="2.4"><path d="M20 35Q46 42 72 35M20 67Q46 74 72 67"/></g>' + shine('M25 43Q24 50 25 57', 0.75) +
+        '<rect x="12" y="12" width="68" height="17" rx="8.5" fill="#D98B4F"/><rect x="12" y="72" width="68" height="17" rx="8.5" fill="#D98B4F"/>' + shine('M21 18H48', 0.45) + shine('M21 78H48', 0.45) + face(46, 49, 'happy'),
+      // A plump blueberry and its little one
+      berries: '<path d="M48 22Q58 4 80 10Q76 28 54 27Z" fill="#6DB35B"/><path d="M55 22Q65 18 73 14" fill="none" stroke-width="2"/>' +
+        '<circle cx="77" cy="70" r="17" fill="#6C7FE0"/><path d="M70 58L74 60L77 55L80 60L85 58L83 64H72Z" fill="#26327F" stroke-width="2"/>' +
+        '<circle cx="43" cy="55" r="34" fill="#4C60CF"/><path d="M14 47Q20 26 43 25Q26 36 23 60Q17 58 14 47Z" fill="#7F92EE" stroke="none"/>' +
+        '<path d="M29 25L36 28L43 17L50 28L58 25L55 35Q43 41 32 35Z" fill="#26327F"/>' + shine('M20 44Q22 39 26 36', 0.8) + face(43, 57, 'happy'),
+      // A sleepy paw
+      none: '<g fill="#B97A4B"><ellipse cx="16" cy="43" rx="10.5" ry="13" transform="rotate(-24 16 43)"/><ellipse cx="37" cy="23" rx="11" ry="14" transform="rotate(-8 37 23)"/><ellipse cx="63" cy="23" rx="11" ry="14" transform="rotate(8 63 23)"/><ellipse cx="84" cy="43" rx="10.5" ry="13" transform="rotate(24 84 43)"/><path d="M50 42Q66 42 75 58Q86 78 72 86Q62 91 50 87Q38 91 28 86Q14 78 25 58Q34 42 50 42Z"/></g>' +
+        '<g fill="#FFB9B0" stroke="none"><ellipse cx="16.5" cy="44" rx="5" ry="7" transform="rotate(-24 16.5 44)"/><ellipse cx="37" cy="24" rx="5.5" ry="8" transform="rotate(-8 37 24)"/><ellipse cx="63" cy="24" rx="5.5" ry="8" transform="rotate(8 63 24)"/><ellipse cx="83.5" cy="44" rx="5" ry="7" transform="rotate(24 83.5 44)"/><path d="M50 50Q62 50 69 62Q76 76 67 79Q59 82 50 79Q41 82 33 79Q24 76 31 62Q38 50 50 50Z"/></g>' + face(50, 65, 'sleepy')
+    };
+    Object.keys(pictures).forEach(function (k) {
+      pictures[k] = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200"><g stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">' + pictures[k] + '</g></svg>') + '")';
+    });
+    return pictures;
+  })();
+
+  function reelCell(face) {
+    var c = document.createElement('span');
+    c.setAttribute('data-face', face);
+    c.style.backgroundImage = REEL_ART[face];
+    return c;
+  }
 
   // {faces: what's on the line, near, nudge}. near is for an empty box that very nearly wasn't: 'short'
   // when the third match is the next picture along, 'past' when it has just gone by. nudge is for a win
@@ -20839,7 +21721,7 @@ window.BAF = window.BAF || {};
     // the three pictures that are showing now
     var reels = nodes.map(function (node, i) {
       var strip = node.firstElementChild;
-      var now = Array.prototype.map.call(strip.children, function (c) { return c.textContent; }).slice(0, 3);
+      var now = Array.prototype.map.call(strip.children, function (c) { return c.getAttribute('data-face'); }).slice(0, 3);
       var last = i === 2 && tense;
       var n = Math.round(REEL_PACE * ms[i] / 1000 / (last ? 1.5 : 1.333));
       var list = [];
@@ -20849,11 +21731,7 @@ window.BAF = window.BAF || {};
       if (plan.tease) list[plan.tease.row] = plan.tease.face;
       if (last && plan.near) list[plan.near === 'short' ? 0 : 2] = faces[0];
       strip.innerHTML = '';
-      list.concat(now).forEach(function (f) {
-        var c = document.createElement('span');
-        c.textContent = f;
-        strip.appendChild(c);
-      });
+      list.concat(now).forEach(function (f) { strip.appendChild(reelCell(f)); });
       node.classList.remove('is-match');
       var r = { node: node, strip: strip, from: n + 1, to: last && plan.nudge ? 2 : 1, ms: ms[i], p: last ? 3 : 2, at: 0, start: 0 };
       r.move = function (at) {
@@ -21053,12 +21931,16 @@ window.BAF = window.BAF || {};
     });
   }
 
-  // The machine sits in the middle of the screen until the box drops, then makes room for it
+  // The machine sits in the middle of the screen until the box drops, then makes room for it. It's there from
+  // the start: if it slid into place, a quick finger would land where the lever had just been.
   function centreRig() {
+    el.mmRig.style.transition = 'none';
     var all = el.mmOverlay.getBoundingClientRect();
     var rig = el.mmRig.offsetHeight;
     var room = all.height - el.mmRig.offsetTop - rig;
     el.mmRig.style.setProperty('--mid', Math.max(0, Math.round((room - el.mmRig.offsetTop) / 2 - 12)) + 'px');
+    void el.mmRig.offsetWidth;
+    el.mmRig.style.transition = '';
   }
 
   function mmStart(kind) {
@@ -21087,28 +21969,21 @@ window.BAF = window.BAF || {};
         if (res.outcome === 'miss') mmLater(mmTapBox, 160);
       }, 880);
     };
-    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The reels always turn, even on a phone set to Reduce Motion: they're what the lever is for
     machine.go = function () {
-      if (still) {
-        drop();
-        return;
-      }
       if (el.mmPrompt) el.mmPrompt.textContent = 'TAP TO HURRY!';
       mmSetPhase('spinning');
       mmSpin(res, drop);
     };
     window.cancelAnimationFrame(lever.frame);
     lever.held = false;
+    lever.going = false;     // a pull that was cut short mustn't leave it stuck
     setPull(0);
     el.mmCabinet.classList.remove('is-jackpot', 'is-tense', 'is-near');
     Array.prototype.forEach.call(el.mmReels.children, function (reel) {
       reel.classList.remove('is-match', 'is-stop');
       if (reel.firstElementChild.children.length >= 3) return;
-      for (var i = 0; i < 3; i++) {
-        var c = document.createElement('span');
-        c.textContent = pickRandom(REEL_FACES);
-        reel.firstElementChild.appendChild(c);
-      }
+      for (var i = 0; i < 3; i++) reel.firstElementChild.appendChild(reelCell(pickRandom(REEL_FACES)));
     });
     mmShow('PULL THE LEVER!', 'pull');
     centreRig();
@@ -21544,6 +22419,7 @@ window.BAF = window.BAF || {};
       try { callbacks.onShopOpenChange(Object.keys(openOverlays).length > 0); } catch (e) {}
     }
     if (!isOpen && uiMode === 'title') greet();
+    if (!isOpen) BAF.Online.poke();
   }
 
   // Savile Row secret: press and hold Deer for five seconds
@@ -21617,7 +22493,7 @@ window.BAF = window.BAF || {};
 
         if (el.btnA2hsDismiss && el.a2hsBanner) {
           el.btnA2hsDismiss.addEventListener('click', function () {
-            el.a2hsBanner.style.display = 'none';
+            el.a2hsBanner.classList.add('is-dismissed');
           });
         }
 
@@ -21883,6 +22759,7 @@ window.BAF = window.BAF || {};
       if (el.titleOverlay) el.titleOverlay.classList.toggle('is-hidden', !isTitle);
       if (el.hud) el.hud.classList.toggle('is-hidden', isTitle);
       if (el.pauseModal) el.pauseModal.classList.toggle('is-hidden', !isPaused);
+      if (isPaused) showMissionBars(el.pauseMissions);
       if (el.goModal) el.goModal.classList.toggle('is-hidden', !isGameOver);
       if (el.transformCutscene && !isTransforming) el.transformCutscene.classList.add('is-hidden');
       if (el.slModal && !isSecondLife) el.slModal.classList.add('is-hidden');
@@ -21899,6 +22776,7 @@ window.BAF = window.BAF || {};
       if (isTitle || isGameOver) {
         refreshTitleAndBadges();
         clearMissionPills();
+        BAF.Online.poke();
       }
       // (the tutorial's climb goes on to the tour)
       if (isTitle && !wasTitle && !(BAF.Tutorial && BAF.Tutorial.afterClimb())) greet();
@@ -21908,7 +22786,6 @@ window.BAF = window.BAF || {};
       if (!initialized) cacheElements();
       if (!state) return;
 
-      showHudMissions();
       setText(el.hudMeters, 'meters', state.practice ? 'Practice' : formatNum(state.meters) + 'm');
       if (hudLast.practice !== state.practice) {
         hudLast.practice = state.practice;
@@ -21948,7 +22825,7 @@ window.BAF = window.BAF || {};
             el.formTimer.setAttribute('data-form', formId);
           }
           setText(el.formTimerName, 'timerName', formMeta.name || formId);
-          setText(el.formTimerLevel, 'timerLevel', 'Level ' + (state.formLevel || 1));
+          setText(el.formTimerLevel, 'timerLevel', String(state.formLevel || 1));
           if (el.formTimerFill) {
             // scaleX instead of width: moves on the compositor, no page layout while climbing
             var pct = Math.max(0, Math.min(1, timeLeft / duration)).toFixed(3);
@@ -22108,17 +22985,20 @@ window.BAF = window.BAF || {};
       el.goBest.parentElement.parentElement.classList.toggle('is-long', highScore >= 100000);
       el.goRunBerries.textContent = formatNum(runBerries);
 
+      var recap = recapOf(s);      // deals the new missions too, so the card's bars show those
+
       var word = BAF.Endings.word(how);
       el.goWord.textContent = word.text;
       drawFace(el.goFace, word.who, 44);
 
-      // The closest thing to climb for, or a cheer for the house if this climb has just unlocked it
-      var won = Boolean(s.unlockedHouse);
-      var goal = won ? { q: 1, text: '\uD83C\uDFE0 You\u2019ve unlocked the house!' } : nextGoal(meters, isNewBest);
+      // The closest thing to climb for, or a cheer for any room of the house this climb has just opened
+      var rooms = s.rooms || [];
+      var won = rooms.length > 0;
+      var goal = won ? { q: 1, text: roomNews(rooms) } : nextGoal(meters, isNewBest);
       el.goGoal.classList.toggle('is-won', won);
       el.goGoalLabel.textContent = goal.text;
       el.goGoalFill.style.transform = 'scaleX(' + goal.q.toFixed(3) + ')';
-      showGoMissions();
+      showMissionBars(el.goMissions);
 
       // What it earned comes first, then the card
       UI.setMode('gameover');
@@ -22126,7 +23006,7 @@ window.BAF = window.BAF || {};
       el.goConfetti.innerHTML = '';
       el.goModal.classList.add('is-hidden');
       el.goModal.classList.toggle('is-tutorial', Boolean(BAF.Tutorial && BAF.Tutorial.isClimbing()));
-      BAF.Recap.show(recapOf(s), function () {
+      BAF.Recap.show(recap, function () {
         if (uiMode !== 'gameover') return;
         cardAt = Date.now();
         el.goModal.classList.remove('is-hidden');
@@ -22226,8 +23106,11 @@ window.BAF = window.BAF || {};
  * Bob and Friends - The recap
  * What plays between the end of a climb and its card. The three missions fill from where they were to
  * where they are now, and any that are finished get stamped, paid and added to the stamp card. Then
- * the metres climbed pour into the rank bar as XP, with a big moment for every new rank. A tap skips
- * to the end of it, and another moves on. Everything here has been paid out already: this only shows it.
+ * the metres climbed pour into the rank bar as XP, with a big moment for every new rank, and for any
+ * room of the house they've opened. A tap skips to the end of it, and another moves on. Everything
+ * here has been paid out already: this only shows it.
+ * Last of all, finished missions make way for new ones. That can't be skipped, and then it stays up
+ * until it's tapped.
  */
 (function () {
   'use strict';
@@ -22419,7 +23302,7 @@ window.BAF = window.BAF || {};
     var set = function (r, d) {
       var into = d - (start - rankAt(start).into) - r.base;
       $('recap-rank').textContent = r.rank;
-      $('recap-rank-name').textContent = 'Rank ' + r.rank + ': ' + r.name;
+      $('recap-rank-name').textContent = r.name;       // its number is on the badge
       $('recap-rank-fill').style.transform = 'scaleX(' + Math.min(1, into / r.need).toFixed(3) + ')';
       $('recap-rank-count').textContent = num(Math.floor(into)) + ' / ' + num(r.need) + ' XP';
       gain.textContent = '+' + num(Math.floor(d - start)) + ' XP';
@@ -22491,6 +23374,19 @@ window.BAF = window.BAF || {};
     };
   }
 
+  // A room of the house that all those metres have just opened
+  function roomStep(room) {
+    return {
+      play: function (next) {
+        sound('playLevelUp');
+        var first = room.goal === BAF.Storage.getProgress().houseGoal;
+        var name = room.name.charAt(0).toUpperCase() + room.name.slice(1);
+        moment('\uD83D\uDD11', first ? 'House open!' : 'New room!', name + (first ? ' is ready' : ' is open'), '', next);
+      },
+      settle: function () {}
+    };
+  }
+
   // Whatever else it earned: the climbing day, and a picnic
   function extrasStep(list) {
     var box = $('recap-extra');
@@ -22533,8 +23429,8 @@ window.BAF = window.BAF || {};
     return card;
   }
 
-  // data: {missions, stamps: how many there were before, meters, distance: every metre so far, this climb
-  // included, ups: [{rank, pay}], extras: [{text, pay}], berries: how many there are now}
+  // data: {missions, fresh: the new mission for each slot, or null if its old one stays, stamps: how many there were before, meters, distance: every metre so far, this climb
+  // included, ups: [{rank, pay}], rooms: [{name, goal}] it opened, extras: [{text, pay}], berries: how many there are now}
   function show(data, done) {
     if (run) close();
     var paid = 0;
@@ -22543,6 +23439,7 @@ window.BAF = window.BAF || {};
     data.extras.forEach(function (x) { paid += x.pay || 0; });
 
     run = { steps: [], at: -1, done: done, since: Date.now(), over: false, timers: [], frame: 0, berries: 0, stamps: data.stamps, won: 0 };
+    run.fresh = data.fresh;
     run.end = { berries: data.berries, stamps: data.stampsNow };
     addBerries(data.berries - paid, true);
     var cards = $('recap-cards');
@@ -22557,6 +23454,7 @@ window.BAF = window.BAF || {};
     $('recap-moment').classList.remove('is-on');
     $('recap-paw').classList.remove('is-off');
     $('recap-prompt').textContent = 'Tap to skip';
+    $('recap-prompt').classList.remove('is-ready');
     var finished = data.missions.filter(function (m) { return m.done; }).length;
     $('recap-title').textContent = finished === 3 ? 'All three missions!' : 'Missions';
 
@@ -22567,12 +23465,12 @@ window.BAF = window.BAF || {};
       run.steps.push(missionStep(m, card));
     });
     run.steps.push(xpStep(data));
+    data.rooms.forEach(function (r) { run.steps.push(roomStep(r)); });
     run.steps.push(extrasStep(data.extras));
 
     $('recap').classList.remove('is-hidden');
     BAF.UI.setOverlay('recap', true);
-    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    later(still ? settle : next, still ? 60 : 460);
+    later(next, 460);
   }
 
   function next() {
@@ -22581,11 +23479,48 @@ window.BAF = window.BAF || {};
     else finish();
   }
 
-  // Nothing left to show: it moves on by itself in a moment
+  // The finished missions go, one at a time, and a new one takes each one's place
+  function swapMissions(then) {
+    var left = run.fresh.map(function (m, i) { return m && { m: m, i: i }; }).filter(Boolean);
+    if (!left.length) {
+      then();
+      return;
+    }
+    run.swapping = true;
+    $('recap-prompt').textContent = '\u00A0';
+    var one = function () {
+      var x = left.shift();
+      if (!x) {
+        run.swapping = false;
+        then();
+        return;
+      }
+      var old = $('recap-cards').children[x.i];
+      old.classList.add('is-leaving');
+      sound('playReelStop', 1, true);
+      later(function () {
+        var card = buildCard(x.m);
+        card.classList.add('is-fresh');
+        card.style.minHeight = old.offsetHeight + 'px';      // so the rest don't jump about
+        card.querySelector('.recap-tag').textContent = 'New!';
+        card.querySelector('.recap-bar span').textContent = x.m.count(0);
+        old.parentNode.replaceChild(card, old);
+        $('recap-title').textContent = run.fresh.filter(Boolean).length > 1 ? 'New missions!' : 'New mission!';
+        sound('playCoin', 6);
+        later(one, 480);
+      }, 380);
+    };
+    later(one, 700);      // long enough to see them stamped
+  }
+
+  // Nothing left to show but the new missions. Then it waits for a tap, however long that takes.
   function finish() {
-    run.over = true;
-    $('recap-prompt').textContent = 'Tap to carry on';
-    later(close, 1500);
+    swapMissions(function () {
+      run.over = true;
+      run.since = Date.now();     // a tap meant for the skip doesn't close it
+      $('recap-prompt').textContent = 'Tap to carry on';
+      $('recap-prompt').classList.add('is-ready');
+    });
   }
 
   function settle() {
@@ -22613,7 +23548,7 @@ window.BAF = window.BAF || {};
   }
 
   function tap() {
-    if (!run || Date.now() - run.since < TAPS_FROM) return;
+    if (!run || run.swapping || Date.now() - run.since < TAPS_FROM) return;
     if (run.over) close();
     else {
       run.since = Date.now();     // so a double tap doesn't go straight past it
@@ -22643,7 +23578,8 @@ window.BAF = window.BAF || {};
 <script data-module="home_ui.js">
 /**
  * Bob and Friends - Home pages
- * House (cut-away by day or night, tap a room for its wardrobe and furniture), Portobello Road
+ * House (cut-away by day or night, tap a room for its wardrobe and furniture; the rooms open one at
+ * a time, going by every metre ever climbed), Portobello Road
  * furniture shop, Animal Levels, Bob's Scrapbook (stats), Missions with the stamp card and climbing
  * days, the "not unlocked yet" card and the developer tools.
  * All art comes from house.js; all saving goes through BAF.Storage.
@@ -22706,16 +23642,97 @@ window.BAF = window.BAF || {};
     for (var i = 0; i < spans.length; i++) spans[i].textContent = text;
   }
 
+  function roomNamed(key) { return BAF.Storage.getProgress().rooms.filter(function (r) { return r.key === key; })[0]; }
+  function capital(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  // What goes on the padlock of each room that hasn't opened yet: {pigeon: '300,000m', ...}
+  function shutRooms(rooms) {
+    var out = {};
+    (rooms || BAF.Storage.getProgress().rooms).forEach(function (r) { if (!r.open) out[r.key] = num(r.goal) + 'm'; });
+    return out;
+  }
+
   // ==========================================================================
   // House
   // ==========================================================================
+
+  // The whole house on a page of its own, drawn for the player's (below) and for their friends'
+  // (friends.js). `h` is the page: {el, canvas, view, bounce, placed, gear, berries, night}
+
+  // The house spans the screen; sky and soil run on past it to fill taller phones
+  function fitHouse(h, box) {
+    var H = BAF.House;
+    var bar = document.querySelector('#' + h.el + ' .house-bar-top').getBoundingClientRect();
+    var foot = document.querySelector('#' + h.el + ' .house-bar-bottom').getBoundingClientRect();
+    var page = $(h.canvas).getBoundingClientRect();
+    var top = bar.bottom - page.top - 12;
+    var bottom = foot.top - page.top - 4;
+    var k = Math.min(box.w / H.HOUSE_W, (bottom - top) / H.HOUSE_H);
+    return {
+      w: box.w, h: box.h, k: k,
+      x: (box.w - H.HOUSE_W * k) / 2,
+      y: top + ((bottom - top) - H.HOUSE_H * k) / 2
+    };
+  }
+
+  function drawHousePage(h, t) {
+    var box = fitCanvas($(h.canvas));
+    if (!box) return;
+    if (!h.view || h.view.w !== box.w || h.view.h !== box.h) h.view = fitHouse(h, box);
+    var H = BAF.House;
+    var v = h.view;
+    var c = box.ctx;
+    var edge = h.night ? H.EDGE_NIGHT : H.EDGE;
+    var ground = v.y + H.GROUND_Y * v.k;
+    c.setTransform(box.d, 0, 0, box.d, 0, 0);
+    c.fillStyle = edge.sky;
+    c.fillRect(0, 0, box.w, ground);
+    c.fillStyle = edge.soil;
+    c.fillRect(0, ground, box.w, box.h - ground);
+    if (v.x > 0.5) {
+      c.fillStyle = edge.grass;
+      c.fillRect(0, ground - 1, box.w, 7 * v.k);
+    }
+    c.setTransform(box.d * v.k, 0, 0, box.d * v.k, v.x * box.d, v.y * box.d);
+
+    var b = h.bounce;
+    if (b) {
+      b.t = Math.min(1, (t - b.start) / 0.42);
+      if (b.t >= 1) {
+        h.bounce = null;
+        if (b.then) b.then();
+      }
+    }
+    H.drawHouse(c, {
+      placed: h.placed,
+      time: t,
+      pxScale: box.d * v.k,
+      berries: h.berries,
+      gear: h.gear,
+      night: h.night,
+      shut: h.shut,
+      bounce: h.bounce
+    });
+  }
+
+  // Which room was tapped, if any
+  function roomAt(h, ev) {
+    if (!h.view || h.bounce) return null;
+    var r = $(h.canvas).getBoundingClientRect();
+    return BAF.House.hitTest((ev.clientX - r.left - h.view.x) / h.view.k, (ev.clientY - r.top - h.view.y) / h.view.k);
+  }
+
+  function bounceRoom(h, room, then) { h.bounce = { room: room, t: 0, start: clock(), then: then }; }
+
   var house = {
     el: 'house-page',
+    canvas: 'house-canvas',
     view: null,
     bounce: null,
 
     enter: function (arg, peek) {
       if (!peek) BAF.Storage.markSeen('house');
+      house.peek = Boolean(peek);
       house.resume();
     },
 
@@ -22724,8 +23741,21 @@ window.BAF = window.BAF || {};
       house.bounce = null;
       house.placed = BAF.Storage.getPlacedDecor();
       house.gear = equippedAll();
+      house.shut = house.peek ? {} : shutRooms();
+      house.showNext();
       house.berries = BAF.Storage.load().totalBlueberries;
       house.showNight(BAF.Storage.isNight());
+    },
+
+    // How far it is to the next room, under the house
+    showNext: function () {
+      var p = BAF.Storage.getProgress();
+      var next = house.peek ? null : p.next;
+      $('house-next').classList.toggle('is-hidden', !next);
+      if (!next) return;
+      $('house-next-name').textContent = 'Next: ' + next.name;
+      $('house-next-left').textContent = num(next.goal - p.distance) + 'm to go';
+      $('house-next-fill').style.transform = 'scaleX(' + Math.max(0, 1 - (next.goal - p.distance) / p.houseGoal).toFixed(4) + ')';
     },
 
     showNight: function (on) {
@@ -22740,68 +23770,18 @@ window.BAF = window.BAF || {};
       sound(house.night ? 'playNightfall' : 'playSunrise');
     },
 
-    // The house spans the screen; sky and soil run on past it to fill taller phones
-    layout: function (box) {
-      var H = BAF.House;
-      var bar = document.querySelector('.house-bar-top').getBoundingClientRect();
-      var foot = document.querySelector('.house-bar-bottom').getBoundingClientRect();
-      var page = $('house-canvas').getBoundingClientRect();
-      var top = bar.bottom - page.top - 12;
-      var bottom = foot.top - page.top - 4;
-      var k = Math.min(box.w / H.HOUSE_W, (bottom - top) / H.HOUSE_H);
-      return {
-        w: box.w, h: box.h, k: k,
-        x: (box.w - H.HOUSE_W * k) / 2,
-        y: top + ((bottom - top) - H.HOUSE_H * k) / 2
-      };
-    },
-
-    frame: function (t) {
-      var box = fitCanvas($('house-canvas'));
-      if (!box) return;
-      if (!house.view || house.view.w !== box.w || house.view.h !== box.h) house.view = house.layout(box);
-      var H = BAF.House;
-      var v = house.view;
-      var c = box.ctx;
-      var edge = house.night ? H.EDGE_NIGHT : H.EDGE;
-      var ground = v.y + H.GROUND_Y * v.k;
-      c.setTransform(box.d, 0, 0, box.d, 0, 0);
-      c.fillStyle = edge.sky;
-      c.fillRect(0, 0, box.w, ground);
-      c.fillStyle = edge.soil;
-      c.fillRect(0, ground, box.w, box.h - ground);
-      if (v.x > 0.5) {
-        c.fillStyle = edge.grass;
-        c.fillRect(0, ground - 1, box.w, 7 * v.k);
-      }
-      c.setTransform(box.d * v.k, 0, 0, box.d * v.k, v.x * box.d, v.y * box.d);
-
-      var b = house.bounce;
-      if (b) {
-        b.t = Math.min(1, (t - b.start) / 0.42);
-        if (b.t >= 1) {
-          house.bounce = null;
-          if (b.then) b.then();
-        }
-      }
-      H.drawHouse(c, {
-        placed: house.placed,
-        time: t,
-        pxScale: box.d * v.k,
-        berries: house.berries,
-        gear: house.gear,
-        night: house.night,
-        bounce: house.bounce
-      });
-    },
+    frame: function (t) { drawHousePage(house, t); },
 
     tap: function (ev) {
-      if (!house.view || house.bounce) return;
-      var r = $('house-canvas').getBoundingClientRect();
-      var key = BAF.House.hitTest((ev.clientX - r.left - house.view.x) / house.view.k, (ev.clientY - r.top - house.view.y) / house.view.k);
+      var key = roomAt(house, ev);
       if (!key) return;
       var then = null;
-      if (key === 'store') {
+      if (house.shut[key]) {
+        var room = roomNamed(key);
+        sound('playRatchet', 2);
+        BAF.UI.toast('\uD83D\uDD12 ' + capital(room.name) + ' opens at ' + num(room.goal) + 'm. '
+          + num(room.goal - BAF.Storage.getProgress().distance) + 'm to go!', 2600);
+      } else if (key === 'store') {
         sound('playBlueberry', 3, false);
         BAF.UI.toast(storeNote(house.berries), 2600);
       } else if (key === 'hall') {
@@ -22811,7 +23791,7 @@ window.BAF = window.BAF || {};
         sound('playJump', true);
         then = function () { BAF.UI.openWardrobe(key); };
       }
-      house.bounce = { room: key, t: 0, start: clock(), then: then };
+      bounceRoom(house, key, then);
     }
   };
 
@@ -22840,6 +23820,7 @@ window.BAF = window.BAF || {};
         BAF.Storage.markSeen('house');
         BAF.Storage.markSeen('deco');
       }
+      deco.peek = Boolean(peek);
       var own = Boolean(arg && arg.room);
       deco.room = own ? arg.room : (arg || 'house');
       $(deco.el).classList.toggle('is-room', own);
@@ -22857,7 +23838,15 @@ window.BAF = window.BAF || {};
       var H = BAF.House;
       var items = H.itemsFor(deco.room);
       var pills = document.querySelectorAll('#deco-pills .form-pill');
-      for (var p = 0; p < pills.length; p++) pills[p].classList.toggle('is-active', pills[p].getAttribute('data-room') === deco.room);
+      deco.shut = deco.peek ? {} : shutRooms();
+      for (var p = 0; p < pills.length; p++) {
+        var of = pills[p].getAttribute('data-room');
+        pills[p].classList.toggle('is-active', of === deco.room);
+        pills[p].classList.toggle('is-shut', Boolean(deco.shut[of]));
+      }
+      var shut = deco.shut[deco.room];
+      $(deco.el).classList.toggle('is-shut', Boolean(shut));
+      $('deco-lock').textContent = shut ? '\uD83D\uDD12 Opens at ' + shut : '';
 
       // What the preview shows: everything that's out, plus the piece being tried
       deco.placed = S.getPlacedDecor();
@@ -22895,7 +23884,7 @@ window.BAF = window.BAF || {};
         grid.appendChild(cell);
       });
 
-      $('deco-xp').style.display = deco.room === 'house' ? 'none' : '';
+      $('deco-xp').style.display = deco.room === 'house' || shut ? 'none' : '';
       if (deco.room !== 'house') {
         var lv = S.getLevel(deco.room);
         var bar = xpProgress(lv);
@@ -22907,7 +23896,10 @@ window.BAF = window.BAF || {};
 
       var action = $('deco-action');
       action.style.display = sel ? '' : 'none';
-      if (!sel) {
+      if (!sel && shut) {
+        $('deco-name').textContent = NAMES[deco.room] + '\u2019s room isn\u2019t open yet';
+        $('deco-desc').textContent = 'Climb another ' + num(roomNamed(deco.room).goal - S.getProgress().distance) + 'm and it\u2019s all yours to fill.';
+      } else if (!sel) {
         $('deco-name').textContent = deco.room === 'house' ? 'For the house' : 'For ' + NAMES[deco.room] + '\u2019s room';
         $('deco-desc').textContent = owned === items.length
           ? 'You have the full set!'
@@ -22922,8 +23914,8 @@ window.BAF = window.BAF || {};
           var next = S.levelWith(sel);
           $('deco-gain').textContent = '+' + S.xpOf(sel) + ' XP' + (next > S.getLevel(deco.room).level ? ', enough for Level ' + next + '!' : '');
         }
-        action.disabled = !isMine && S.load().totalBlueberries < sel.price;
-        action.textContent = isMine ? (S.isDecorPlaced(sel.id) ? 'Put Away' : 'Put Out') : 'Buy ' + num(sel.price) + BERRY;
+        action.disabled = Boolean(shut) || (!isMine && S.load().totalBlueberries < sel.price);
+        action.textContent = shut ? '\uD83D\uDD12 Locked' : isMine ? (S.isDecorPlaced(sel.id) ? 'Put Away' : 'Put Out') : 'Buy ' + num(sel.price) + BERRY;
         action.className = 'sb-btn ' + (isMine ? '' : 'sb-btn-play');
       }
       showBerries();
@@ -23004,7 +23996,7 @@ window.BAF = window.BAF || {};
       c.setTransform(box.d * z, 0, 0, box.d * z, ox * box.d, oy * box.d);
       H.drawHouse(c, {
         placed: deco.placed, time: t, pxScale: 2,
-        berries: BAF.Storage.load().totalBlueberries, gear: deco.gear, bounce: null
+        berries: BAF.Storage.load().totalBlueberries, gear: deco.gear, shut: deco.shut, bounce: null
       });
     }
   };
@@ -23092,7 +24084,7 @@ window.BAF = window.BAF || {};
         });
         more.setAttribute('aria-expanded', String(isOpen));
         actions.appendChild(more);
-        actions.appendChild(levels.button('Furniture ' + lv.pieces + '/' + lv.of, 'sb-btn-honey', function () { open('deco', form); }));
+        actions.appendChild(levels.button((S.roomOpen(form) ? '' : '\uD83D\uDD12 ') + 'Furniture ' + lv.pieces + '/' + lv.of, 'sb-btn-honey', function () { open('deco', form); }));
         card.appendChild(actions);
         list.appendChild(card);
       });
@@ -23201,8 +24193,8 @@ window.BAF = window.BAF || {};
       stats.bars(body, 'How climbs ended', [
         { icon: '\uD83C\uDF42', name: 'Falling', n: st.death_fall },
         { icon: '\uD83D\uDC1D', name: 'Bees', n: st.death_bee },
-        { icon: '\uD83E\uDD89', name: 'Owls', n: st.death_owl },
-        { icon: '\u26C8\uFE0F', name: 'Storms', n: st.death_storm }
+        { icon: '\u26C8\uFE0F', name: 'Rainclouds', n: st.death_storm },
+        { icon: '\uD83E\uDD89', name: 'Owls', n: st.death_owl }
       ], ' is-coral', 'Not a single tumble yet!');
       if (st.chances) body.appendChild(make('p', 'stat-empty', 'Saved by a Second Chance ' + (st.chances === 1 ? 'once' : num(st.chances) + ' times') + '.'));
     },
@@ -23349,7 +24341,8 @@ window.BAF = window.BAF || {};
     enter: function (what) {
       var p = BAF.Storage.getProgress();
       $('locked-title').textContent = what === 'deco' ? 'Furniture Shop' : 'Bob\u2019s House';
-      $('locked-text').textContent = 'Climb ' + num(p.houseGoal) + 'm in total, across all your climbs, to earn the keys.';
+      $('locked-text').textContent = 'Climb ' + num(p.houseGoal) + 'm in total, across all your climbs, to open '
+        + p.rooms[0].name + '. Every ' + num(p.houseGoal) + 'm after that opens another!';
       $('locked-count').textContent = 'So far: ' + num(p.distance) + ' / ' + num(p.houseGoal) + 'm';
       $('locked-fill').style.transform = 'scaleX(' + Math.min(1, p.distance / p.houseGoal).toFixed(4) + ')';
     }
@@ -23596,15 +24589,415 @@ window.BAF = window.BAF || {};
       levels.open = form;
       levels.render();
     },
-    current: function () { return stack.length ? stack[stack.length - 1] : null; }
+    current: function () { return stack.length ? stack[stack.length - 1] : null; },
+
+    // For pages that live in a file of their own
+    add: function (name, page) { pages[name] = page; },
+    kit: {
+      FORMS: FORMS, NAMES: NAMES, byId: $, num: num, make: make, sound: sound, on: on, fitCanvas: fitCanvas,
+      drawHousePage: drawHousePage, shutRooms: shutRooms, roomAt: roomAt, bounceRoom: bounceRoom, storeNote: storeNote
+    }
   };
+})();
+
+</script>
+<script data-module="friends.js">
+/**
+ * Bob and Friends - Friends
+ * The Friends page (joining, the board, changing nickname and leaving), visits to other players'
+ * houses, and the strip on the title screen that says how the player is doing.
+ * online.js does all the talking to the server; everything shown here comes from what it last saw.
+ *
+ * Visits are for looking only: they draw from the friend's profile and never touch BAF.Storage.
+ */
+(function () {
+  'use strict';
+
+  var BAF = window.BAF;
+  var O = BAF.Online;
+  var K = BAF.Pages.kit;
+  var $ = K.byId;
+  var make = K.make;
+  var num = K.num;
+
+  function ordinal(n) {
+    var tens = n % 100;
+    var end = tens > 10 && tens < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+    return n + end;
+  }
+
+  function ago(ms) {
+    var mins = Math.floor(ms / 60000);
+    if (mins < 60) return mins <= 1 ? 'a minute ago' : mins + ' minutes ago';
+    var hours = Math.floor(mins / 60);
+    if (hours < 24) return hours === 1 ? 'an hour ago' : hours + ' hours ago';
+    var days = Math.floor(hours / 24);
+    return days === 1 ? 'yesterday' : days + ' days ago';
+  }
+
+  function button(label, tone, fn) {
+    var b = make('button', 'sb-btn ' + tone, label);
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      BAF.Audio.unlock();
+      K.sound('playJump', false);
+      fn();
+    });
+    return b;
+  }
+
+  // One animal on a canvas of its own, hopping gently
+  function drawAnimal(canvas, form, gear, t, scale) {
+    var box = K.fitCanvas(canvas);
+    if (!box) return;
+    var hop = Math.max(0, Math.sin(t * 3));
+    box.ctx.setTransform(box.d, 0, 0, box.d, 0, 0);
+    box.ctx.clearRect(0, 0, box.w, box.h);
+    BAF.Characters.drawCharacter(box.ctx, {
+      x: box.w / 2, y: box.h - 4 - hop * 3, formId: form, hatId: gear.hatId, outfitId: gear.outfitId,
+      vx: 0, vy: hop > 0 ? -60 : 0, squash: hop > 0 ? 0 : 0.05, facing: 1, time: t, scale: scale, noAura: true
+    });
+  }
+
+  function whatWentWrong(e, name) {
+    if (e.why === 'taken') return 'Someone\u2019s already called ' + name + '. Try another!';
+    if (e.why === 'offline') return 'No signal just now. Have another go in a moment!';
+    if (e.why === 'gone') return 'You\u2019re not on the board any more. Join again to come back!';
+    return 'That nickname won\u2019t work. Try another!';
+  }
+
+  // ==========================================================================
+  // The Friends page
+  // ==========================================================================
+  var friends = {
+    el: 'friends-page',
+    faces: [],
+    asking: '',       // 'name' or 'leave' while one of those is being dealt with
+    signal: true,
+
+    enter: function () {
+      O.markSeen();
+      friends.asking = '';
+      friends.signal = true;
+      friends.render();
+      $('friends-body').scrollTop = 0;
+      friends.fetch();
+    },
+
+    resume: function () { friends.render(); },
+
+    fetch: function () {
+      if (!O.isIn()) return;
+      O.refresh().then(function () { friends.signal = true; }, function (e) { friends.signal = e.why === 'gone'; }).then(friends.redraw);
+    },
+
+    // The board may move under someone's thumb, but never a box they're typing in
+    redraw: function () {
+      if (BAF.Pages.current() === 'friends' && !friends.asking && !$('friends-body').querySelector('input')) friends.render();
+    },
+
+    render: function () {
+      var body = $('friends-body');
+      var top = body.scrollTop;
+      var isIn = O.isIn();
+      body.innerHTML = '';
+      friends.faces = [];
+      $('friends-sub').textContent = !isIn ? 'Climb together, wherever you are'
+        : (friends.signal ? 'Everyone\u2019s best climb. Tap a friend to visit!'
+          : 'No signal, so this is from ' + ago(Date.now() - O.listAt()));
+      if (!isIn) friends.invite(body);
+      else if (friends.asking === 'name') friends.nameForm(body, 'A new nickname', 'Save', O.name(), O.rename);
+      else if (friends.asking === 'leave') friends.askLeave(body);
+      else friends.board(body);
+      body.scrollTop = top;
+    },
+
+    ask: function (what) {
+      friends.asking = what;
+      friends.render();
+      $('friends-body').scrollTop = 0;
+    },
+
+    // ---- joining ----
+    invite: function (body) {
+      var scene = make('div', 'friends-scene');
+      [['redpanda', ''], ['bear', 'bear_hat_8'], ['deer', '']].forEach(function (a) {
+        var c = document.createElement('canvas');
+        c.setAttribute('aria-hidden', 'true');
+        scene.appendChild(c);
+        friends.faces.push({ canvas: c, form: a[0], gear: { hatId: a[1] || 'none', outfitId: 'none' }, scale: 0.86 });
+      });
+      body.appendChild(scene);
+
+      var where = O.where();
+      if (where !== 'ok') {
+        body.appendChild(make('h3', 'friends-title', where === 'safari' ? 'Add the game to your Home Screen first' : 'Not in this version'));
+        body.appendChild(make('p', 'friends-text', where === 'safari'
+          ? 'Tap Share, then \u201CAdd to Home Screen\u201D. Open the game from there and come back to this page to join your friends.'
+          : 'This copy of the game can\u2019t save, so it can\u2019t keep your place on the board. Play from the web link to join in!'));
+        return;
+      }
+      friends.nameForm(body, 'Pick a nickname to join in!', 'Join', '', O.join,
+        'You\u2019ll see everyone\u2019s best climb as a line in the sky, and you can visit each other\u2019s houses.',
+        'Everyone who plays can see your nickname, best climb, clothes and house. Nothing else is shared.');
+    },
+
+    nameForm: function (body, title, action, value, send, text, note) {
+      var form = make('form', 'friends-form');
+      form.noValidate = true;
+      form.appendChild(make('h3', 'friends-title', title));
+      if (text) form.appendChild(make('p', 'friends-text', text));
+
+      var input = make('input', 'friends-input');
+      input.type = 'text';
+      input.maxLength = 14;
+      input.value = value;
+      input.placeholder = 'Nickname';
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.setAttribute('autocapitalize', 'words');
+      input.setAttribute('autocorrect', 'off');
+      input.setAttribute('enterkeyhint', 'done');
+      input.setAttribute('aria-label', 'Nickname');
+      input.setAttribute('aria-describedby', 'friends-error');
+      // The game listens for keys too: P would shut this page
+      input.addEventListener('keydown', function (ev) { ev.stopPropagation(); });
+      form.appendChild(input);
+
+      var error = make('p', 'friends-error');
+      error.id = 'friends-error';
+      error.setAttribute('role', 'alert');
+      form.appendChild(error);
+
+      var go = make('button', 'sb-btn sb-btn-play', action);
+      go.type = 'submit';
+      form.appendChild(go);
+      if (friends.asking) form.appendChild(button('Back', '', function () { friends.ask(''); }));
+      if (note) form.appendChild(make('p', 'friends-note', note));
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        BAF.Audio.unlock();
+        if (go.disabled) return;
+        var name = input.value.trim();
+        var wrong = O.checkName(name);
+        error.textContent = wrong;
+        if (wrong) return;
+        input.blur();
+        go.disabled = input.disabled = true;
+        go.textContent = 'Just a moment\u2026';
+        send(name).then(function () {
+          K.sound('playMission', true);
+          friends.asking = '';
+          friends.signal = true;
+          if (BAF.Pages.current() === 'friends') friends.render();
+          BAF.UI.toast('Hello, ' + O.name() + '!');
+        }, function (e) {
+          K.sound('playCloudPoof');
+          go.disabled = input.disabled = false;
+          go.textContent = action;
+          error.textContent = whatWentWrong(e, name);
+        });
+      });
+      body.appendChild(form);
+    },
+
+    // ---- the board ----
+    board: function (body) {
+      var everyone = O.everyone();
+      var list = make('div', 'friend-list');
+      everyone.forEach(function (p) {
+        var row = make('button', 'friend-row' + (p.me ? ' is-me' : '') + (p.place <= 3 && p.best ? ' is-top' + p.place : ''));
+        row.type = 'button';
+        row.appendChild(make('span', 'friend-place', p.place));
+        var face = document.createElement('canvas');
+        face.setAttribute('aria-hidden', 'true');
+        row.appendChild(face);
+        friends.faces.push({ canvas: face, form: 'bear', gear: p.gear.bear, scale: 0.55 });
+        var who = make('span', 'friend-who');
+        var name = make('b', '', p.name);
+        if (p.me) name.appendChild(make('i', '', 'You'));
+        who.appendChild(name);
+        var rank = BAF.Loops.rank(p.distance);
+        var small = make('small', '', 'Rank ' + rank.rank);
+        small.appendChild(make('span', '', ': ' + rank.name));
+        who.appendChild(small);
+        row.appendChild(who);
+        row.appendChild(make('span', 'friend-best', num(p.best) + 'm'));
+        row.setAttribute('aria-label', ordinal(p.place) + ', ' + (p.me ? 'you' : p.name) + ', ' + num(p.best) + ' metres. Visit');
+        row.addEventListener('click', function () {
+          BAF.Audio.unlock();
+          K.sound('playJump', true);
+          BAF.Pages.open('visit', p);
+        });
+        list.appendChild(row);
+      });
+      body.appendChild(list);
+      if (everyone.length === 1) {
+        body.appendChild(make('p', 'friends-text', friends.signal ? 'Just you so far! Send your friends the link, and they\u2019ll turn up here once they\u2019ve joined.' : 'Your friends will turn up here once there\u2019s a signal.'));
+      }
+
+      var foot = make('div', 'friends-foot');
+      foot.appendChild(button('Change nickname', '', function () { friends.ask('name'); }));
+      foot.appendChild(button('Leave', '', function () { friends.ask('leave'); }));
+      body.appendChild(foot);
+    },
+
+    askLeave: function (body) {
+      body.appendChild(make('h3', 'friends-title', 'Leave the board?'));
+      body.appendChild(make('p', 'friends-text', 'Your nickname and best climb will be taken down, and nobody can visit you. The game on this phone stays just as it is.'));
+      var error = make('p', 'friends-error');
+      error.setAttribute('role', 'alert');
+      var stay = button('Stay', 'sb-btn-play', function () { friends.ask(''); });
+      var leave = button('Leave', 'sb-btn-coral', function () {
+        stay.disabled = leave.disabled = true;
+        O.leave().then(function () {
+          friends.ask('');
+          BAF.UI.toast('You\u2019ve left the board');
+        }, function () {
+          stay.disabled = leave.disabled = false;
+          error.textContent = 'No signal just now. Have another go in a moment!';
+        });
+      });
+      body.appendChild(error);
+      var row = make('div', 'friends-foot');
+      row.appendChild(stay);
+      row.appendChild(leave);
+      body.appendChild(row);
+    },
+
+    frame: function (t) {
+      var body = $('friends-body');
+      for (var i = 0; i < friends.faces.length; i++) {
+        var f = friends.faces[i];
+        var top = f.canvas.parentNode.offsetTop - body.offsetTop - body.scrollTop;
+        if (top < body.clientHeight && top > -90) drawAnimal(f.canvas, f.form, f.gear, t + i * 0.7, f.scale);
+      }
+    }
+  };
+
+  // ==========================================================================
+  // Visiting: a friend's house, to look round
+  // ==========================================================================
+  var visit = {
+    el: 'visit-page',
+    canvas: 'visit-canvas',
+    view: null,
+    bounce: null,
+
+    enter: function (who) {
+      visit.who = who;
+      visit.view = null;
+      visit.bounce = null;
+      visit.placed = who.placed;
+      visit.gear = who.gear;
+      visit.berries = who.berries;
+      visit.night = who.night;
+      visit.shut = K.shutRooms(BAF.Storage.roomsAt(who.distance, Object.keys(who.placed)));
+      $(visit.el).classList.toggle('is-night', who.night);
+      $('visit-title').textContent = who.me ? 'Your House' : who.name + '\u2019s House';
+      visit.show(null);
+    },
+
+    // The card along the bottom: the friend, or whichever room was tapped
+    show: function (room) {
+      var who = visit.who;
+      var isAnimal = K.FORMS.indexOf(room) !== -1;
+      var form = isAnimal ? room : 'bear';
+      var lines = [];
+      var tag = '';
+      var name;
+      var shut = visit.shut[room];
+      if (room === 'store') {
+        name = 'Blueberry Store';
+        lines.push(shut ? 'Opens at ' + shut : K.storeNote(who.berries));
+      } else if (isAnimal) {
+        name = K.NAMES[room];
+        tag = 'Level ' + who.levels[room];
+        lines.push(visit.wearing(room));
+        lines.push(shut ? 'This room opens at ' + shut : visit.pieces(room));
+      } else {
+        var rank = BAF.Loops.rank(who.distance);
+        name = who.name;
+        tag = ordinal(who.place);
+        lines.push('Best climb ' + num(who.best) + 'm');
+        lines.push('Rank ' + rank.rank + ': ' + rank.name);
+        lines.push('Tap a room to say hello');
+      }
+      visit.form = form;
+      $('visit-name').textContent = name;
+      $('visit-tag').textContent = tag;
+      $('visit-tag').style.display = tag ? '' : 'none';
+      var text = $('visit-lines');
+      text.innerHTML = '';
+      lines.forEach(function (l) { text.appendChild(make('p', '', l)); });
+    },
+
+    wearing: function (form) {
+      var g = visit.who.gear[form];
+      var on = [['hats', g.hatId], ['outfits', g.outfitId]].filter(function (w) { return w[1] !== 'none'; }).map(function (w) {
+        return BAF.WARDROBE[w[0]][form].filter(function (i) { return i.id === w[1]; })[0].name;
+      });
+      return on.length ? 'Wearing ' + on.join(' and ') : 'No hat or outfit today';
+    },
+
+    pieces: function (room) {
+      var n = BAF.House.itemsFor(room).filter(function (i) { return visit.placed[i.id]; }).length;
+      return n ? n + (n === 1 ? ' piece' : ' pieces') + ' of furniture in here' : 'No furniture in here yet';
+    },
+
+    tap: function (ev) {
+      if (visit.bounce) return;
+      var room = K.roomAt(visit, ev);
+      visit.show(room === 'hall' ? null : room);
+      if (!room) return;
+      if (room === 'store') K.sound('playBlueberry', 3, false);
+      else K.sound('playJump', room !== 'hall');
+      K.bounceRoom(visit, room, null);
+    },
+
+    frame: function (t) {
+      K.drawHousePage(visit, t);
+      drawAnimal($('visit-face'), visit.form, visit.gear[visit.form], t, 0.8);
+    }
+  };
+
+  BAF.Pages.add('friends', friends);
+  BAF.Pages.add('visit', visit);
+  K.on('btn-friends-title', function () {
+    K.sound('playJump', false);
+    BAF.Pages.open('friends');
+  });
+  K.on('visit-canvas', visit.tap);
+
+  // ==========================================================================
+  // The strip on the title screen
+  // ==========================================================================
+  function showTitle() {
+    var strip = $('btn-friends-title');
+    var words = 'Join in!';
+    if (O.isIn()) {
+      var all = O.everyone();
+      var mine = all.filter(function (p) { return p.me; })[0];
+      words = all.length === 1 ? 'Just you so far' : 'You\u2019re ' + ordinal(mine.place) + ' of ' + all.length;
+    }
+    $('title-friends').textContent = words;
+    strip.classList.toggle('is-new', !O.isIn() && !O.hasSeen());
+  }
+
+  O.onChange(function () {
+    showTitle();
+    friends.redraw();
+  });
+
+  BAF.Friends = { showTitle: showTitle };
 })();
 
 </script>
 <script data-module="engine.js">
 /* Bob and Friends — src/engine.js (v2)
  * Complete Doodle Jump physics, guaranteed-reachable permanent-platform spawner,
- * staged 10,000m+ enemy patrols, unified r=22 enemy collisions, 2.0s transformation
+ * bees from 10,000m, rainclouds from 14,000m and swooping owls from 22,000m, 2.0s transformation
  * freeze cutscene, mix-and-match hat + outfit rendering, Pobble's Berry Boom,
  * 200-blueberry Second Chance, lifetime stats, animal levels, a practice climb for the
  * tutorial, and full touch/keyboard loop.
@@ -23657,7 +25050,8 @@ window.BAF = window.BAF || {};
   const PLAYER_HALF_W = 20;
   const WRAP_GHOST_MARGIN = 48; // wide enough for Fabtastic capes & effects
 
-  const HAZARD_RADIUS = 22; // Unified collision & visual radius across bee, owl, storm
+  // How big each baddie is, to look at and to bump into. Rainclouds never budge, so they take up more room.
+  const HAZARD_R = { bee: 22, storm: 30, owl: 22 };
   const TRANSFORM_ORB_RADIUS = 30;
   const TRANSFORM_FREEZE_DURATION = 2.0;
   const TRANSFORM_SKIP_MIN_ELAPSED = 0.9;
@@ -23675,7 +25069,12 @@ window.BAF = window.BAF || {};
 
   // Altitude scale: 0..3000 Meadow, 3000..7000 Autumn, 7000..12000 Sunset, 12000+ Starry Sky
   const METERS_PER_PX = 1.6;
-  const ENEMY_START_METERS = 10000;
+  const ENEMY_START_METERS = 10000;    // bees...
+  const STORM_START_METERS = 14000;    // ...then rainclouds as well...
+  const OWL_START_METERS = 22000;      // ...and really high up, owls
+
+  const CLOUD_CLEAR = 62;              // how far a raincloud keeps from the way up, middle to middle
+  const OWL_PAD = 46;                  // an owl starts and finishes this far outside the screen
 
   const DEFAULT_FORMS = {
     bear:     { id: 'bear',     name: 'Bob',       banner: null,                  duration: 0,    style: 'tuft'  },
@@ -23878,8 +25277,10 @@ window.BAF = window.BAF || {};
   let highestLoadbearingY = H - 140;
   let highestLoadbearingX = W * 0.5;
   let highestLoadbearingBouncy = false;
+  let ledgeBeforeX = W * 0.5;         // and the one below that
   let nextOrbY = 0;
   let nextHazardY = 0;
+  let nextOwlAt = OWL_START_METERS;   // metres
   let orbBag = [];
   let sideToggle = 1;
   let entityIdSeq = 1;
@@ -23926,7 +25327,7 @@ window.BAF = window.BAF || {};
   // if the app is closed and nothing is counted twice when a climb carries on afterwards.
   let bankedMeters = 0;
   let playSeconds = 0;
-  let runGoals = null; // which unlocks were already open when this climb began
+  let runGoals = null; // which rooms of the house were already open when this climb began
 
   function addStat(key, n) {
     const st = safeStorage();
@@ -24189,7 +25590,6 @@ window.BAF = window.BAF || {};
 
   function createEnemyEntity(type, x, y, mAlt) {
     const tierBoost = mAlt >= 26000 ? 1.55 : (mAlt >= 19000 ? 1.32 : (mAlt >= 14000 ? 1.12 : 0.92));
-    const baseSpeed = type === 'bee' ? rand(56, 92) : (type === 'owl' ? rand(44, 78) : rand(34, 58));
     const dir = Math.random() < 0.5 ? -1 : 1;
     hazards.push({
       id: entityIdSeq++,
@@ -24197,30 +25597,48 @@ window.BAF = window.BAF || {};
       x: clamp(x, 38, W - 38),
       y,
       baseY: y,
-      r: HAZARD_RADIUS, // Unified radius across bee, owl, and storm
-      vx: dir * baseSpeed * tierBoost,
+      r: HAZARD_R[type],
+      vx: type === 'bee' ? dir * rand(56, 92) * tierBoost : 0,
       phase: rand(0, Math.PI * 2),
-      bobAmp: type === 'storm' ? 6 : (type === 'owl' ? 13 : 10)
+      bobAmp: type === 'bee' ? 6 : 0
     });
   }
 
-  function pickEnemyTypeForAltitude(mAlt) {
-    if (mAlt < 14000) return 'bee';
-    if (mAlt < 19000) return Math.random() < 0.55 ? 'bee' : 'owl';
-    const r = Math.random();
-    return r < 0.34 ? 'bee' : (r < 0.68 ? 'owl' : 'storm');
-  }
-
+  // Bees and rainclouds only: owls turn up on top of these (see launchOwl), so there's more room
+  // between the others once they do
   function getEnemySpacingForAltitude(mAlt) {
-    if (mAlt < 14000) return rand(620, 800);
+    if (mAlt < STORM_START_METERS) return rand(620, 800);
     if (mAlt < 19000) return rand(440, 580);
-    if (mAlt < 26000) return rand(310, 440);
-    return rand(200, 310);
+    if (mAlt < OWL_START_METERS) return rand(320, 450);
+    if (mAlt < 26000) return rand(380, 520);
+    return rand(270, 390);
   }
 
-  function spawnHazardNear(platX, platY, mAlt) {
-    if (mAlt < ENEMY_START_METERS) return;
-    const type = pickEnemyTypeForAltitude(mAlt);
+  // Where a raincloud can hang between one ledge and the next. It never moves out of the way, so it has to
+  // be off to the side of the way up. That includes the jump before: from the ledge below these two, the
+  // top of a jump comes level with the cloud. Null if there's no room, or something worth having is there.
+  function cloudSpot(fromX, fromY, toX, toY) {
+    const left = Math.min(ledgeBeforeX, fromX, toX);
+    const right = W - Math.max(ledgeBeforeX, fromX, toX);
+    const least = HAZARD_R.storm + 8;
+    const fits = (room) => room - CLOUD_CLEAR >= least;
+    if (!fits(left) && !fits(right)) return null;
+    const onLeft = fits(left) && fits(right) ? Math.random() < 0.5 : left > right;
+    // Nearer the way up more often than not, or nobody would ever have to mind it
+    const inset = lerp(least, (onLeft ? left : right) - CLOUD_CLEAR, Math.sqrt(Math.random()));
+    const x = onLeft ? inset : W - inset;
+    const y = lerp(fromY, toY, rand(0.42, 0.58));
+    const near = (o) => Math.hypot(o.x - x, o.baseY - y) < 92;
+    return orbs.some(near) || hearts.some(near) ? null : { x, y };
+  }
+
+  // Something to mind on the way from the last ledge up to this one. Says what it turned out to be.
+  function spawnHazard(fromX, fromY, platX, platY, mAlt) {
+    const spot = mAlt >= STORM_START_METERS && Math.random() < 0.5 ? cloudSpot(fromX, fromY, platX, platY) : null;
+    if (spot) {
+      createEnemyEntity('storm', spot.x, spot.y, mAlt);
+      return 'storm';
+    }
 
     // Offset away from the landing spot to keep dodge lanes fair
     let hx = platX + (platX > W * 0.5 ? -rand(102, 165) : rand(102, 165));
@@ -24231,16 +25649,108 @@ window.BAF = window.BAF || {};
     }
 
     const hy = platY - rand(28, 60);
-    createEnemyEntity(type, hx, hy, mAlt);
+    createEnemyEntity('bee', hx, hy, mAlt);
 
     // Above 32,000m, occasional wide staggered pair (always keeping a generous safe dodge lane!)
-    if (mAlt >= 32000 && Math.random() < 0.38) {
-      const type2 = pickEnemyTypeForAltitude(mAlt);
+    if (mAlt >= 32000 && Math.random() < 0.5) {
       const hx2 = clamp(hx < W * 0.5 ? hx + rand(155, 200) : hx - rand(155, 200), 42, W - 42);
       if (Math.abs(hx2 - hx) >= 120) {
-        createEnemyEntity(type2, hx2, hy - rand(46, 82), mAlt);
+        createEnemyEntity('bee', hx2, hy - rand(46, 82), mAlt);
       }
     }
+    return 'bee';
+  }
+
+  // An owl doesn't wait on the way up. It hoots from the edge of the screen, with a dashed line to show where
+  // it's off to, then swoops down across the lot and is gone. The line goes through wherever the
+  // player was at the hoot, so the thing to do is be somewhere else. Its path belongs to the screen
+  // rather than the sky, so it goes where the line said however fast anyone's climbing.
+  function launchOwl() {
+    const dir = player.x > W * 0.5 ? 1 : -1;       // it comes from the far side, to give fair warning
+    const hard = clamp((meters - OWL_START_METERS) / 20000, 0, 1);
+    const owl = {
+      id: entityIdSeq++,
+      type: 'owl',
+      x: 0, y: 0, vx: 0, vy: 0,
+      r: HAZARD_R.owl,
+      phase: 0,
+      dir,
+      drop: rand(360, 450),
+      sag: rand(30, 60),
+      fromY: 0,
+      flown: 0,                                    // 0 to 1, one side to the other
+      secs: lerp(1.6, 1.25, hard),
+      wait: lerp(1.3, 1.05, hard)
+    };
+    const u = ((dir > 0 ? player.x : W - player.x) + OWL_PAD) / (W + OWL_PAD * 2);
+    owl.fromY = clamp(player.y - 26 - cameraY - owlAt(owl, u).y, 128, 320);
+
+    // Until it sets off it's only a warning at the edge, with the line leading away from it
+    const edge = (OWL_PAD + 26) / (W + OWL_PAD * 2);
+    const mark = owlAt(owl, edge);
+    owl.x = mark.x;
+    owl.markY = mark.y;
+    owl.y = cameraY + mark.y;
+    owl.trail = [];
+    for (let i = 1; i <= 16; i++) {
+      const p = owlAt(owl, lerp(edge, 1, i / 16));
+      owl.trail.push({ x: p.x - mark.x, y: p.y - mark.y });
+    }
+    hazards.push(owl);
+    const audio = safeAudio();
+    if (audio && typeof audio.playHoot === 'function') audio.playHoot();
+  }
+
+  // Where an owl is on the screen, u of the way across
+  function owlAt(owl, u) {
+    const across = -OWL_PAD + (W + OWL_PAD * 2) * u;
+    return { x: owl.dir > 0 ? across : W - across, y: owl.fromY + owl.drop * u + owl.sag * Math.sin(Math.PI * u) };
+  }
+
+  function owlGapAt(m) {
+    if (m < 26000) return rand(2400, 3300);
+    if (m < 32000) return rand(1800, 2500);
+    return rand(1400, 2000);
+  }
+
+  function moveOwl(h, dt) {
+    if (h.wait > 0) {
+      h.wait -= dt;
+      h.y = cameraY + h.markY;
+      if (h.wait > 0) return true;
+      const audio = safeAudio();
+      if (audio && typeof audio.playSwoop === 'function') audio.playSwoop();
+    }
+    h.flown += dt / h.secs;
+    const at = owlAt(h, h.flown);
+    h.vx = h.dir * (W + OWL_PAD * 2) / h.secs;
+    h.vy = (h.drop + h.sag * Math.PI * Math.cos(Math.PI * h.flown)) / h.secs;
+    h.x = at.x;
+    h.y = cameraY + at.y;
+    h.fade = clamp(Math.min(h.flown, 1 - h.flown) / 0.08, 0, 1);
+    if (h.flown < 1) return true;
+    spawnParticles(clamp(h.x, 6, W - 6), h.y, 7, {
+      colors: ['#A67C5E', '#F6EAD7', '#7E5A45'], speedMin: 15, speedMax: 70, sizeMin: 3, sizeMax: 6, lifeMin: 0.4, lifeMax: 0.8, gravity: 50
+    });
+    return false;
+  }
+
+  // Each kind gets about in its own way: bees go back and forth, rainclouds stay put, and owls swoop by
+  // once. False when it has gone for good.
+  function moveHazard(h, dt) {
+    if (h.type === 'owl') return moveOwl(h, dt);
+    if (h.type !== 'bee') return true;
+    h.phase += dt * 4.2;
+    h.x += h.vx * dt;
+    if (h.x < 34) {
+      h.x = 34;
+      h.vx = Math.abs(h.vx);
+    } else if (h.x > W - 34) {
+      h.x = W - 34;
+      h.vx = -Math.abs(h.vx);
+    }
+    h.y = h.baseY + Math.sin(h.phase) * h.bobAmp;
+    return true;
   }
 
   // Practice ledges: wide, close together, and always in reach of the last one
@@ -24333,9 +25843,17 @@ window.BAF = window.BAF || {};
 
       createPlatform(targetX, newY, w, type, mAlt, false);
 
+      // Bees and rainclouds ONLY spawn at 10,000m+
+      let foe = null;
+      if (mAlt >= ENEMY_START_METERS && newY <= nextHazardY) {
+        foe = spawnHazard(highestLoadbearingX, highestLoadbearingY, targetX, newY, mAlt);
+        nextHazardY = newY - getEnemySpacingForAltitude(mAlt);
+      }
+
       // Supplemental bonus ledges ONLY (1-jump 'vanishing' cloud OR 'breakable' twig)
       // Never advance highestLoadbearingY/X, so missing/breaking them can NEVER strand the player!
-      if (!leap && gap >= 76 && Math.random() < spacing.bonus) {
+      // (a raincloud would be sitting right where one goes)
+      if (!leap && foe !== 'storm' && gap >= 76 && Math.random() < spacing.bonus) {
         const bonusType = Math.random() < 0.5 ? 'vanishing' : 'breakable';
         const bonusW = rand(68, 82);
         const bonusMargin = bonusW * 0.5 + 12;
@@ -24362,12 +25880,6 @@ window.BAF = window.BAF || {};
         nextOrbY = newY - rand(960, 1420) * perks.bear.bubbles;
       }
 
-      // Hazards ONLY spawn at 10,000m+
-      if (mAlt >= ENEMY_START_METERS && newY <= nextHazardY) {
-        spawnHazardNear(targetX, newY, mAlt);
-        nextHazardY = newY - getEnemySpacingForAltitude(mAlt);
-      }
-
       // Rare life-heart pickups ONLY while lives < maxLives
       if (lives < maxLives) {
         if (nextHeartY === null) {
@@ -24386,6 +25898,7 @@ window.BAF = window.BAF || {};
         }
       }
 
+      ledgeBeforeX = highestLoadbearingX;
       highestLoadbearingY = newY;
       highestLoadbearingX = targetX;
       highestLoadbearingBouncy = type === 'bouncy';
@@ -24400,6 +25913,8 @@ window.BAF = window.BAF || {};
     berryRow = 0;
     bestAt = practice ? 0 : highScore;
     bestPassed = false;
+    friendLines = practice ? [] : getFriendLines();
+    friendNext = 0;
     playSeconds = 0;
     maxClimbPx = 0;
     meters = 0;
@@ -24413,6 +25928,7 @@ window.BAF = window.BAF || {};
     hopFrom = 0;
     rushLeft = 0;
     rushAt = rand(2500, 7000);
+    nextOwlAt = OWL_START_METERS + rand(0, 400);
   }
 
   function resetRun() {
@@ -24484,7 +26000,7 @@ window.BAF = window.BAF || {};
       spawnTransformOrb(W * 0.52, firstOrbY, nextOrbForm());
 
       highestLoadbearingY = startY - 372;
-      highestLoadbearingX = W * 0.62;
+      highestLoadbearingX = ledgeBeforeX = W * 0.62;
       nextOrbY = firstOrbY - rand(1000, 1400) * perks.bear.bubbles;
       nextHazardY = startY - (ENEMY_START_METERS / METERS_PER_PX);
     }
@@ -24750,7 +26266,7 @@ window.BAF = window.BAF || {};
     spawnPopup(player.x, p.y - 96, 'BOOM!', '#FFE066', 2);
     const prize = perks.redpanda.foe;
     for (let i = hazards.length - 1; i >= 0; i--) {
-      if (hazards[i].y < cameraY - 30) continue;
+      if (hazards[i].y < cameraY - 30 || hazards[i].wait > 0) continue;
       knockHazard(hazards[i], prize, '+' + prize + ' Boom!', false, 0);
       hazards.splice(i, 1);
     }
@@ -24924,7 +26440,7 @@ window.BAF = window.BAF || {};
     }
 
     spawnParticles(haz.x, haz.y, 12, {
-      colors: ['#FFFFFF', '#FFE8A3', '#F9C679'],
+      colors: haz.type === 'storm' ? ['#BFE0FF', '#7FB2EE', '#FFFFFF'] : ['#FFFFFF', '#FFE8A3', '#F9C679'],
       speedMin: 60,
       speedMax: 195,
       sizeMin: 4,
@@ -25053,7 +26569,7 @@ window.BAF = window.BAF || {};
     createPlatform(rescueX, rescueY, 184, 'normal', yToMeters(rescueY), true);
     if (rescueY < highestLoadbearingY) {
       highestLoadbearingY = rescueY;
-      highestLoadbearingX = rescueX;
+      highestLoadbearingX = ledgeBeforeX = rescueX;
       highestLoadbearingBouncy = false;
     }
 
@@ -25068,7 +26584,7 @@ window.BAF = window.BAF || {};
 
     for (let i = hazards.length - 1; i >= 0; i--) {
       const h = hazards[i];
-      if (Math.hypot(h.x - player.x, h.y - player.y) <= 180 || Math.abs(h.y - rescueY) <= 180) {
+      if (h.type === 'owl' || Math.hypot(h.x - player.x, h.y - player.y) <= 180 || Math.abs(h.y - rescueY) <= 180) {
         hazards.splice(i, 1);
       }
     }
@@ -25086,6 +26602,7 @@ window.BAF = window.BAF || {};
     tallyHeight();
     heartLost = true;
     popups.length = 0;     // nothing talking over the big finish
+    hazards = hazards.filter((h) => !(h.wait > 0));
     deathReason = reason === 'fall' || reason === 'owl' || reason === 'storm' ? reason : 'bee';
     mode = 'dying';
     deathTimer = DEATH_ANIM_DURATION;
@@ -25242,7 +26759,7 @@ window.BAF = window.BAF || {};
           found: end.found,
           picnic: end.picnic,
           rank: end.rank,
-          unlockedHouse: !!goalsNow && goalsNow.houseUnlocked && !runGoals.houseUnlocked
+          rooms: goalsNow ? goalsNow.rooms.filter((r, i) => r.open && !runGoals.rooms[i].open) : []
         });
       }
     }
@@ -25657,21 +27174,18 @@ window.BAF = window.BAF || {};
       }
     }
 
-    // Unified enemy collisions across 'bee', 'owl', and 'storm' (all r = 22)
+    // They all move differently, but bumping into any of them works the same way
     for (let i = hazards.length - 1; i >= 0; i--) {
       const h = hazards[i];
-      h.phase += dt * (h.type === 'bee' ? 4.2 : 2.6);
-      h.x += h.vx * dt;
-      if (h.x < 34) {
-        h.x = 34;
-        h.vx = Math.abs(h.vx);
-      } else if (h.x > W - 34) {
-        h.x = W - 34;
-        h.vx = -Math.abs(h.vx);
+      if (!moveHazard(h, dt)) {
+        hazards.splice(i, 1);
+        tally('dodge', 1);
+        continue;
       }
-      h.y = h.baseY + Math.sin(h.phase) * h.bobAmp;
+      if (h.wait > 0) continue;
 
-      const distX = wrapDistX(player.x, h.x);
+      // (owls fly in from off the screen, where wrapping round would put them on the other side of it)
+      const distX = h.type === 'owl' ? Math.abs(player.x - h.x) : wrapDistX(player.x, h.x);
       const distY = playerCenterY - h.y;
       const hitRadius = h.r + 18;
       if (distX * distX + distY * distY > hitRadius * hitRadius) continue;
@@ -25790,7 +27304,12 @@ window.BAF = window.BAF || {};
       maxClimbPx = climbPx;
       meters = Math.floor(maxClimbPx * METERS_PER_PX);
       if (meters - talliedMeters >= 25) tallyHeight();
+      while (friendNext < friendLines.length && meters > friendLines[friendNext].m) passFriend(friendLines[friendNext++]);
       if (!bestPassed && bestAt >= BEST_LINE_FROM && meters > bestAt) passBest();
+    }
+    if (meters >= nextOwlAt && !practice && !hazards.some((h) => h.type === 'owl')) {
+      launchOwl();
+      nextOwlAt = meters + owlGapAt(meters);
     }
 
     // Spawn upward & cull far below
@@ -25986,19 +27505,8 @@ window.BAF = window.BAF || {};
     if (!g) return null;
     const gold = bestPassed;
     g.scale(3, 3);
-    g.lineCap = 'round';
     g.lineJoin = 'round';
-    // A dashed rope: ink first, then the colour on top
-    [[7, INK], [3.4, gold ? '#FFD24D' : '#FFF6DE']].forEach(([w, color]) => {
-      g.strokeStyle = color;
-      g.lineWidth = w;
-      g.setLineDash([15, 13]);
-      g.beginPath();
-      g.moveTo(-4, BEST_Y);
-      g.lineTo(W + 4, BEST_Y);
-      g.stroke();
-    });
-    g.setLineDash([]);
+    drawRope(g, BEST_Y, gold ? '#FFD24D' : '#FFF6DE');
 
     // The sign hanging over it, with a star
     g.font = POPUP_FONT.replace(/\d+px/, '15px');
@@ -26034,6 +27542,118 @@ window.BAF = window.BAF || {};
 
   function formatMeters(m) {
     return String(m).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + 'm';
+  }
+
+  // A dashed rope from one side to the other: ink first, then the colour on top
+  function drawRope(g, y, color) {
+    g.lineCap = 'round';
+    [[7, INK], [3.4, color]].forEach(([w, c]) => {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      g.setLineDash([15, 13]);
+      g.beginPath();
+      g.moveTo(-4, y);
+      g.lineTo(W + 4, y);
+      g.stroke();
+    });
+    g.setLineDash([]);
+  }
+
+  // ---- and one for each friend, with their Bob standing on it ----
+  let friendLines = [];       // lowest first: {m, from, names, gear, passed, stamp}
+  let friendNext = 0;         // the next one to climb past
+  const FRIENDS_APART = 150;  // metres: any closer than this and they share a line
+  const SHARE_BEST = 100;
+  const FRIEND_W = 260;
+  const FRIEND_H = 62;
+  const FRIEND_Y = 54;        // where the line runs within the stamp
+
+  function getFriendLines() {
+    const online = window.BAF && window.BAF.Online;
+    const out = [];
+    (online ? online.lines() : []).forEach((f) => {
+      if (f.m < BEST_LINE_FROM) return;
+      const last = out[out.length - 1];
+      if (last && f.m - last.from < FRIENDS_APART) {
+        // The line goes at the highest of them, so passing it means passing them all
+        last.m = f.m;
+        last.gear = f.gear;
+        last.names.unshift(f.name);
+      } else {
+        out.push({ m: f.m, from: f.m, names: [f.name], gear: f.gear, passed: false, stamp: null });
+      }
+    });
+    return out;
+  }
+
+  function friendNames(line) {
+    const n = line.names;
+    if (n.length === 1) return n[0];
+    return n.length === 2 && (n[0] + n[1]).length <= 14 ? n[0] + ' & ' + n[1] : n[0] + ' + ' + (n.length - 1);
+  }
+
+  function makeFriendStamp(line) {
+    const c = line.stamp || document.createElement('canvas');
+    c.width = FRIEND_W * 3;
+    c.height = FRIEND_H * 3;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    g.scale(3, 3);
+    g.lineJoin = 'round';
+    g.font = POPUP_FONT.replace(/\d+px/, '14px');
+    const label = friendNames(line) + '  ' + formatMeters(line.m);
+    g.fillStyle = line.passed ? '#C9F2B8' : '#E3F1FF';
+    g.strokeStyle = INK;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.roundRect(30, 19, Math.min(FRIEND_W - 34, Math.ceil(g.measureText(label).width) + 36), 25, 12.5);
+    g.fill();
+    g.stroke();
+    g.fillStyle = INK;
+    g.textBaseline = 'middle';
+    g.textAlign = 'left';
+    g.fillText(label, 54, 32.5, FRIEND_W - 66);
+    const chars = safeChars();
+    if (chars) {
+      chars.drawCharacter(g, {
+        x: 28, y: FRIEND_Y - 1, formId: 'bear', hatId: line.gear.hatId, outfitId: line.gear.outfitId,
+        vx: 0, vy: 0, squash: 0, facing: 1, time: 0.4, scale: 0.5, noAura: true
+      });
+    }
+    line.stamp = c;
+    return c;
+  }
+
+  function drawFriendLines() {
+    for (let i = 0; i < friendLines.length; i++) {
+      const line = friendLines[i];
+      // Right beside the player's own best, they hang from that line instead of tangling with it
+      const shared = bestAt >= BEST_LINE_FROM && Math.abs(line.m - bestAt) < SHARE_BEST;
+      const y = startY - (shared ? bestAt : line.m) / METERS_PER_PX;
+      if (y < cameraY - H) return;                  // this one and all the rest are still far above
+      if (y > cameraY + H + FRIEND_Y) {             // well below, and there's no going back
+        line.stamp = null;
+        continue;
+      }
+      // Drawn a screen ahead of time, so there's no hitch as it comes into view
+      const st = line.stamp || makeFriendStamp(line);
+      if (!st || y < cameraY - 10) continue;
+      if (!shared) drawRope(ctx, y, line.passed ? '#8BE076' : '#A9D8FF');
+      ctx.drawImage(st, 8, y - FRIEND_Y, FRIEND_W, FRIEND_H);
+    }
+  }
+
+  function passFriend(line) {
+    line.passed = true;
+    if (line.stamp) makeFriendStamp(line);
+    const audio = safeAudio();
+    if (audio && typeof audio.playHeartPickup === 'function') audio.playHeartPickup();
+    spawnParticles(W * 0.5, startY - line.m / METERS_PER_PX, 12, {
+      colors: ['#8BE076', '#A9D8FF', '#FFFDF5'],
+      speedMin: 80, speedMax: 220, sizeMin: 3, sizeMax: 7, lifeMin: 0.5, lifeMax: 0.9, gravity: 320, shape: 'star'
+    });
+    spawnPopup(W * 0.5, player.y - 112, 'Passed ' + (line.names.length > 2 ? line.names.length + ' friends' : friendNames(line)) + '!', '#C9F2B8', 1.15);
+    popups[popups.length - 1].life = popups[popups.length - 1].maxLife = 1.3;
   }
 
   function drawBestLine() {
@@ -26362,6 +27982,7 @@ window.BAF = window.BAF || {};
     ctx.translate(0, -cameraY);
 
     drawBestLine();
+    drawFriendLines();
 
     // 1. Platforms
     for (let i = 0; i < platforms.length; i++) {
@@ -26672,7 +28293,8 @@ window.BAF = window.BAF || {};
       if (fId !== 'bear') chars.drawTransformOrb(g, fId, 0, 0, 30, 0);
     }));
     warmJobs.push(() => {
-      ['bee', 'owl', 'storm'].forEach((type) => world.drawHazard(g, { type, r: HAZARD_RADIUS }, 0, 0, 0));
+      Object.keys(HAZARD_R).forEach((type) => world.drawHazard(g, { type, r: HAZARD_R[type] }, 0, 0, 0));
+      world.drawHazard(g, { type: 'owl', r: HAZARD_R.owl, flown: 0.5, vx: 1, vy: 1 }, 0, 0, 0);
       chars.drawBlueberry(g, 0, 0, 10, false, 0);
       chars.drawBlueberry(g, 0, 0, 10, true, 0);
       chars.drawHeartPickup(g, 0, 0, 16, 0);
@@ -26861,6 +28483,7 @@ window.BAF = window.BAF || {};
       hazards = [];
       nextHazardY = player.y - 40;
     }
+    nextOwlAt = Math.max(OWL_START_METERS, targetM);
 
     // Repopulate platform biomeIdx and spawn enemies above player immediately
     for (let i = 0; i < platforms.length; i++) {
@@ -26868,7 +28491,7 @@ window.BAF = window.BAF || {};
     }
     populateUpTo(cameraY - H * 0.75);
     if (targetM >= ENEMY_START_METERS && hazards.length === 0) {
-      spawnHazardNear(W * 0.5, player.y - 120, targetM);
+      spawnHazard(player.x, player.y, W * 0.5, player.y - 120, targetM);
     }
     syncHUD(true);
     return meters;
@@ -27039,6 +28662,7 @@ window.BAF = window.BAF || {};
       });
       return hearts.length;
     },
+    getHazardsForTest: () => hazards,
     reviveSecondLifeForTest: () => performSecondLifeRevive(),
     getState
   };
@@ -27405,7 +29029,7 @@ window.BAF = window.BAF || {};
       text: function () {
         return BAF.Storage.getProgress().houseUnlocked
           ? 'Home sweet home! Tap a room for its owner\u2019s wardrobe and furniture.'
-          : 'Home sweet home! Climb ' + goal() + 'm in total and the keys are yours.';
+          : 'Home sweet home! Climb ' + goal() + 'm in total to open my room, and another opens every ' + goal() + 'm after that.';
       }
     },
     {
