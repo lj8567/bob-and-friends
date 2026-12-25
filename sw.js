@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'baf-v5';
+const CACHE_NAME = 'baf-v6';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -35,6 +35,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.searchParams.has('fresh')) return;   // "Reset Game" wants the real thing, not the saved copy
 
   event.respondWith(
     caches.match(req).then((cached) => {
