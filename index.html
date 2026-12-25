@@ -388,14 +388,6 @@
       white-space: nowrap;
     }
 
-    .title-sub {
-      margin-top: 3px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--ink-soft);
-      letter-spacing: 0.015em;
-    }
-
     .title-window-spacer {
       flex: 1 1 auto;
       min-height: 96px;
@@ -410,46 +402,6 @@
       gap: 9px;
       align-items: stretch;
       pointer-events: auto;
-    }
-
-    /* Dismissible Add to Home Screen banner (shown only in browser mode) */
-    #a2hs-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 10px 6px 12px;
-      border-radius: 16px;
-      border: 2px solid var(--ink);
-      background: rgba(255, 250, 224, 0.96);
-      box-shadow: 0 3px 0 rgba(74, 46, 27, 0.85);
-      color: var(--ink);
-      font-size: 11.5px;
-      font-weight: 800;
-      line-height: 1.25;
-      text-align: left;
-    }
-
-    #a2hs-banner.is-dismissed, body:not(.is-browser-mode) #a2hs-banner {
-      display: none !important;
-    }
-
-    #btn-a2hs-dismiss {
-      flex: 0 0 auto;
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      border: 1.8px solid var(--ink);
-      background: #FFFDF5;
-      color: var(--ink);
-      font-weight: 900;
-      font-size: 13px;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
     }
 
     .title-actions .sb-btn-play {
@@ -553,21 +505,23 @@
       padding: 2px 6px;
     }
 
-    /* Missions and today's climb, in one slim strip */
+    /* Missions and Friends, side by side */
+    .title-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
     .title-today {
       position: relative;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 13px 7px;
+      gap: 2px;
+      padding: 5px 6px 6px;
       border: 2.5px solid var(--ink);
-      border-radius: 999px;
+      border-radius: 17px;
       background: linear-gradient(180deg, #FFFDF5 0%, #FFF0C4 100%);
       box-shadow: 0 3px 0 var(--ink);
       color: var(--ink);
       font-family: var(--font-storybook);
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 900;
       line-height: 1.2;
       white-space: nowrap;
@@ -576,8 +530,9 @@
       transition: transform 90ms ease, box-shadow 90ms ease;
     }
 
+    .today-more { font-size: 11.5px; color: var(--ink-soft); }
     .title-today:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-    .title-today .tile-new { display: none; left: -7px; right: auto; top: -14px; animation: none; transform: rotate(-8deg); }
+    .title-today .tile-new { display: none; right: -5px; top: -13px; font-size: 9px; padding: 2px 6px; animation: none; transform: rotate(8deg); }
     .title-today.is-new .tile-new { display: block; }
     .today-part { display: inline-flex; align-items: center; gap: 5px; }
     .today-pips { display: inline-flex; gap: 3px; margin-left: 2px; }
@@ -1434,7 +1389,7 @@
     }
 
     /* ==================== TIMERS, RED DOTS AND LITTLE BURSTS ==================== */
-    .timer-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .timer-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .timer-row.is-hidden { display: none; }
 
     .timer {
@@ -1465,8 +1420,6 @@
     .timer.is-ready b { animation: timerHop 1.5s ease-in-out infinite; }
     @keyframes timerHop { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-4px) rotate(-12deg); } 82% { transform: translateY(0) rotate(10deg); } 90% { transform: rotate(-6deg); } }
 
-    .today-pips i.is-rank { width: 40px; }
-    .today-pips i.is-rank b { background: #FFC53D; }
 
     /* Something in here hasn't been looked at yet */
     .has-dot { position: relative; }
@@ -2130,7 +2083,7 @@
     .box-name { margin-top: 5px; font-size: 16px; font-weight: 900; line-height: 1.12; }
     .box-note { margin-top: 3px; font-size: 12.5px; font-weight: 700; line-height: 1.2; color: var(--ink-soft); }
 
-    /* Lucky clovers: they grow back the colour as boxes come up with no prize */
+    /* Lucky clovers: they grow back the colour with each miss */
     .box-luck {
       grid-column: 1 / -1;
       display: flex;
@@ -2558,6 +2511,13 @@
     #mystery-machine-overlay[data-outcome="fabtastic"] #mm-reveal { border-color: #9A640F; background: linear-gradient(180deg, #FFFCEB 0%, #FFE9A6 100%); }
     #mystery-machine-overlay[data-outcome="berries"] #mm-reveal   { border-color: #2F3F8F; background: linear-gradient(180deg, #F6F8FF 0%, #D8E1FF 100%); }
 
+    /* A miss: no box, just the message */
+    [data-outcome="miss"] #mm-box, [data-outcome="miss"] #mm-prompt { visibility: hidden; }
+    [data-outcome="miss"] #mm-rarity, [data-outcome="miss"] #mm-prize-visual { display: none; }
+    [data-outcome="miss"] #mm-prize-title { margin-top: 3px; font-size: 24px; }
+    [data-outcome="miss"] #mm-prize-note { font-size: 14px; }
+    [data-outcome="miss"] #mm-clovers { margin: 10px 0 4px; font-size: 38px; }
+
     #mm-rarity {
       font-size: 11px;
       padding: 3px 11px;
@@ -2962,12 +2922,6 @@
 
     /* ---- Friends, and visiting them ---- */
     .title-friends { background: linear-gradient(180deg, #FFFDF5 0%, #D6EBFF 100%); }
-    .friends-more { font-size: 18px; line-height: 0.7; }
-
-    /* No room for both on a short screen in a browser, and the banner is the way in to Friends */
-    @media (max-height: 700px) {
-      body.is-browser-mode #a2hs-banner:not(.is-dismissed) ~ .title-friends { display: none; }
-    }
 
     #friends-page .page-card { background: linear-gradient(180deg, #FFFDF5 0%, #DDEFFF 100%); }
     #friends-body { margin-right: -8px; padding: 1px 8px 4px 1px; }
@@ -4004,34 +3958,31 @@ if ('serviceWorker' in navigator) {
 
           <div class="title-emblem">
             <h1 class="title-wordmark">Bob and Friends</h1>
-            <div class="title-sub">Lock &amp; Co. Hats &bull; Savile Row Tailors</div>
           </div>
         </div>
 
         <div class="title-window-spacer"></div>
 
         <div class="title-actions">
-          <div id="a2hs-banner">
-            <span>📲 Add to Home Screen to play with friends, full screen, with permanent saves</span>
-            <button type="button" id="btn-a2hs-dismiss" aria-label="Dismiss tip">&times;</button>
-          </div>
+          <button type="button" class="sb-btn sb-btn-box is-hidden" id="btn-box-title">🎁 Open a Mystery Box!</button>
 
+          <div class="title-pair">
           <button type="button" class="title-today" id="btn-missions-title">
-            <span class="today-part"><span aria-hidden="true">🎯</span> Missions <span class="today-pips" id="title-pips" aria-hidden="true"></span></span>
-            <span class="today-part"><span id="title-rank"></span> <span class="today-pips" aria-hidden="true"><i class="is-rank"><b id="title-rank-fill"></b></i></span></span>
+            <span class="today-part"><span aria-hidden="true">🎯</span> Missions</span>
+            <span class="today-part today-more"><span id="title-rank"></span><span class="today-pips" id="title-pips" aria-hidden="true"></span></span>
             <span class="new-badge tile-new">NEW!</span>
           </button>
 
           <button type="button" class="title-today title-friends" id="btn-friends-title">
             <span class="today-part"><span aria-hidden="true">🏆</span> Friends</span>
-            <span class="today-part"><span id="title-friends"></span><span class="friends-more" aria-hidden="true">›</span></span>
+            <span class="today-part today-more"><span id="title-friends"></span></span>
             <span class="new-badge tile-new">NEW!</span>
           </button>
+          </div>
 
           <!-- Treats on timers, and today's climb -->
           <div class="timer-row" id="timer-row">
             <button type="button" class="timer" id="timer-basket"><b></b><span></span></button>
-            <button type="button" class="timer" id="timer-picnic"><b></b><span></span></button>
             <button type="button" class="timer" id="timer-parcel"><b></b><span></span></button>
             <button type="button" class="timer" id="title-day"><b></b><span></span></button>
           </div>
@@ -4042,8 +3993,6 @@ if ('serviceWorker' in navigator) {
             </svg>
             Play!
           </button>
-
-          <button type="button" class="sb-btn sb-btn-box is-hidden" id="btn-box-title">🎁 Open a Mystery Box!</button>
 
           <div class="title-boutique-row">
             <button type="button" class="sb-btn sb-btn-lock" id="btn-shop-title">
@@ -4059,7 +4008,7 @@ if ('serviceWorker' in navigator) {
           <div class="title-tile-row">
             <button type="button" class="title-tile tile-house" id="btn-house-title">
               <span class="tile-icon" aria-hidden="true">🏠</span>House
-              <span class="tile-lock" aria-hidden="true">🔒</span><span class="new-badge tile-new">OPEN!</span>
+              <span class="new-badge tile-new">OPEN!</span>
             </button>
             <button type="button" class="title-tile tile-deco" id="btn-deco-title">
               <span class="tile-icon" aria-hidden="true">🛋️</span>Furniture
@@ -4543,7 +4492,7 @@ if ('serviceWorker' in navigator) {
                 <text x="52" y="80" text-anchor="middle" font-family="ui-rounded, 'Arial Rounded MT Bold', sans-serif" font-size="35" font-weight="900" fill="#FFFDF5" stroke="#4A2E1B" stroke-width="6" stroke-linejoin="round" paint-order="stroke">?</text>
               </svg>
               <span class="box-name">Mystery Box</span>
-              <span class="box-note" id="box-regular-note">Might be empty!</span>
+              <span class="box-note" id="box-regular-note">Might not win!</span>
               <span class="box-price">200 🫐</span>
             </button>
             <button type="button" class="box-choice is-sure" id="btn-box-sure">
@@ -4557,7 +4506,7 @@ if ('serviceWorker' in navigator) {
                 <path d="M52 49.500l5 10.6 11.6 1.5-8.5 8 2.2 11.500L52 75.500l-10.3 5.6 2.2-11.5-8.5-8L47 60.100z" fill="#FFFDF5" stroke="#4A2E1B" stroke-width="3" stroke-linejoin="round"/>
               </svg>
               <span class="box-name">Guaranteed Prize</span>
-              <span class="box-note" id="box-sure-note">Never empty!</span>
+              <span class="box-note" id="box-sure-note">Always a prize!</span>
               <span class="box-price" id="box-sure-price">500 🫐</span>
             </button>
             <div class="box-luck" id="box-luck">
@@ -4590,11 +4539,21 @@ if ('serviceWorker' in navigator) {
               <p id="stamp-note"></p>
               <button type="button" class="sb-btn sb-btn-honey" id="btn-free-box">🎁 Open your free box!</button>
             </div>
-            <div class="day-card">
-              <h3 id="day-title"></h3>
-              <div class="day-row" id="day-row"></div>
-              <p>Climb once a day for the next one. Miss a day and nothing&rsquo;s lost: it waits for you.</p>
-            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DAY STREAK ==================== -->
+      <div id="days-page" class="modal-backdrop page is-hidden" role="dialog" aria-modal="true" aria-label="Day Streak">
+        <div class="sb-card page-card">
+          <div class="page-head">
+            <div class="page-head-text"><h2>Day Streak</h2><p>A treat for every day you climb!</p></div>
+            <button type="button" class="sb-icon-btn" data-close-page aria-label="Close day streak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+          <div class="day-card">
+            <h3 id="day-title"></h3>
+            <div class="day-row" id="day-row"></div>
+            <p>Climb once a day for the next one. Miss a day and nothing&rsquo;s lost: it waits for you.</p>
           </div>
         </div>
       </div>
@@ -17151,7 +17110,7 @@ if ('serviceWorker' in navigator) {
 /**
  * Bob and Friends - Loops
  * The things that are always on the go in the background: the climber's rank, which has no top, and
- * the three treats on timers. Only the rules live here. BAF.Storage keeps a player's own, and
+ * the two treats on timers. Only the rules live here. BAF.Storage keeps a player's own, and
  * audio_ui.js shows them.
  */
 (function () {
@@ -17165,8 +17124,6 @@ if ('serviceWorker' in navigator) {
   var TIMERS = [
     { id: 'basket', icon: '\uD83E\uDDFA', name: 'Basket', every: 15 * MIN,
       about: 'Bob\u2019s berry basket fills up every 15 minutes' },
-    { id: 'picnic', icon: '\uD83E\uDD6A', name: 'Picnic', every: 180 * MIN,
-      about: 'A picnic doubles the berries from your next climb. There\u2019s one every 3 hours' },
     { id: 'parcel', icon: '\uD83D\uDCE6', name: 'Parcel', every: 480 * MIN, waits: true,
       about: 'Pigeozzle brings a free Mystery Box every 8 hours' }
   ];
@@ -17187,7 +17144,6 @@ if ('serviceWorker' in navigator) {
 
   BAF.Loops = {
     TIMERS: TIMERS,
-    PICNIC_MOST: 150,    // the most a picnic can add to a climb
 
     // Every metre ever climbed counts: {rank, name, into, need, q: how far to the next}
     rank: function (metres) {
@@ -17999,10 +17955,10 @@ window.BAF = window.BAF || {};
   // The house opens a room at a time, going by every metre ever climbed. The front hall and the
   // furniture shop come with the first.
   var ROOM_STEP_M = 100000;
-  var ROOM_ORDER = ['bear', 'redpanda', 'pigeon', 'kiwi', 'deer', 'store'];
+  var ROOM_ORDER = ['bear', 'redpanda', 'pigeon', 'kiwi', 'deer'];
   var ROOM_NAMES = {
     bear: 'Bob\u2019s room', redpanda: 'Pobble\u2019s room', pigeon: 'Pigeozzle\u2019s room',
-    kiwi: 'Kwobble\u2019s room', deer: 'Deer\u2019s room', store: 'the Blueberry Store'
+    kiwi: 'Kwobble\u2019s room', deer: 'Deer\u2019s room'
   };
   var BASE_LIVES = 3;
   var MAX_LIVES = 5;
@@ -18110,13 +18066,6 @@ window.BAF = window.BAF || {};
     'form_redpanda', 'form_pigeon', 'form_kiwi', 'form_deer',
     'death_fall', 'death_bee', 'death_owl', 'death_storm',
     'livesLost', 'hearts', 'bonks', 'chances'
-  ];
-
-  var MISS_MESSAGES = [
-    'Naught inside save crisp St. James\u2019s tissue paper and a sprig of lavender!',
-    'Empty! Only a polite brass thimble and a whiff of Earl Grey tea inside.',
-    'Alas, just a neatly folded bow of silk ribbon and a cedar mothball.',
-    'Nothing this parcel \u2014 our courier pigeon promises better luck next box!'
   ];
 
   var validIdCache = {};
@@ -18316,7 +18265,6 @@ window.BAF = window.BAF || {};
     save.rank = Math.min(rankNow, whole(o.rank) || rankNow);   // the last one rewarded
     save.timers = {};                                           // when each is next full, or 0
     L.TIMERS.forEach(function (t) { save.timers[t.id] = whole(o.timers && o.timers[t.id], 1e14); });
-    save.picnic = o.picnic === true;                            // packed for the next climb
 
     // ---- red dots: what's new since it was last looked at ----
     save.fresh = (Array.isArray(o.fresh) ? o.fresh : []).filter(function (id, i, all) {
@@ -18399,7 +18347,6 @@ window.BAF = window.BAF || {};
     out.rank = s.rank;
     out.timers = {};
     for (var tid in s.timers) out.timers[tid] = s.timers[tid];
-    out.picnic = s.picnic;
     out.fresh = s.fresh.slice();
     out.news = s.news;
     out.seenAfford = s.seenAfford;
@@ -18914,7 +18861,8 @@ window.BAF = window.BAF || {};
     },
 
     // ---- unlocks & levels ----
-    // [{key, name, goal, open}] in the order they open, for anyone who has climbed this far in all
+    // [{key, name, goal, open}] in the order they open, for anyone who has climbed this far in all.
+    // The hall and the Blueberry Store aren't in it: they're always open.
     roomsAt: function (distance, decorIds) {
       var lived = {};      // a room with furniture bought for it always stays open
       if (BAF.House) {
@@ -18949,7 +18897,7 @@ window.BAF = window.BAF || {};
     roomOpen: function (key) {
       var p = Storage.getProgress();
       var room = p.rooms.filter(function (r) { return r.key === key; })[0];
-      return room ? room.open : p.houseUnlocked;
+      return room ? room.open : key === 'store' || p.houseUnlocked;
     },
 
     xpOf: xpOf,
@@ -19181,7 +19129,7 @@ window.BAF = window.BAF || {};
     getRank: function () { return BAF.Loops.rank(memorySave.stats.distance); },
 
     // ---- treats on timers ----
-    // [{id, icon, name, about, ready, left: ms, q: how full, packed}]
+    // [{id, icon, name, about, ready, left: ms, q: how full}]
     getTimers: function (now) {
       var s = memorySave;
       now = now || Date.now();
@@ -19193,12 +19141,11 @@ window.BAF = window.BAF || {};
           persist(false);
         }
         var left = Math.max(0, s.timers[t.id] - now);
-        var packed = t.id === 'picnic' && s.picnic;
-        return { id: t.id, icon: t.icon, name: t.name, about: t.about, left: left, q: 1 - left / t.every, packed: packed, ready: !left && !packed };
+        return { id: t.id, icon: t.icon, name: t.name, about: t.about, left: left, q: 1 - left / t.every, ready: !left };
       });
     },
 
-    // Takes a full one and starts it off again: {berries} or {picnic} or null. (The parcel is opened
+    // Takes a full one and starts it off again: {berries} or null. (The parcel is opened
     // by rollMysteryBox('parcel').)
     claimTimer: function (id, now) {
       var s = memorySave;
@@ -19206,13 +19153,9 @@ window.BAF = window.BAF || {};
       var t = Storage.getTimers(now).filter(function (x) { return x.id === id; })[0];
       if (!t || !t.ready || id === 'parcel') return null;
       s.timers[id] = now + BAF.Loops.TIMERS.filter(function (x) { return x.id === id; })[0].every;
-      var out = {};
-      if (id === 'picnic') out.picnic = s.picnic = true;
-      else {
-        out.berries = BAF.Loops.basket();
-        s.totalBlueberries += out.berries;
-        s.stats.berries += out.berries;
-      }
+      var out = { berries: BAF.Loops.basket() };
+      s.totalBlueberries += out.berries;
+      s.stats.berries += out.berries;
       persist(true);
       return out;
     },
@@ -19251,11 +19194,11 @@ window.BAF = window.BAF || {};
 
     // The end of a climb, once its metres have been added to the stats. The first one each day is a
     // climbing day; days off don't lose anything. Every so often one of the gang has found a few
-    // berries, too. {day, found, picnic: berries it added, rank: {rank, name, q, wasQ, ups}}
-    endClimb: function (meters, date, runBerries) {
+    // berries, too. {day, found, rank: {rank, name, q, wasQ, ups}}
+    endClimb: function (meters, date) {
       var s = memorySave;
       var today = dayOf(date || new Date());
-      var out = { day: null, found: 0, picnic: 0 };
+      var out = { day: null, found: 0 };
       climb = null;
       out.rank = BAF.Loops.rank(s.stats.distance);
       out.rank.wasQ = BAF.Loops.rank(s.stats.distance - Math.max(0, meters || 0)).q;
@@ -19267,11 +19210,6 @@ window.BAF = window.BAF || {};
         else give(prize);
       }
       if (!(meters >= 300)) return out;
-      if (s.picnic) {
-        s.picnic = false;
-        out.picnic = Math.max(10, Math.min(BAF.Loops.PICNIC_MOST, Math.floor(runBerries || 0)));
-        give(out.picnic);
-      }
       // A clock that was once set far ahead would otherwise put a stop to this until it caught up
       if (s.lastDay > dayOf(new Date((date || new Date()).getTime() + 36 * 3600 * 1000))) s.lastDay = today;
       if (s.lastDay < today) {
@@ -19391,7 +19329,7 @@ window.BAF = window.BAF || {};
       return fresh.cool.length + fresh.epic.length + fresh.fabtastic.length > 0;
     },
 
-    // {left, of}: how many more empty boxes until a certain prize. left 0 means the next is it.
+    // {left, of}: how many more misses until a certain prize. left 0 means the next is it.
     getLuck: function () {
       var of = BAF.Missions.LUCKY_AFTER;
       return { left: of - Math.min(of, memorySave.luck), of: of };
@@ -19451,7 +19389,7 @@ window.BAF = window.BAF || {};
       }
 
       if (r < 0.25) {
-        res = { outcome: 'miss', message: pickRandom(MISS_MESSAGES) };
+        res = { outcome: 'miss' };
       } else if (!tier) {
         s.totalBlueberries += BERRY_WIN;
         res = { outcome: 'berries', amount: BERRY_WIN };
@@ -19478,7 +19416,7 @@ window.BAF = window.BAF || {};
         res.formId = prize.formId;
       }
 
-      // A clover for each empty box. They're kept until there are three, and spent on a certain prize.
+      // A clover for each miss. They're kept until there are three, and spent on a certain prize.
       if (lucky) s.luck = 0;
       else if (res.outcome === 'miss') s.luck = Math.min(BAF.Missions.LUCKY_AFTER, s.luck + 1);
 
@@ -20388,13 +20326,6 @@ window.BAF = window.BAF || {};
     '<path d="M4 4l16 16"/></svg>';
 
   // Prize-reveal illustrations (inline SVG, zero external assets)
-  var SVG_TISSUE =
-    '<svg viewBox="0 0 104 100" aria-hidden="true">' +
-    '<path d="M14 70Q8 40 34 30Q50 12 72 28Q98 34 90 66Q86 92 52 90Q20 92 14 70Z" fill="#FDF0F6" stroke="#4A2E1B" stroke-width="3.5" stroke-linejoin="round"/>' +
-    '<path d="M34 34Q46 52 36 76M60 26Q54 52 70 82M82 40Q70 58 85 72" fill="none" stroke="#E4C4D4" stroke-width="2.5" stroke-linecap="round"/>' +
-    '<path d="M50 86Q54 62 68 42" fill="none" stroke="#5E8C4E" stroke-width="3" stroke-linecap="round"/>' +
-    '<g fill="#A98BD6" stroke="#4A2E1B" stroke-width="1.8"><ellipse cx="68" cy="40" rx="3.6" ry="5.4" transform="rotate(28 68 40)"/><ellipse cx="62" cy="48" rx="3.4" ry="5" transform="rotate(20 62 48)"/><ellipse cx="57" cy="57" rx="3.2" ry="4.8" transform="rotate(12 57 57)"/><ellipse cx="72" cy="48" rx="3.2" ry="4.8" transform="rotate(35 72 48)"/></g></svg>';
-
   var SVG_POUCH =
     '<svg viewBox="0 0 104 100" aria-hidden="true">' +
     '<path d="M30 42Q10 64 22 86Q52 98 82 86Q94 64 74 42Z" fill="#B27B45" stroke="#4A2E1B" stroke-width="3.5" stroke-linejoin="round"/>' +
@@ -20428,8 +20359,6 @@ window.BAF = window.BAF || {};
     el.titleOverlay = document.getElementById('title-overlay');
     el.titleBest = document.getElementById('title-best');
     el.titleBerries = document.getElementById('title-berries');
-    el.a2hsBanner = document.getElementById('a2hs-banner');
-    el.btnA2hsDismiss = document.getElementById('btn-a2hs-dismiss');
     el.btnPlay = document.getElementById('btn-play');
     el.btnShopTitle = document.getElementById('btn-shop-title');
     el.btnTailorTitle = document.getElementById('btn-tailor-title');
@@ -20495,7 +20424,6 @@ window.BAF = window.BAF || {};
     el.missionPillPay = document.getElementById('mission-pill-pay');
     el.btnMissionsTitle = document.getElementById('btn-missions-title');
     el.titleRank = document.getElementById('title-rank');
-    el.titleRankFill = document.getElementById('title-rank-fill');
     el.timerRow = document.getElementById('timer-row');
     el.timers = {};
     BAF.Loops.TIMERS.forEach(function (t) { el.timers[t.id] = document.getElementById('timer-' + t.id); });
@@ -20789,7 +20717,6 @@ window.BAF = window.BAF || {};
 
     var prog = Storage.getProgress();
     if (el.btnHouseTitle) {
-      el.btnHouseTitle.classList.toggle('is-locked', !prog.houseUnlocked);
       if (prog.open < save.seenRooms) save.seenRooms = prog.open;
       el.btnHouseTitle.classList.toggle('is-new', prog.open > save.seenRooms || (prog.houseUnlocked && !save.seenHouse));
       el.btnHouseTitle.querySelector('.tile-new').textContent = save.seenHouse ? 'NEW ROOM!' : 'OPEN!';
@@ -20807,7 +20734,6 @@ window.BAF = window.BAF || {};
       });
       var rank = Storage.getRank();
       el.titleRank.textContent = 'Rank ' + rank.rank;
-      el.titleRankFill.style.transform = 'scaleX(' + rank.q.toFixed(3) + ')';
       el.btnMissionsTitle.classList.toggle('is-new', !save.seenMissions);
     }
     showTimers();
@@ -20851,8 +20777,8 @@ window.BAF = window.BAF || {};
     el.timerRow.classList.toggle('is-hidden', !on);
     if (!on) return;
     Storage.getTimers().forEach(function (t) {
-      chip(el.timers[t.id], t.icon, t.packed ? 'Packed' : (t.ready ? 'Ready!' : shortClock(t.left)), t.ready, t.packed ? 1 : t.q,
-        t.name + (t.packed ? ', packed for your next climb' : (t.ready ? ', ready' : ', ready in ' + BAF.Loops.clock(t.left))));
+      chip(el.timers[t.id], t.icon, t.ready ? 'Ready!' : shortClock(t.left), t.ready, t.q,
+        t.name + (t.ready ? ', ready' : ', ready in ' + BAF.Loops.clock(t.left)));
     });
     var day = Storage.getDay();
     var now = new Date();
@@ -20877,7 +20803,6 @@ window.BAF = window.BAF || {};
 
   function tapTimer(id) {
     var t = Storage.getTimers().filter(function (x) { return x.id === id; })[0];
-    if (t.packed) return toast('\uD83E\uDD6A Already packed! Your next climb\u2019s berries count double.', 3000);
     if (!t.ready) return toast(t.icon + ' ' + t.about + '. Next one in ' + BAF.Loops.clock(t.left) + '.', 3600);
     if (id === 'parcel') {
       if (boxesOpen || machine.phase !== 'idle') return;
@@ -20889,17 +20814,11 @@ window.BAF = window.BAF || {};
     var got = Storage.claimTimer(id);
     if (!got) return;
     var r = el.timers[id].getBoundingClientRect();
-    if (got.berries) {
-      burst(r.left + r.width / 2, r.top, '+' + got.berries + ' \uD83E\uDED0', 14);
-      flyBerries(el.timers[id], el.titleBerries, Math.min(13, got.berries), memorySave.totalBlueberries - got.berries, got.berries);
-      if (got.berries >= 50) { Audio.playJackpot(true); toast('What a basketful!', 2200); }
-    } else {
-      burst(r.left + r.width / 2, r.top, 'Packed!', 14);
-      Audio.playMission(false);
-      toast('\uD83E\uDD6A Picnic packed! Your next climb\u2019s berries count double.', 3200);
-    }
+    burst(r.left + r.width / 2, r.top, '+' + got.berries + ' \uD83E\uDED0', 14);
+    flyBerries(el.timers[id], el.titleBerries, Math.min(13, got.berries), memorySave.totalBlueberries - got.berries, got.berries);
+    if (got.berries >= 50) { Audio.playJackpot(true); toast('What a basketful!', 2200); }
     refreshTitleAndBadges();
-    if (got.berries) el.titleBerries.textContent = formatNum(memorySave.totalBlueberries - got.berries);
+    el.titleBerries.textContent = formatNum(memorySave.totalBlueberries - got.berries);
   }
 
   // ---- little bursts: every tap gets one, and berries fly to where they're counted ----
@@ -20996,7 +20915,7 @@ window.BAF = window.BAF || {};
     if (s.stats.plays > 0) {
       Storage.getTimers().forEach(function (t) {
         if (t.ready) add(0.93, t.icon + ' Your ' + t.name.toLowerCase() + ' is ready at home!');
-        else if (!t.packed && t.left < 3 * 60000) add(0.9, t.icon + ' ' + t.name + ' ready in ' + BAF.Loops.clock(t.left));
+        else if (t.left < 3 * 60000) add(0.9, t.icon + ' ' + t.name + ' ready in ' + BAF.Loops.clock(t.left));
       });
     }
     var togo = M.CARD - s.stamps;
@@ -21061,7 +20980,6 @@ window.BAF = window.BAF || {};
     var rank = s.rank || { ups: [] };
     var extras = [];
     if (s.day) extras.push({ text: '\uD83D\uDCC5 Climbing day ' + s.day.day + ': ' + dayPay(s.day.pay), pay: s.day.pay === 'box' ? 0 : s.day.pay });
-    if (s.picnic) extras.push({ text: '\uD83E\uDD6A Picnic: +' + s.picnic + ' \uD83E\uDED0', pay: s.picnic });
     var missions = Storage.climbMissions();      // before the finished ones go
     return {
       missions: missions, fresh: Storage.renewMissions(), stamps: Storage.climbStamps(), stampsNow: memorySave.stamps,
@@ -21550,17 +21468,17 @@ window.BAF = window.BAF || {};
     var free = memorySave.freeBoxes;
     el.btnBoxSure.disabled = !free && (berries < SURE_BOX_COST || !left);
     el.btnBoxSure.classList.toggle('is-free', free > 0);
-    el.boxSureNote.textContent = left ? 'Never empty!' : (free ? 'Full of berries!' : 'You\u2019ve won everything!');
+    el.boxSureNote.textContent = left ? 'Always a prize!' : (free ? 'Full of berries!' : 'You\u2019ve won everything!');
     el.boxSurePrice.textContent = free ? (free > 1 ? 'FREE \u00D7' + free : 'FREE') : SURE_BOX_COST + ' \uD83E\uDED0';
 
-    // Clovers: one for each empty box, and with all three the next is sure to have a prize
+    // Clovers: one for each miss, and with all three the next is sure to have a prize
     var luck = Storage.getLuck();
     var lucky = !luck.left && left;
-    el.boxRegularNote.textContent = lucky ? 'Lucky! Prize inside' : 'Might be empty!';
+    el.boxRegularNote.textContent = lucky ? 'Lucky! Prize inside' : 'Might not win!';
     el.boxLuck.style.display = left && memorySave.welcome !== 1 ? '' : 'none';
     el.boxLuck.classList.toggle('is-lucky', lucky);
     el.boxLuckText.textContent = lucky ? 'All three clovers! Your next Mystery Box is certain to hold a prize.'
-      : 'An empty box gives you a clover. Collect three, and your next Mystery Box is certain to hold a prize!';
+      : 'A miss gives you a clover. Collect three, and your next Mystery Box is certain to hold a prize!';
     drawClovers(el.boxClovers, luck);
     choicesAt = Date.now();
     el.boxModal.classList.remove('is-hidden');
@@ -21674,7 +21592,7 @@ window.BAF = window.BAF || {};
     return c;
   }
 
-  // {faces: what's on the line, near, tease}. near is for an empty box that very nearly wasn't: 'short'
+  // {faces: what's on the line, near, tease}. near is for a miss that very nearly wasn't: 'short'
   // when the third match is the next picture along, 'past' when it has just gone by. tease is for a
   // smaller prize: a full row of something better, just above the line (0) or just below it (2).
   function reelsFor(res) {
@@ -21760,7 +21678,7 @@ window.BAF = window.BAF || {};
         el.mmCabinet.classList.add('is-near');
         Audio.playSoClose();
       } else el.mmSign.textContent = 'No match this time';
-      mmLater(done, win ? 950 : (plan.near ? 1250 : 700));
+      mmLater(done, win || plan.near ? 950 : 600);
     };
 
     // Once a reel has stopped, it stays exactly where it is
@@ -21951,15 +21869,14 @@ window.BAF = window.BAF || {};
       mmLater(function () {
         if (machine.phase !== 'dispensing') return;
         mmSetPhase('ready');
-        // Nothing worth unwrapping: it opens itself, and they can get on
-        if (res.outcome === 'miss') mmLater(mmTapBox, 160);
       }, 880);
     };
     // The reels always turn, even on a phone set to Reduce Motion: they're what the lever is for
     machine.go = function () {
       if (el.mmPrompt) el.mmPrompt.textContent = 'TAP TO HURRY!';
       mmSetPhase('spinning');
-      mmSpin(res, drop);
+      // No match, no box: it goes straight to the message
+      mmSpin(res, res.outcome === 'miss' ? function () { mmShowResult(res); } : drop);
     };
     window.cancelAnimationFrame(lever.frame);
     lever.held = false;
@@ -22053,12 +21970,16 @@ window.BAF = window.BAF || {};
     if (machine.gift) machine.result = Storage.openWelcomeBox();
     if (!machine.result) return;
     Audio.unlock();
+    Audio.playBoxTapOpen();
+    mmShowResult(machine.result);
+  }
+
+  // The card with what they won, or didn't
+  function mmShowResult(res) {
     mmSetPhase('revealed');
     mmHold(true);
     mmLater(function () { mmHold(false); }, PRIZE_HOLD_MS);
-    Audio.playBoxTapOpen();
-    mmRenderReveal(machine.result);
-    var res = machine.result;
+    mmRenderReveal(res);
     mmLater(function () {
       if (res.outcome === 'miss') Audio.playBoxMiss();
       else if (res.outcome === 'berries') { Audio.playBlueberry(5, true); }
@@ -22139,7 +22060,7 @@ window.BAF = window.BAF || {};
     var kindWord = slot === 'outfit' ? 'outfit' : 'hat';
     var theme = 'miss';
     var rarityClass = 'rarity-default';
-    var rarityText = 'Empty Box';
+    var rarityText = '';
     var title = '';
     var note = '';
     var showEquip = false;
@@ -22148,9 +22069,9 @@ window.BAF = window.BAF || {};
     prizeScene = null;
 
     if (res.outcome === 'miss') {
-      title = machine.near ? 'So close!' : 'Empty Box';
-      note = res.message || 'Nothing inside this time!';
-      el.mmVisual.innerHTML = SVG_TISSUE;
+      title = machine.near ? 'So close!' : 'No luck this time!';
+      note = 'Better luck on the next pull!';
+      el.mmVisual.innerHTML = '';
     } else if (res.outcome === 'berries') {
       theme = 'berries';
       rarityText = 'Bonus Berries';
@@ -22189,7 +22110,7 @@ window.BAF = window.BAF || {};
       confettiColors = ['#FFD86B', '#FFF5CC', '#E7B340'];
     }
 
-    // An empty box is worth a clover
+    // A miss is worth a clover
     el.mmClovers.innerHTML = '';
     if (res.outcome === 'miss' && Storage.hasPrizesLeft()) {
       var luck = Storage.getLuck();
@@ -22222,8 +22143,15 @@ window.BAF = window.BAF || {};
 
     if (el.mmWallet) el.mmWallet.textContent = formatNum(memorySave.totalBlueberries);
 
+    // With no box, the message goes where one would have been, which leaves the reels in view
+    el.mmReveal.style.top = '';
+    if (res.outcome === 'miss') {
+      var stage = el.mmPrompt.parentNode;
+      var half = el.mmReveal.offsetHeight / 2;
+      el.mmReveal.style.top = Math.round(stage.offsetTop + Math.min(stage.offsetHeight / 2, stage.offsetHeight - half)) + 'px';
+    }
+
     if (confettiColors) mmConfettiBurst(confettiColors, theme === 'fabtastic' ? 30 : 20);
-    else if (res.outcome === 'miss') mmConfettiBurst(['#FDF0F6', '#E4C4D4', '#FFFFFF'], 10);
   }
 
   // Puts the machine away: home (or the end-of-climb card) is underneath
@@ -22474,14 +22402,9 @@ window.BAF = window.BAF || {};
           el.pauseModal, el.goModal, el.shopModal, el.slModal, el.transformCutscene, el.mmOverlay, el.boxModal,
           el.btnPause, el.btnMuteHud, el.btnPlay, el.btnShopTitle, el.btnTailorTitle, el.btnBoxTitle,
           el.btnHouseTitle, el.btnDecoTitle, el.btnLevelsTitle, el.btnStatsTitle, el.btnHowto, el.btnMissionsTitle,
-          el.btnSettings, el.settingsModal, el.a2hsBanner
+          el.btnSettings, el.settingsModal
         ].forEach(stopEventsPropagation);
 
-        if (el.btnA2hsDismiss && el.a2hsBanner) {
-          el.btnA2hsDismiss.addEventListener('click', function () {
-            el.a2hsBanner.classList.add('is-dismissed');
-          });
-        }
 
         if (el.btnPlay) {
           el.btnPlay.addEventListener('click', function () {
@@ -22944,7 +22867,6 @@ window.BAF = window.BAF || {};
       var ups = end.rank ? end.rank.ups : [];
       if (end.day) toast(dayText(end.day), 3600);
       else if (ups.length) toast('\u2B50 Rank ' + ups[ups.length - 1].rank + '!', 3000);
-      else if (end.picnic) toast('\uD83E\uDD6A Picnic: +' + end.picnic + ' \uD83E\uDED0', 3000);
       else if (end.found) toast('You found ' + end.found + ' \uD83E\uDED0 on the way down!', 3000);
     },
 
@@ -23373,7 +23295,7 @@ window.BAF = window.BAF || {};
     };
   }
 
-  // Whatever else it earned: the climbing day, and a picnic
+  // Whatever else it earned: the climbing day
   function extrasStep(list) {
     var box = $('recap-extra');
     var add = function (x, quiet) {
@@ -23566,8 +23488,8 @@ window.BAF = window.BAF || {};
  * Bob and Friends - Home pages
  * House (cut-away by day or night, tap a room for its wardrobe and furniture; the rooms open one at
  * a time, going by every metre ever climbed), Portobello Road
- * furniture shop, Animal Levels, Bob's Scrapbook (stats), Missions with the stamp card and climbing
- * days, the "not unlocked yet" card and the developer tools.
+ * furniture shop, Animal Levels, Bob's Scrapbook (stats), Missions with the stamp card, the
+ * Day Streak, the "not unlocked yet" card and the developer tools.
  * All art comes from house.js; all saving goes through BAF.Storage.
  */
 (function () {
@@ -23717,7 +23639,8 @@ window.BAF = window.BAF || {};
     bounce: null,
 
     enter: function (arg, peek) {
-      if (!peek) BAF.Storage.markSeen('house');
+      // Looking round before any room is open doesn't use up the news of the first one
+      if (!peek && BAF.Storage.getProgress().houseUnlocked) BAF.Storage.markSeen('house');
       house.peek = Boolean(peek);
       house.resume();
     },
@@ -24221,7 +24144,7 @@ window.BAF = window.BAF || {};
   };
 
   // ==========================================================================
-  // Missions, the stamp card and climbing days
+  // Missions and the stamp card
   // ==========================================================================
   var missions = {
     el: 'missions-page',
@@ -24296,18 +24219,6 @@ window.BAF = window.BAF || {};
       $('stamp-note').textContent = 'Each mission earns a stamp, and a full card wins a free Guaranteed Prize box. Bob\u2019s done the first '
         + (M.HEAD_START === 2 ? 'two' : M.HEAD_START) + ' for you!';
       $('btn-free-box').classList.toggle('is-hidden', !save.freeBoxes || missions.peek);
-
-      var day = BAF.Storage.getDay();
-      $('day-title').textContent = day.done ? 'Climbing day ' + day.day + ' done!' : 'Climb today for day ' + day.day + '!';
-      var week = $('day-row');
-      week.innerHTML = '';
-      M.DAYS.forEach(function (pay, d) {
-        var done = d < day.slot || (d === day.slot && day.done);
-        var cell = make('div', 'day' + (done ? ' is-done' : (d === day.slot ? ' is-next' : '')));
-        cell.appendChild(make('small', '', done ? '\u2713' : 'Day ' + (day.day - day.slot + d)));
-        cell.appendChild(document.createTextNode(pay === 'box' ? '\uD83C\uDF81' : String(pay)));
-        week.appendChild(cell);
-      });
     },
 
     // The box machine opens over the home screen, so this page steps aside first
@@ -24319,14 +24230,35 @@ window.BAF = window.BAF || {};
   };
 
   // ==========================================================================
+  // The Day Streak: a treat for each day with a climb in it
+  // ==========================================================================
+  var days = {
+    el: 'days-page',
+
+    enter: function () {
+      var day = BAF.Storage.getDay();
+      $('day-title').textContent = day.done ? 'Climbing day ' + day.day + ' done!' : 'Climb today for day ' + day.day + '!';
+      var week = $('day-row');
+      week.innerHTML = '';
+      BAF.Missions.DAYS.forEach(function (pay, d) {
+        var done = d < day.slot || (d === day.slot && day.done);
+        var cell = make('div', 'day' + (done ? ' is-done' : (d === day.slot ? ' is-next' : '')));
+        cell.appendChild(make('small', '', done ? '\u2713' : 'Day ' + (day.day - day.slot + d)));
+        cell.appendChild(document.createTextNode(pay === 'box' ? '\uD83C\uDF81' : String(pay)));
+        week.appendChild(cell);
+      });
+    }
+  };
+
+  // ==========================================================================
   // "Not unlocked yet"
   // ==========================================================================
   var locked = {
     el: 'locked-page',
 
-    enter: function (what) {
+    enter: function () {
       var p = BAF.Storage.getProgress();
-      $('locked-title').textContent = what === 'deco' ? 'Furniture Shop' : 'Bob\u2019s House';
+      $('locked-title').textContent = 'Furniture Shop';
       $('locked-text').textContent = 'Climb ' + num(p.houseGoal) + 'm in total, across all your climbs, to open '
         + p.rooms[0].name + '. Every ' + num(p.houseGoal) + 'm after that opens another!';
       $('locked-count').textContent = 'So far: ' + num(p.distance) + ' / ' + num(p.houseGoal) + 'm';
@@ -24432,7 +24364,7 @@ window.BAF = window.BAF || {};
   // ==========================================================================
   // Opening, closing and drawing
   // ==========================================================================
-  var pages = { house: house, deco: deco, levels: levels, stats: stats, missions: missions, locked: locked, dev: dev };
+  var pages = { house: house, deco: deco, levels: levels, stats: stats, missions: missions, days: days, locked: locked, dev: dev };
   var stack = [];
   var raf = 0;
   var lastTs = 0;
@@ -24441,10 +24373,9 @@ window.BAF = window.BAF || {};
 
   function clock() { return now; }
 
-  // `peek` is for the tour: it can look round the house before it's unlocked, and leaves no trace
+  // `peek` is for the tour: it sees everything unlocked, and leaves no trace
   function open(name, arg, peek) {
-    if ((name === 'house' || name === 'deco') && !peek && !BAF.Storage.getProgress().houseUnlocked) {
-      arg = name;
+    if (name === 'deco' && !peek && !BAF.Storage.getProgress().houseUnlocked) {
       name = 'locked';
     }
     var page = pages[name];
@@ -24521,7 +24452,7 @@ window.BAF = window.BAF || {};
   on('btn-levels-title', opener('levels'));
   on('btn-stats-title', opener('stats'));
   on('btn-missions-title', opener('missions'));
-  on('title-day', opener('missions'));
+  on('title-day', opener('days'));
   on('btn-free-box', missions.openFree);
   on('btn-house-deco', opener('deco', 'house'));
   on('btn-house-night', house.switchNight);
@@ -26143,7 +26074,7 @@ window.BAF = window.BAF || {};
       bankRun();
       const st = safeStorage();
       st.recordScore(meters);
-      if (typeof st.endClimb === 'function') end = st.endClimb(meters, new Date(), runBerries);
+      if (typeof st.endClimb === 'function') end = st.endClimb(meters);
     }
     clearInputs();
     lastInputSide = null;
@@ -26714,7 +26645,7 @@ window.BAF = window.BAF || {};
     bankRun();
     tally('plays', 1);
     const record = safeStorage().recordScore(meters);
-    const end = typeof safeStorage().endClimb === 'function' ? safeStorage().endClimb(meters, new Date(), runBerries) : { day: null, found: 0 };
+    const end = typeof safeStorage().endClimb === 'function' ? safeStorage().endClimb(meters) : { day: null, found: 0 };
     loadPersistentState();
     const goalsNow = runGoals ? safeStorage().getProgress() : null;
     const savedHigh = record && typeof record.highScore === 'number' ? record.highScore : Math.max(highScore, meters);
@@ -26743,7 +26674,6 @@ window.BAF = window.BAF || {};
           reason: deathReason,
           day: end.day,
           found: end.found,
-          picnic: end.picnic,
           rank: end.rank,
           rooms: goalsNow ? goalsNow.rooms.filter((r, i) => r.open && !runGoals.rooms[i].open) : []
         });
@@ -28982,7 +28912,7 @@ window.BAF = window.BAF || {};
     },
     {
       when: function () { return isNew() || BAF.Storage.hasPrizesLeft(); }, who: 'kiwi', scene: 'boxes', at: '#box-luck',
-      text: 'Not every box has a prize. An empty one gives you a clover instead, and three clovers make your next box certain to hold one!'
+      text: 'Not every pull wins a prize. A miss gives you a clover instead, and three clovers make your next box certain to hold one!'
     },
     {
       who: 'pigeon', scene: 'hats', at: function () { return tour.prize ? '#hat-grid [data-item-id="' + tour.prize + '"]' : '#hat-grid'; },
