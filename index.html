@@ -1817,7 +1817,8 @@
     }
 
     #mm-prompt {
-      margin-top: 22px;
+      margin: 6px 0 -14px;
+      padding: 16px 14px 14px; /* a comfortable tap area, right up to the box */
       font-size: 19px;
       font-weight: 900;
       letter-spacing: 0.05em;
@@ -1829,6 +1830,9 @@
 
     [data-phase="ready"] #mm-prompt {
       opacity: 1;
+      pointer-events: auto;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
       animation: bafPulseSoft 0.95s ease-in-out infinite;
     }
 
@@ -18083,6 +18087,7 @@ window.BAF = window.BAF || {};
         if (el.mmBox) {
           el.mmBox.addEventListener('click', mmTapBox);
         }
+        if (el.mmPrompt) el.mmPrompt.addEventListener('click', mmTapBox);
         if (el.mmBtnEquip) el.mmBtnEquip.addEventListener('click', mmEquipNow);
         if (el.mmBtnAgain) el.mmBtnAgain.addEventListener('click', mmAnother);
         if (el.mmBtnBack) el.mmBtnBack.addEventListener('click', function () { Audio.unlock(); mmClose(); });
