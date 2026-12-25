@@ -132,6 +132,8 @@
     .sb-btn-box.is-hidden,
     #kiwi-save-badge.is-hidden,
     .go-best-ribbon.is-hidden,
+    #go-goal.is-hidden,
+    #btn-free-box.is-hidden,
     .go-mystery-banner.is-hidden {
       display: none !important;
     }
@@ -551,6 +553,47 @@
       padding: 2px 6px;
     }
 
+    /* Missions and today's climb, in one slim strip */
+    .title-today {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 13px 7px;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFF0C4 100%);
+      box-shadow: 0 3px 0 var(--ink);
+      color: var(--ink);
+      font-family: var(--font-storybook);
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+
+    .title-today:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .title-today .tile-new { display: none; left: -7px; right: auto; top: -14px; animation: none; transform: rotate(-8deg); }
+    .title-today.is-new .tile-new { display: block; }
+    .today-part { display: inline-flex; align-items: center; gap: 5px; }
+    .today-pips { display: inline-flex; gap: 3px; margin-left: 2px; }
+
+    .today-pips i {
+      display: block;
+      width: 19px;
+      height: 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #EFE3CB;
+      overflow: hidden;
+    }
+
+    .today-pips i b { display: block; height: 100%; background: var(--meadow); transform-origin: 0 50%; }
+
     .title-howto {
       position: relative;
       align-self: center;
@@ -931,6 +974,44 @@
       animation: bafPulseSoft 1.3s ease-in-out infinite;
     }
 
+    /* ==================== A MISSION DONE, MID-CLIMB ==================== */
+    #mission-pill {
+      position: absolute;
+      top: calc(max(var(--safe-top), 6px) + 154px);
+      left: 50%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: max-content;
+      max-width: calc(100% - 22px);
+      padding: 6px 13px 7px 10px;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      background: linear-gradient(180deg, #F2FFE9 0%, #BDEBA6 100%);
+      box-shadow: 0 4px 0 var(--ink);
+      text-align: left;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -18px) scale(0.8);
+      transition: opacity 160ms ease, transform 260ms cubic-bezier(.22, 1.5, .36, 1), visibility 0s 260ms;
+      z-index: 14;
+    }
+
+    #mission-pill.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0) scale(1);
+      transition-delay: 0s;
+    }
+
+    #mission-pill.is-full { background: linear-gradient(180deg, #FFF6CC 0%, #FFCB52 100%); }
+    .mission-pill-icon { font-size: 22px; line-height: 1; }
+    .mission-pill-text { display: flex; flex-direction: column; min-width: 0; font-size: 12px; font-weight: 700; line-height: 1.2; }
+    .mission-pill-text b { font-size: 14px; font-weight: 900; }
+    .mission-pill-pay { font-size: 15px; font-weight: 900; white-space: nowrap; }
+
+    .hud-altitude-pill.is-best { background: linear-gradient(180deg, #FFF0A8 0%, #FFC94D 100%); }
+
     /* ==================== PAW HINTS ==================== */
     .paw-hint {
       position: absolute;
@@ -1067,6 +1148,242 @@
       box-shadow: 0 3px 0 var(--ink);
       animation: bafBadgeBob 1.3s ease-in-out infinite;
     }
+
+    /* ---- The end of a climb: everything fits a small phone without scrolling ---- */
+    .go-card {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;        /* in front of the confetti */
+      max-height: 100%;
+      padding: 15px 14px 14px;
+      overflow-y: auto;
+    }
+
+    .go-card > *, .go-card .goal-line { flex: 0 0 auto; margin: 0; }
+    .go-card .go-best-ribbon { align-self: center; margin: -3px 0 1px; animation: bafPulseSoft 1.3s ease-in-out infinite; }
+    .go-card .go-mystery-banner { margin: 0; }
+    .go-card .sb-btn-play { font-size: 21px; padding: 12px 20px 13px; border-radius: 20px; }
+
+    .go-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+    .go-sum {
+      display: grid;
+      grid-template-columns: 1.12fr 1.12fr 1fr;
+      padding: 7px 2px 8px;
+      border: 2.5px solid var(--ink);
+      border-radius: 17px;
+      background: var(--parchment);
+    }
+
+    .go-sum > div { min-width: 0; padding: 0 3px; }
+    .go-sum > div + div { border-left: 2px solid rgba(74, 46, 27, 0.18); }
+    .go-sum .go-stat-label { font-size: 10px; }
+    .go-sum .go-stat-val { font-size: 18.5px; line-height: 1.2; }
+    .go-stat-all { font-size: 10.5px; font-weight: 800; line-height: 1.1; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .go-sum .go-stat-val:last-child { padding: 5px 0; }
+
+    /* A word from one of the gang */
+    .go-word { display: flex; align-items: center; gap: 9px; text-align: left; }
+
+    .go-word canvas {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border: 2.5px solid var(--ink);
+      border-radius: 50%;
+      background: #DDF1FB;
+    }
+
+    .go-word p {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      padding: 7px 11px 8px;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      background: #FFFDF7;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .go-word p::before {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      margin-top: -6px;
+      border: 2px solid var(--ink);
+      border-width: 0 0 2px 2px;
+      background: #FFFDF7;
+      transform: rotate(45deg);
+    }
+
+    /* What this climb has earned, one chip after another */
+    .go-pays { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+    .go-pays:empty { display: none; }
+
+    .go-pay {
+      padding: 3px 9px 4px;
+      border: 2.2px solid var(--ink);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #E4F3FF 0%, #B9DFFB 100%);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.2;
+      white-space: nowrap;
+      animation: payIn 0.34s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+    }
+    .go-pay.is-missions { background: linear-gradient(180deg, #DDF6D2 0%, #A9E397 100%); }
+    .go-pay.is-rank { background: linear-gradient(180deg, #FFF1B8 0%, #FFCF5A 100%); }
+    .go-pay.is-picnic { background: linear-gradient(180deg, #FFE6DC 0%, #FFB9A3 100%); }
+    @keyframes payIn { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+
+    .go-rank { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 900; line-height: 1; white-space: nowrap; }
+    .go-rank .goal-track { flex: 1 1 auto; margin: 0; }
+    .go-rank .goal-fill { background: #FFC53D; }
+
+    /* ==================== TIMERS, RED DOTS AND LITTLE BURSTS ==================== */
+    .timer-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .timer-row.is-hidden { display: none; }
+
+    .timer {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 29px;
+      padding: 0 3px;
+      border: 2.3px solid var(--ink);
+      border-radius: 13px;
+      background: linear-gradient(90deg, #CFE8B4 var(--q, 0%), #FFFDF5 var(--q, 0%));
+      box-shadow: 0 2.5px 0 var(--ink);
+      color: var(--ink);
+      font-family: var(--font-storybook);
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .timer b { font-size: 15px; font-weight: 400; }
+    .timer:active { transform: translateY(2px); box-shadow: 0 0.5px 0 var(--ink); }
+    .timer.is-ready { background: linear-gradient(180deg, #FFF1B8 0%, #FFC94D 100%); }
+    .timer.is-ready b { animation: timerHop 1.5s ease-in-out infinite; }
+    @keyframes timerHop { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-4px) rotate(-12deg); } 82% { transform: translateY(0) rotate(10deg); } 90% { transform: rotate(-6deg); } }
+
+    .today-pips i.is-rank { width: 40px; }
+    .today-pips i.is-rank b { background: #FFC53D; }
+
+    /* Something in here hasn't been looked at yet */
+    .has-dot { position: relative; }
+    .has-dot::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: -6px;
+      right: -4px;
+      width: 13px;
+      height: 13px;
+      border: 2.2px solid var(--ink);
+      border-radius: 50%;
+      background: #F0463C;
+      animation: dotIn 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+      pointer-events: none;
+    }
+    .hat-grid .has-dot::before, #hat-grid .has-dot::before { top: 4px; right: 4px; }
+    .boutique-tab.has-dot::before, .form-pill.has-dot::before { top: -2px; right: 2px; width: 11px; height: 11px; }
+    @keyframes dotIn { from { transform: scale(0); } to { transform: none; } }
+
+    #juice { position: fixed; inset: 0; z-index: 400; overflow: hidden; pointer-events: none; }
+    #juice i, #juice span { position: absolute; left: 0; top: 0; }
+    #juice i { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; animation: juiceBit 0.46s ease-out forwards; }
+    #juice span { font-size: 17px; font-weight: 900; color: #FFFDF5; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); white-space: nowrap; animation: juiceWord 0.95s ease-out forwards; }
+    #juice i.is-berry { width: 15px; height: 15px; margin: -7px 0 0 -7px; border: 2px solid var(--ink); background: #5C7CE5; animation: juiceFly 0.62s cubic-bezier(0.5, -0.25, 0.7, 1) both; }
+    @keyframes juiceBit { from { transform: translate(var(--x), var(--y)); opacity: 1; } to { transform: translate(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy))) scale(0.2); opacity: 0.2; } }
+    @keyframes juiceWord { 0% { transform: translate(var(--x), var(--y)) translate(-50%, -80%) scale(0.5); } 18% { transform: translate(var(--x), var(--y)) translate(-50%, -140%) scale(1.15); } 75% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) translate(-50%, -260%); opacity: 0; } }
+    @keyframes juiceFly { from { transform: translate(var(--x), var(--y)); } 92% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0.6); opacity: 0; } }
+
+    /* The three on the go, small enough to ignore, in the corner of a climb */
+    .hud-missions { display: grid; gap: 3px; margin: 2px 0 0 2px; opacity: 0.88; }
+    .hud-missions > div { display: flex; align-items: center; gap: 3px; }
+    .hud-missions i { width: 15px; font-size: 11.5px; font-style: normal; line-height: 1; text-align: center; }
+    .hud-missions b { display: block; width: 40px; height: 8px; border: 1.8px solid var(--ink); border-radius: 999px; background: rgba(255, 253, 245, 0.85); overflow: hidden; }
+    .hud-missions s { display: block; height: 100%; background: #6FD16A; transform-origin: 0 50%; transition: transform 0.25s ease-out; }
+    #hud.is-practice .hud-missions { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .timer.is-ready b, .has-dot::before, .go-pay { animation: none; }
+      #juice { display: none; }
+    }
+
+    .go-missions { display: grid; gap: 5px; text-align: left; }
+
+    .go-mission {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 27px;
+      padding: 3px 9px 3px 7px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: #F6EEDD;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.15;
+      overflow: hidden;
+    }
+
+    .go-mission > * { position: relative; }
+    .go-mission > .go-mission-fill { position: absolute; inset: 0; background: #CFEBC0; transform-origin: 0 50%; }
+    .go-mission.is-done > .go-mission-fill { background: #8EDB7A; }
+    .go-mission-icon { flex: 0 0 auto; width: 18px; font-size: 14px; text-align: center; }
+    .go-mission-text { flex: 1 1 auto; min-width: 0; }
+    .go-mission-count { flex: 0 0 auto; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+
+    /* Six-figure heights on the narrowest phones */
+    @media (max-width: 350px) { .go-sum.is-long .go-stat-val { font-size: 15px; letter-spacing: -0.02em; } }
+
+    @media (max-height: 640px) {
+      .title-actions { gap: 6px; }
+      .title-emblem { padding: 7px 22px 8px; }
+      .title-window-spacer { min-height: 78px; }
+      .title-actions .sb-btn-play { padding: 9px 24px 10px; }
+      .title-actions .sb-btn-box { padding: 7px 14px 8px; }
+      .title-boutique-row .sb-btn { padding: 8px 10px 9px; }
+      .title-tile { padding: 3px 2px 5px; }
+      .go-card { gap: 6px; padding: 9px 12px 10px; }
+      .go-card .modal-title { font-size: 21px; }
+      .go-card .go-best-ribbon { padding: 1px 12px 2px; font-size: 12px; box-shadow: 0 2px 0 var(--ink); }
+      .go-card .go-mystery-banner { padding: 6px 10px 7px; }
+      .go-card .sb-btn-play { padding: 8px 20px 9px; font-size: 19px; }
+      .go-sum { padding: 4px 2px 5px; }
+      .go-word p { padding: 4px 10px 5px; font-size: 12.5px; }
+      .go-word canvas { width: 38px; height: 38px; }
+      .go-missions { gap: 4px; }
+      .go-mission { min-height: 24px; padding-top: 2px; padding-bottom: 2px; }
+      .go-pay { padding: 2px 8px 3px; font-size: 11.5px; }
+      .is-busy .go-word, .is-packed .go-goal { display: none; }
+      .timer { height: 27px; }
+      .go-tiles .tile-icon { font-size: 16px; line-height: 1.1; }
+    }
+
+    .go-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .go-tiles .title-tile { padding: 3px 2px 5px; border-width: 2.5px; border-radius: 15px; font-size: 11.5px; box-shadow: 0 3px 0 var(--ink); }
+    .go-tiles .tile-icon { font-size: 19px; }
+    .tile-lock-co { background: linear-gradient(180deg, #2C5A46 0%, var(--racing-green) 100%); color: #FFF3D2; }
+    .tile-tailor { background: linear-gradient(180deg, #7A2F3E 0%, var(--oxblood) 100%); color: #FFF3D2; }
+
+    .sl-near { margin: -2px 0 9px; font-size: 16px; font-weight: 900; line-height: 1.2; color: #B4442C; }
+    .sl-near:empty { display: none; }
 
     .go-stats-grid {
       display: grid;
@@ -1636,6 +1953,28 @@
     .box-name { margin-top: 5px; font-size: 16px; font-weight: 900; line-height: 1.12; }
     .box-note { margin-top: 3px; font-size: 12.5px; font-weight: 700; line-height: 1.2; color: var(--ink-soft); }
 
+    /* Lucky clovers: they grow back the colour as boxes come up with no prize */
+    .box-luck {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 12px 8px;
+      border: 2px solid rgba(74, 46, 27, 0.35);
+      border-radius: 14px;
+      background: #F3F9EA;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: left;
+    }
+
+    .box-luck.is-lucky { border-color: var(--ink); background: linear-gradient(180deg, #E6FAD8 0%, #B4E89B 100%); font-weight: 900; }
+    .box-clovers { flex: 0 0 auto; display: flex; gap: 2px; font-size: 19px; line-height: 1; }
+    .box-clovers i { font-style: normal; }
+    .box-clovers i.is-off { filter: grayscale(1); opacity: 0.32; }
+    .box-choice.is-free .box-price { background: #6FD16A; animation: bafPulseSoft 1.3s ease-in-out infinite; }
+
     .box-price {
       margin-top: 9px;
       padding: 5px 14px 6px;
@@ -1755,6 +2094,20 @@
       inset: 0;
       background: linear-gradient(115deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 38%);
     }
+
+    /* Three reels. What they land on is what's in the box. */
+    .mm-reels { position: absolute; inset: 0; z-index: 1; display: flex; justify-content: center; gap: 5px; padding: 4px 6px; background: #3B2114; }
+    [data-gift="true"] .mm-reels { display: none; }
+    .mm-reel { position: relative; flex: 1 1 0; max-width: 62px; height: 62px; border: 2.5px solid #26140A; border-radius: 9px; background: linear-gradient(180deg, #E8D3A4 0%, #FFFDF5 30%, #FFFDF5 70%, #E8D3A4 100%); overflow: hidden; }
+    .mm-reel > div { will-change: transform; }
+    .mm-reel span { display: block; height: 57px; font-size: 34px; line-height: 57px; text-align: center; }
+    .mm-reel.is-match { background: linear-gradient(180deg, #FFD466 0%, #FFF7D6 35%, #FFF7D6 65%, #FFD466 100%); animation: reelMatch 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
+    @keyframes reelMatch { from { transform: scale(0.88); } to { transform: none; } }
+    [data-phase="spinning"] .mm-bulb { animation: mmBulb 0.28s steps(2) infinite; }
+    .is-jackpot .mm-bulb { animation: mmBulb 0.14s steps(2) infinite; }
+    .is-tense .mm-reel:last-child { box-shadow: 0 0 0 3px #FFD466, 0 0 16px 3px rgba(255, 212, 102, 0.85); }
+    @keyframes mmBulb { 0% { background: #FFF3B0; } 100% { background: #B8322F; } }
+    [data-phase="spinning"] #mm-prompt { opacity: 0.85; font-size: 14px; }
 
     .mm-mini-box {
       position: absolute;
@@ -2632,6 +2985,122 @@
     .level-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 7px; }
     .level-actions .sb-btn { padding: 8px 6px 9px; border-width: 2.5px; border-radius: 14px; font-size: 13.5px; box-shadow: 0 3.5px 0 var(--ink); }
 
+    /* ---- Missions ---- */
+    #missions-page .page-card { background: linear-gradient(180deg, #FFFDF5 0%, #E9F6DC 100%); }
+    #missions-body { margin-right: -8px; padding: 1px 8px 4px 1px; }
+
+    .mission {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px 9px 8px;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      background: #FFFDF7;
+      text-align: left;
+    }
+
+    .mission + .mission { margin-top: 7px; }
+    .mission.is-done { background: #E2F6DB; }
+
+    .mission-body { flex: 1 1 auto; min-width: 0; }
+    .mission-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mission-line + .mission-line { margin-top: 5px; }
+
+    .mission-icon {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--ink);
+      border-radius: 13px;
+      background: linear-gradient(180deg, #E4F3FF 0%, #BFE0FA 100%);
+      font-size: 21px;
+      line-height: 35px;
+      text-align: center;
+    }
+
+    .mission-text { font-size: 14.5px; font-weight: 900; line-height: 1.15; }
+    .mission-pay { font-size: 14px; font-weight: 900; white-space: nowrap; }
+    .mission-bar { position: relative; flex: 1 1 auto; height: 17px; border: 2px solid var(--ink); border-radius: 999px; background: #EFE3CB; overflow: hidden; }
+    @media (max-width: 350px) { .mission-bar b { display: none; } }
+    .mission-bar div { height: 100%; background: #9ADE86; transform-origin: 0 50%; }
+
+    .mission-bar span {
+      position: absolute;
+      inset: 0;
+      font-size: 10.5px;
+      font-weight: 900;
+      line-height: 13px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mission-swap {
+      padding: 3px 8px 4px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #FFF0C4;
+      color: var(--ink);
+      font-family: var(--font-storybook);
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .mission-swap:disabled { opacity: 0.5; }
+
+    .stamp-card, .day-card {
+      margin-top: 9px;
+      padding: 9px 11px 10px;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #FFF8DC 0%, #FFE9A9 100%);
+      text-align: center;
+    }
+
+    .day-card { background: linear-gradient(180deg, #F1F9FF 0%, #CDE8FC 100%); }
+    .rank-card { background: linear-gradient(180deg, #FFFDF5 0%, #FFE9A8 100%); }
+    .rank-card .mission-bar div { background: #FFC53D; }
+    .stamp-card h3, .day-card h3 { margin: 0 0 7px; font-size: 15px; font-weight: 900; line-height: 1.15; }
+    .stamp-card p, .day-card p { margin: 7px 0 0; font-size: 12px; font-weight: 700; line-height: 1.3; }
+    .stamp-card .sb-btn { width: 100%; margin-top: 9px; padding: 9px 12px 10px; font-size: 15px; border-radius: 17px; }
+    .stamp-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; justify-items: center; }
+
+    .stamp {
+      width: 38px;
+      height: 38px;
+      border: 2px dashed rgba(74, 46, 27, 0.5);
+      border-radius: 50%;
+      background: #FFFDF5;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 34px;
+      color: rgba(74, 46, 27, 0.5);
+    }
+
+    .stamp.is-on { border: 2.5px solid var(--ink); background: #F28B72; font-size: 19px; line-height: 33px; }
+    .stamp.is-bob { background: #FFCF5A; }
+    .stamp.is-gift { font-size: 20px; line-height: 33px; }
+
+    .day-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+
+    .day {
+      padding: 4px 0 5px;
+      border: 2px solid rgba(74, 46, 27, 0.4);
+      border-radius: 11px;
+      background: #FFFDF7;
+      font-size: 12.5px;
+      font-weight: 900;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day small { display: block; font-size: 9.5px; font-weight: 800; color: var(--ink-soft); }
+    .day.is-done { border-color: var(--ink); background: #A9E398; }
+    .day.is-next { border-color: var(--ink); background: linear-gradient(180deg, #FFF0A8 0%, #FFC94D 100%); }
+
     .stat-tiles {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -3202,6 +3671,20 @@ if ('serviceWorker' in navigator) {
             <button type="button" id="btn-a2hs-dismiss" aria-label="Dismiss tip">&times;</button>
           </div>
 
+          <button type="button" class="title-today" id="btn-missions-title">
+            <span class="today-part"><span aria-hidden="true">🎯</span> Missions <span class="today-pips" id="title-pips" aria-hidden="true"></span></span>
+            <span class="today-part"><span id="title-rank"></span> <span class="today-pips" aria-hidden="true"><i class="is-rank"><b id="title-rank-fill"></b></i></span></span>
+            <span class="new-badge tile-new">NEW!</span>
+          </button>
+
+          <!-- Treats on timers, and today's climb -->
+          <div class="timer-row" id="timer-row">
+            <button type="button" class="timer" id="timer-basket"><b></b><span></span></button>
+            <button type="button" class="timer" id="timer-picnic"><b></b><span></span></button>
+            <button type="button" class="timer" id="timer-parcel"><b></b><span></span></button>
+            <button type="button" class="timer" id="title-day"><b></b><span></span></button>
+          </div>
+
           <button type="button" class="sb-btn sb-btn-play" id="btn-play">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 4.5l13 7.5-13 7.5z" fill="#FFFDF5" stroke="#21461C" stroke-width="2.2" stroke-linejoin="round"/>
@@ -3255,6 +3738,7 @@ if ('serviceWorker' in navigator) {
               <svg class="life-heart" style="display:none" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.7-9.2-9.5A5.3 5.3 0 0 1 12 6.2a5.3 5.3 0 0 1 9.2 4.8c-1.7 4.8-9.2 9.5-9.2 9.5z"/></svg>
               <svg class="life-heart" style="display:none" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.7-9.2-9.5A5.3 5.3 0 0 1 12 6.2a5.3 5.3 0 0 1 9.2 4.8c-1.7 4.8-9.2 9.5-9.2 9.5z"/></svg>
             </div>
+            <div class="hud-missions" id="hud-missions" aria-hidden="true"><div><i></i><b><s></s></b></div><div><i></i><b><s></s></b></div><div><i></i><b><s></s></b></div></div>
           </div>
 
           <div class="hud-right-cluster">
@@ -3300,6 +3784,13 @@ if ('serviceWorker' in navigator) {
             </svg>
             <span id="kiwi-save-text">Save</span>
           </span>
+        </div>
+
+        <!-- A mission finished mid-climb -->
+        <div id="mission-pill" role="status" aria-live="polite">
+          <span class="mission-pill-icon" id="mission-pill-icon" aria-hidden="true"></span>
+          <span class="mission-pill-text"><b id="mission-pill-title"></b><span id="mission-pill-note"></span></span>
+          <span class="mission-pill-pay" id="mission-pill-pay"></span>
         </div>
 
         <!-- Bob's hints on the practice climb -->
@@ -3395,6 +3886,7 @@ if ('serviceWorker' in navigator) {
             </svg>
           </div>
           <h2 class="modal-title">Second Chance?</h2>
+          <p class="sl-near" id="sl-near"></p>
           <p class="modal-subtitle">Catch a golden ledge and climb on with every heart back! (Once per climb)</p>
           <div class="go-stats-grid">
             <div class="go-stat-box">
@@ -3423,55 +3915,36 @@ if ('serviceWorker' in navigator) {
 
       <!-- ==================== GAME OVER MODAL ==================== -->
       <div id="gameover-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Climb Complete">
-        <div class="sb-card modal-card">
+        <div class="go-confetti" id="go-confetti" aria-hidden="true"></div>
+        <div class="sb-card modal-card go-card">
           <h2 class="modal-title" id="go-title">Sweet Climb!</h2>
           <div class="go-best-ribbon is-hidden" id="go-new-best">NEW BEST!</div>
-          <button type="button" class="go-mystery-banner is-hidden" id="go-mystery-banner">🎁 Open a Mystery Box!</button>
-          <div class="go-stats-grid">
-            <div class="go-stat-box">
-              <div class="go-stat-label">Height</div>
-              <div class="go-stat-val" id="go-meters">0m</div>
-            </div>
-            <div class="go-stat-box">
-              <div class="go-stat-label">Best</div>
-              <div class="go-stat-val" id="go-best">0m</div>
-            </div>
-            <div class="go-stat-box">
-              <div class="go-stat-label">This Climb</div>
-              <div class="go-stat-val">
-                <svg class="berry-svg" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="13.5" r="8" fill="#5C7CE5" stroke="#4A2E1B" stroke-width="2.3"/>
-                  <ellipse cx="9.2" cy="10.8" rx="2.3" ry="1.5" transform="rotate(-25 9.2 10.8)" fill="#A9C1FF"/>
-                  <path d="M9.5 6.2L12 3.2l2.5 3" fill="none" stroke="#4A2E1B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M12 6c2.2-2.6 5.5-2.5 6.4-1.2-1.4 1.8-3.6 2.6-6.4 1.2z" fill="#6FD16A" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/>
-                </svg>
-                <span id="go-run-berries">0</span>
-              </div>
-            </div>
-            <div class="go-stat-box">
-              <div class="go-stat-label">Berries</div>
-              <div class="go-stat-val">
-                <svg class="berry-svg" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="13.5" r="8" fill="#5C7CE5" stroke="#4A2E1B" stroke-width="2.3"/>
-                  <ellipse cx="9.2" cy="10.8" rx="2.3" ry="1.5" transform="rotate(-25 9.2 10.8)" fill="#A9C1FF"/>
-                  <path d="M9.5 6.2L12 3.2l2.5 3" fill="none" stroke="#4A2E1B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M12 6c2.2-2.6 5.5-2.5 6.4-1.2-1.4 1.8-3.6 2.6-6.4 1.2z" fill="#6FD16A" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/>
-                </svg>
-                <span id="go-total-berries">0</span>
-              </div>
-            </div>
+          <div class="go-sum">
+            <div><div class="go-stat-label">Height</div><div class="go-stat-val" id="go-meters">0m</div></div>
+            <div><div class="go-stat-label">Best</div><div class="go-stat-val" id="go-best">0m</div></div>
+            <div title="Berries this climb (berries in total)"><div class="go-stat-label">Berries</div><div class="go-stat-val"><svg class="berry-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8" fill="#5C7CE5" stroke="#4A2E1B" stroke-width="2.3"/><ellipse cx="9.2" cy="10.8" rx="2.3" ry="1.5" transform="rotate(-25 9.2 10.8)" fill="#A9C1FF"/><path d="M9.5 6.2L12 3.2l2.5 3" fill="none" stroke="#4A2E1B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6c2.2-2.6 5.5-2.5 6.4-1.2-1.4 1.8-3.6 2.6-6.4 1.2z" fill="#6FD16A" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/></svg><span id="go-run-berries">0</span></div><div class="go-stat-all" id="go-total-berries">0 in all</div></div>
           </div>
-          <div class="goal-line is-hidden" id="go-goal">
+          <div class="go-word">
+            <canvas id="go-face" aria-hidden="true"></canvas>
+            <p id="go-word"></p>
+          </div>
+          <div class="go-pays" id="go-pays"></div>
+          <div class="go-rank">
+            <b id="go-rank"></b>
+            <div class="goal-track"><div class="goal-fill" id="go-rank-fill"></div></div>
+            <b id="go-rank-next"></b>
+          </div>
+          <div class="goal-line" id="go-goal">
             <div class="goal-label" id="go-goal-label"></div>
             <div class="goal-track"><div class="goal-fill" id="go-goal-fill"></div></div>
           </div>
-          <div class="modal-actions">
-            <button type="button" class="sb-btn sb-btn-play" id="btn-play-again">Play Again!</button>
-            <div class="modal-boutique-row">
-              <button type="button" class="sb-btn sb-btn-lock" id="btn-shop-go">🎩 Lock &amp; Co.</button>
-              <button type="button" class="sb-btn sb-btn-tailor" id="btn-tailor-go">🧥 Tailors</button>
-            </div>
-            <button type="button" class="sb-btn" id="btn-home-go">🏠 Home</button>
+          <div class="go-missions" id="go-missions"></div>
+          <button type="button" class="go-mystery-banner is-hidden" id="go-mystery-banner">🎁 Open a Mystery Box!</button>
+          <button type="button" class="sb-btn sb-btn-play" id="btn-play-again">Play Again!</button>
+          <div class="title-tile-row go-tiles">
+            <button type="button" class="title-tile" id="btn-home-go"><span class="tile-icon" aria-hidden="true">🏠</span>Home</button>
+            <button type="button" class="title-tile tile-lock-co" id="btn-shop-go"><span class="tile-icon" aria-hidden="true">🎩</span>Lock &amp; Co.</button>
+            <button type="button" class="title-tile tile-tailor" id="btn-tailor-go"><span class="tile-icon" aria-hidden="true">🧥</span>Tailors</button>
           </div>
         </div>
       </div>
@@ -3663,7 +4136,7 @@ if ('serviceWorker' in navigator) {
                 <text x="52" y="80" text-anchor="middle" font-family="ui-rounded, 'Arial Rounded MT Bold', sans-serif" font-size="35" font-weight="900" fill="#FFFDF5" stroke="#4A2E1B" stroke-width="6" stroke-linejoin="round" paint-order="stroke">?</text>
               </svg>
               <span class="box-name">Mystery Box</span>
-              <span class="box-note">Might be empty!</span>
+              <span class="box-note" id="box-regular-note">Might be empty!</span>
               <span class="box-price">200 🫐</span>
             </button>
             <button type="button" class="box-choice is-sure" id="btn-box-sure">
@@ -3678,8 +4151,42 @@ if ('serviceWorker' in navigator) {
               </svg>
               <span class="box-name">Guaranteed Prize</span>
               <span class="box-note" id="box-sure-note">Never empty!</span>
-              <span class="box-price">500 🫐</span>
+              <span class="box-price" id="box-sure-price">500 🫐</span>
             </button>
+            <div class="box-luck" id="box-luck">
+              <span class="box-clovers" id="box-clovers" aria-hidden="true"></span>
+              <span id="box-luck-text"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MISSIONS ==================== -->
+      <div id="missions-page" class="modal-backdrop page is-hidden" role="dialog" aria-modal="true" aria-label="Missions">
+        <div class="sb-card page-card">
+          <div class="page-head">
+            <div class="page-head-text"><h2>Missions</h2><p>New ones arrive as you finish them.</p></div>
+            <div class="sb-pill" title="Berries"><svg class="berry-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8" fill="#5C7CE5" stroke="#4A2E1B" stroke-width="2.3"/><ellipse cx="9.2" cy="10.8" rx="2.3" ry="1.5" transform="rotate(-25 9.2 10.8)" fill="#A9C1FF"/><path d="M9.5 6.2L12 3.2l2.5 3" fill="none" stroke="#4A2E1B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6c2.2-2.6 5.5-2.5 6.4-1.2-1.4 1.8-3.6 2.6-6.4 1.2z" fill="#6FD16A" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-berries>0</span></div>
+            <button type="button" class="sb-icon-btn" data-close-page aria-label="Close missions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+          <div class="page-scroll" id="missions-body">
+            <div id="mission-list"></div>
+            <div class="stamp-card">
+              <h3 id="stamp-title"></h3>
+              <div class="stamp-row" id="stamp-row"></div>
+              <p id="stamp-note"></p>
+              <button type="button" class="sb-btn sb-btn-honey" id="btn-free-box">🎁 Open your free box!</button>
+            </div>
+            <div class="day-card rank-card">
+              <h3 id="rank-title"></h3>
+              <div class="mission-bar"><div id="rank-fill"></div><span id="rank-count"></span></div>
+              <p id="rank-note"></p>
+            </div>
+            <div class="day-card">
+              <h3 id="day-title"></h3>
+              <div class="day-row" id="day-row"></div>
+              <p>Climb once a day for the next one. Miss a day and nothing&rsquo;s lost: it waits for you.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -3695,6 +4202,7 @@ if ('serviceWorker' in navigator) {
           </div>
           <div class="mm-window" aria-hidden="true">
             <div class="mm-glass">
+              <div class="mm-reels" id="mm-reels"><div class="mm-reel"><div></div></div><div class="mm-reel"><div></div></div><div class="mm-reel"><div></div></div></div>
               <span class="mm-mini-box mb1"></span><span class="mm-mini-box mb2"></span><span class="mm-mini-box mb3"></span><span class="mm-mini-box mb4"></span><span class="mm-mini-box mb5"></span>
             </div>
             <div class="mm-dial">
@@ -16068,6 +16576,400 @@ if ('serviceWorker' in navigator) {
 })();
 
 </script>
+<script data-module="loops.js">
+/**
+ * Bob and Friends - Loops
+ * The things that are always on the go in the background: the climber's rank, which has no top, and
+ * the three treats on timers. Only the rules live here. BAF.Storage keeps a player's own, and
+ * audio_ui.js shows them.
+ */
+(function () {
+  'use strict';
+
+  var BAF = (window.BAF = window.BAF || {});
+  var MIN = 60 * 1000;
+
+  // They fill up whether or not the game is open, and wait once they're full: nothing is lost by
+  // being away, and none of them ever stands in the way of a climb.
+  var TIMERS = [
+    { id: 'basket', icon: '\uD83E\uDDFA', name: 'Basket', every: 15 * MIN,
+      about: 'Bob\u2019s berry basket fills up every 15 minutes' },
+    { id: 'picnic', icon: '\uD83E\uDD6A', name: 'Picnic', every: 180 * MIN,
+      about: 'A picnic doubles the berries from your next climb. There\u2019s one every 3 hours' },
+    { id: 'parcel', icon: '\uD83D\uDCE6', name: 'Parcel', every: 480 * MIN, waits: true,
+      about: 'Pigeozzle brings a free Mystery Box every 8 hours' }
+  ];
+
+  var RANK_NAMES = ['Twig Wobbler', 'Leaf Hopper', 'Branch Bouncer', 'Berry Bandit', 'Bee Dodger', 'Mushroom Pro',
+    'Cloud Tickler', 'Breeze Surfer', 'Owl Whisperer', 'Treetop Hero', 'Storm Chaser', 'Moon Waver', 'Star Nibbler',
+    'Comet Rider', 'Sky Captain', 'Forest Legend'];
+  var RANKS_EACH = 3;    // how many ranks share a name
+
+  // Metres from one rank to the next: quick at first, then steady for ever
+  function rankSize(rank) { return Math.min(75000, 9000 + 3000 * (rank - 1)); }
+
+  function rankName(rank) {
+    var i = Math.floor((rank - 1) / RANKS_EACH);
+    var last = RANK_NAMES.length - 1;
+    return i <= last ? RANK_NAMES[i] : RANK_NAMES[last] + ' \u2605' + (i - last + 1);
+  }
+
+  BAF.Loops = {
+    TIMERS: TIMERS,
+    PICNIC_MOST: 150,    // the most a picnic can add to a climb
+
+    // Every metre ever climbed counts: {rank, name, into, need, q: how far to the next}
+    rank: function (metres) {
+      var left = Math.max(0, Math.floor(Number(metres) || 0));
+      var rank = 1;
+      while (left >= rankSize(rank)) left -= rankSize(rank++);
+      return { rank: rank, name: rankName(rank), into: left, need: rankSize(rank), q: left / rankSize(rank) };
+    },
+
+    rankPay: function (rank) { return rank % 5 === 0 ? 'box' : 20; },
+
+    // Mostly a handful, now and then a lot more
+    basket: function () {
+      var r = Math.random();
+      if (r < 0.05) return 60;
+      return r < 0.25 ? 20 : 6 + Math.floor(Math.random() * 7);
+    },
+
+    // 12:04, 2h 10m
+    clock: function (ms) {
+      var s = Math.max(0, Math.ceil(ms / 1000));
+      if (s < 3600) return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
+      return Math.floor(s / 3600) + 'h ' + ('0' + Math.floor(s % 3600 / 60)).slice(-2) + 'm';
+    }
+  };
+})();
+
+</script>
+<script data-module="missions.js">
+/**
+ * Bob and Friends - Missions
+ * The rules for the three missions on the go, the stamp card they fill and the card of climbing
+ * days. The moment one is finished, even halfway up a climb, another takes its place. Nothing here is saved or drawn: BAF.Storage keeps a player's own missions, engine.js says
+ * what happens in a climb, and audio_ui.js and home_ui.js show it all.
+ *
+ * A mission is {k: kind, f: which friend or baddie (some kinds only), n: target, p: progress,
+ * pay: berries, done}. Kinds marked `once` have to be done within a single climb, and p is the best
+ * go at it so far. The rest add up from climb to climb.
+ */
+(function () {
+  'use strict';
+
+  var BAF = (window.BAF = window.BAF || {});
+
+  var NAMES = { bear: 'Bob', redpanda: 'Pobble', pigeon: 'Pigeozzle', kiwi: 'Kwobble', deer: 'Deer' };
+  var FRIENDS = ['redpanda', 'pigeon', 'kiwi', 'deer'];
+  var FOES = { bee: 'bees', owl: 'owls' };
+
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function between(a, b) { return a + (b - a) * Math.random(); }
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function round(n, step) { return Math.max(step, Math.round(n / step) * step); }
+
+  // The bigger the number, the rounder it should be
+  function neat(n) {
+    var steps = [[60, 5], [300, 10], [1000, 50], [4000, 100], [20000, 500], [Infinity, 1000]];
+    for (var i = 0; i < steps.length; i++) if (n < steps[i][0]) return round(n, steps[i][1]);
+  }
+
+  // pal: {best, berries, plays}, all from the player's own climbs, so targets grow along with them.
+  // from: the best climb it takes before this one turns up.
+  var KINDS = {
+    // ---- in one climb ----
+    height: {
+      once: true, icon: '\u26F0\uFE0F', pay: 30, unit: 'm',
+      target: function (pal) { return neat(Math.max(3000, pal.best * between(0.3, 0.7))); },
+      text: function (m) { return 'Reach ' + num(m.n) + 'm'; }
+    },
+    as: {
+      once: true, icon: '\uD83C\uDFAD', pay: 30, unit: 'm', from: 4000,
+      only: ['bear'].concat(FRIENDS),
+      target: function (pal, f) {
+        // About one good turn as each of them. Pigeozzle flies, and Kwobble's in no hurry.
+        var turn = { redpanda: 5500, pigeon: 8000, kiwi: 3000, deer: 5000 };
+        return neat(f === 'bear' ? Math.max(2000, pal.best * between(0.14, 0.24))
+          : turn[f] * between(0.45, 0.9) * Math.max(0.6, Math.min(1.6, pal.best / 35000)));
+      },
+      text: function (m) { return 'Climb ' + num(m.n) + 'm as ' + NAMES[m.f]; }
+    },
+    berries: {
+      once: true, icon: '\uD83E\uDED0', pay: 30,
+      target: function (pal) { return neat(Math.max(30, pal.berries * between(0.25, 0.6))); },
+      text: function (m) { return 'Collect ' + num(m.n) + ' berries in one climb'; }
+    },
+    row: {
+      once: true, icon: '\u26A1', pay: 30,
+      target: function (pal) { return neat(Math.min(120, Math.max(10, pal.berries * between(0.07, 0.14)))); },
+      text: function (m) { return 'Grab ' + m.n + ' berries in a quick row'; }
+    },
+    friends: {
+      once: true, icon: '\uD83D\uDC3E', pay: 30, from: 3000,
+      target: function (pal) { return Math.min(4, Math.max(2, Math.round(pal.best / 9000 * between(0.5, 0.9)))); },
+      text: function (m) { return 'Call on ' + m.n + ' friends in one climb'; }
+    },
+    clean: {
+      once: true, icon: '\u2764\uFE0F', pay: 40, unit: 'm', from: 14000,
+      target: function (pal) { return neat(Math.max(11000, pal.best * between(0.33, 0.5))); },
+      text: function (m) { return 'Reach ' + num(m.n) + 'm with no hearts lost'; }
+    },
+
+    // ---- over as many climbs as it takes ----
+    pick: {
+      icon: '\uD83E\uDDFA', pay: 20, always: true,
+      target: function (pal) { return neat(Math.max(40, pal.berries * between(0.3, 0.7))); },
+      text: function (m) { return 'Collect ' + num(m.n) + ' berries'; }
+    },
+    distance: {
+      icon: '\uD83E\uDDED', pay: 20, unit: 'm', always: true,
+      target: function (pal) { return neat(Math.max(5000, pal.best * between(0.4, 0.8))); },
+      text: function (m) { return 'Climb ' + num(m.n) + 'm in all'; }
+    },
+    hop: {
+      icon: '\uD83E\uDEB5', pay: 20, always: true,
+      target: function (pal) { return neat(Math.min(200, Math.max(40, pal.best / 200 * between(0.4, 0.8)))); },
+      text: function (m) { return 'Hop on ' + m.n + ' platforms'; }
+    },
+    dodge: {
+      icon: '\uD83D\uDC1D', pay: 20, from: 5000,
+      target: function () { return Math.round(between(3, 8)); },
+      text: function (m) { return 'Dodge ' + m.n + ' baddies'; }
+    },
+    bounce: {
+      icon: '\uD83C\uDF44', pay: 20,
+      target: function () { return Math.round(between(3, 8)); },
+      text: function (m) { return 'Bounce on ' + m.n + ' mushrooms'; }
+    },
+    cloud: {
+      icon: '\u2601\uFE0F', pay: 20, from: 5000,
+      target: function () { return Math.round(between(2, 3)); },
+      text: function (m) { return 'Hop on ' + m.n + ' clouds'; }
+    },
+    friend: {
+      icon: '\u2728', pay: 20, from: 3000, only: FRIENDS,
+      target: function () { return 2; },
+      text: function (m) { return 'Turn into ' + NAMES[m.f] + ' ' + m.n + ' times'; }
+    },
+    bonk: {
+      icon: '\uD83D\uDCA5', pay: 30, from: 18000, only: ['any', 'bee', 'owl'],
+      fromOnly: { owl: 25000 },
+      target: function (pal, f) { return Math.round(f === 'any' ? Math.max(3, Math.min(10, pal.best / 8000)) * between(0.7, 1.1) : (f === 'owl' ? 2 : between(2, 4))); },
+      text: function (m) { return 'Bonk ' + m.n + ' ' + (FOES[m.f] || 'baddies'); }
+    },
+    plays: {
+      icon: '\uD83C\uDF92', pay: 20, always: true,
+      target: function () { return Math.round(between(2, 3)); },
+      text: function (m) { return 'Go on ' + m.n + ' climbs'; }
+    }
+  };
+
+  var SLOTS = 3;
+  // The first three: a good first climb can finish the lot
+  var FIRST = [{ k: 'pick', n: 40, pay: 30 }, { k: 'height', n: 3000, pay: 30 }, { k: 'hop', n: 50, pay: 30 }];
+
+  function mission(k, f, n, pay) {
+    var m = { k: k, n: n, p: 0, pay: pay, done: false };
+    if (f) m.f = f;
+    return m;
+  }
+
+  function variants(kind, pal) {
+    if (!kind.only) return [null];
+    return kind.only.filter(function (f) { return !(kind.fromOnly && pal.best < kind.fromOnly[f]); });
+  }
+
+  // A new mission for a slot. The first is always one that any climb moves along, however short; the
+  // second is one for a single climb. `not` lists the kinds to leave out. For one dealt during a
+  // climb, sofar(key) says what that climb has done already: it can have a start, but not be nearly
+  // finished the moment it turns up.
+  function deal(slot, pal, not, sofar) {
+    if (!pal.plays && !sofar && FIRST[slot] && not.indexOf(FIRST[slot].k) === -1) return mission(FIRST[slot].k, null, FIRST[slot].n, FIRST[slot].pay);
+    var kinds = function (fits) {
+      return Object.keys(KINDS).filter(function (k) {
+        return not.indexOf(k) === -1 && pal.best >= (KINDS[k].from || 0) && fits(KINDS[k]);
+      });
+    };
+    var ks = kinds(function (kind) { return slot === 0 ? kind.always : (slot === 2 || kind.once); });
+    for (var tries = 0; tries < 16; tries++) {
+      // Nothing left in this climb that would be a fair go: something that adds up, then
+      if (tries === 12) ks = kinds(function (kind) { return !kind.once; });
+      var k = pick(ks);
+      var f = pick(variants(KINDS[k], pal));
+      var m = mission(k, f, KINDS[k].target(pal, f), KINDS[k].pay);
+      if (!sofar || !KINDS[k].once) return m;
+      var had = sofar(keyOf(m));
+      if (had < m.n * 0.6) {
+        m.p = Math.floor(had);
+        return m;
+      }
+    }
+  }
+
+  function keyOf(m) { return m.f ? m.k + '_' + m.f : m.k; }
+
+  // Whatever a save says, checked: [mission or null, ...], one for each slot
+  function clean(list) {
+    var out = [];
+    for (var i = 0; i < SLOTS; i++) {
+      var m = Array.isArray(list) ? list[i] : null;
+      var kind = m && Object.prototype.hasOwnProperty.call(KINDS, m.k) ? KINDS[m.k] : null;
+      var n = m ? Math.floor(Number(m.n)) : 0;
+      if (!kind || !(n >= 1 && n <= 1e7) || (kind.only ? kind.only.indexOf(m.f) === -1 : m.f !== undefined)) {
+        out.push(null);
+        continue;
+      }
+      var c = mission(m.k, m.f, n, Math.max(0, Math.min(200, Math.floor(Number(m.pay) || 0))));
+      c.p = Math.max(0, Math.min(n, Math.floor(Number(m.p) || 0)));
+      c.done = m.done === true;
+      out.push(c);
+    }
+    return out;
+  }
+
+  BAF.Missions = {
+    SLOTS: SLOTS,
+    SWAP_COST: 10,
+    CARD: 20,            // stamps to a card...
+    HEAD_START: 2,       // ...and how many Bob has already done
+    DAYS: [30, 40, 50, 60, 80, 100, 'box'],
+    LUCKY_AFTER: 3,      // this many boxes in a row with no prize, and the next is sure to have one
+    HEAD_START_BOLTS: 2, // the first bolt for a Fabtastic piece brings a spare
+
+    deal: deal,
+    clean: clean,
+    icon: function (m) { return KINDS[m.k].icon; },
+    text: function (m) { return KINDS[m.k].text(m); },
+    once: function (m) { return Boolean(KINDS[m.k].once); },
+    // What a climb has to call it, to move it along
+    key: keyOf,
+    progress: function (m) { return num(m.p) + ' / ' + num(m.n) + (KINDS[m.k].unit || ''); }
+  };
+})();
+
+</script>
+<script data-module="endings.js">
+/**
+ * Bob and Friends - The end of a climb
+ * What the card says when a climb is over: a title to suit how it went, and a word from one of the
+ * gang. Only words live here; audio_ui.js puts them on the card.
+ *
+ * s: {meters, oldBest, isNewBest, reason: 'fall' | 'bee' | 'owl' | 'storm', found, runBerries}
+ */
+(function () {
+  'use strict';
+
+  var BAF = (window.BAF = window.BAF || {});
+
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+  // Picks at random, but never the same one twice running
+  var last = {};
+  function fresh(name, list) {
+    var rest = list.filter(function (x) { return x !== last[name]; });
+    return (last[name] = pick(rest.length ? rest : list));
+  }
+
+  var TITLES = {
+    best: ['Hooray, New Best!', 'Higher Than Ever!', 'A New Best!'],
+    near: ['So Close!', 'Nearly!', 'Ooh, Just Short!'],
+    fall: ['Mind the Gap!', 'Whoops-a-Daisy!', 'Down We Go!', 'Bump!'],
+    bee: ['Buzzed Off!', 'Un-bee-lievable!', 'Stung!'],
+    owl: ['What a Hoot!', 'Twit-Twoo!', 'Owl Be Back!'],
+    storm: ['Zapped!', 'Shocking!', 'Stormy Up There!']
+  };
+
+  // [who, what they say]
+  var WORDS = {
+    best: [
+      ['bear', 'That\u2019s the highest any of us has ever been!'],
+      ['pigeon', 'Even I don\u2019t go up that far. Well flown!'],
+      ['redpanda', 'New best! Quick, let\u2019s do it again before it wears off.'],
+      ['kiwi', 'And you did it without wings. Same as me!'],
+      ['deer', 'I\u2019m moving the sign up right now.']
+    ],
+    near: [
+      ['bear', 'I could almost touch the sign!'],
+      ['deer', 'One more good bounce and you\u2019d have had it.'],
+      ['pigeon', 'I could see the line from there!'],
+      ['redpanda', 'That was nearly the one. Go again?']
+    ],
+    fall: [
+      ['pigeon', 'Have you tried flapping?'],
+      ['kiwi', 'I can\u2019t fly either. We should start a club.'],
+      ['redpanda', 'The ledge was RIGHT there.'],
+      ['deer', 'Aim for the mushrooms. They want to help.'],
+      ['bear', 'The ground was very pleased to see me.'],
+      ['bear', 'You can walk off one side and come back on the other, you know.'],
+      ['kiwi', 'Next time, bring me along. I do a good rescue hop.']
+    ],
+    bee: [
+      ['bear', 'I only wanted to say hello.'],
+      ['deer', 'Land on top of them. They can\u2019t stand it.'],
+      ['redpanda', 'Bees can\u2019t catch me while my rocket\u2019s lit.'],
+      ['kiwi', 'Honey was mentioned. There was no honey.']
+    ],
+    owl: [
+      ['bear', 'It looked so wise. It wasn\u2019t watching where it was going.'],
+      ['pigeon', 'Owls. Always up too late.'],
+      ['deer', 'Antlers. That\u2019s all I\u2019m saying.']
+    ],
+    storm: [
+      ['redpanda', 'My tail\u2019s gone all fluffy.'],
+      ['bear', 'That cloud was not as soft as it looked.'],
+      ['pigeon', 'I did say it might rain.']
+    ]
+  };
+
+  // [metres, what you'd have climbed past], real heights
+  var PLACES = [
+    [96, 'Big Ben'], [310, 'the Shard'], [828, 'the tallest building in the world'], [1085, 'Snowdon'],
+    [1345, 'Ben Nevis'], [3776, 'Mount Fuji'], [4808, 'Mont Blanc'], [5895, 'Kilimanjaro'],
+    [8849, 'Mount Everest'], [11000, 'where the jumbo jets fly'], [18300, 'where Concorde used to fly'],
+    [35000, 'where weather balloons pop'], [50000, 'the top of the stratosphere'], [100000, 'the edge of space']
+  ];
+
+  // "That's higher than Mount Everest!", or how far off the next one was if it was close
+  function placeLine(meters) {
+    var under = null;
+    var over = null;
+    PLACES.forEach(function (p) {
+      if (p[0] < meters) under = p;
+      else if (!over) over = p;
+    });
+    if (over && meters > over[0] * 0.86) return 'Another ' + BAF.UI.formatNum(over[0] - meters + 1) + 'm and you\u2019d be past ' + over[1] + '!';
+    return under && 'That\u2019s higher than ' + under[1] + '!';
+  }
+
+  function isNear(s) { return !s.isNewBest && s.oldBest >= 500 && s.meters >= s.oldBest * 0.9; }
+
+  function title(s) { return fresh('title', TITLES[s.isNewBest ? 'best' : (isNear(s) ? 'near' : s.reason)] || TITLES.fall); }
+
+  // {who, text}
+  function word(s) {
+    var said;
+    if (s.found) {
+      said = pick([
+        ['pigeon', 'I spotted ' + s.found + ' berries on my way down. They\u2019re yours!'],
+        ['redpanda', 'Look, ' + s.found + ' berries were stuck in my tail! Have them.'],
+        ['kiwi', 'I dug up ' + s.found + ' berries while you were gone. For you!'],
+        ['deer', 'These ' + s.found + ' berries got caught on my antlers. Want them?']
+      ]);
+    } else if (s.isNewBest || isNear(s)) {
+      said = fresh('word', WORDS[s.isNewBest ? 'best' : 'near']);
+    } else {
+      var place = placeLine(s.meters);
+      said = place && Math.random() < 0.4 ? [pick(['pigeon', 'kiwi', 'deer', 'redpanda', 'bear']), place] : fresh('word', WORDS[s.reason] || WORDS.fall);
+    }
+    return { who: said[0], text: said[1] };
+  }
+
+  BAF.Endings = { title: title, word: word };
+})();
+
+</script>
 <script data-module="audio_ui.js">
 window.BAF = window.BAF || {};
 
@@ -16465,6 +17367,33 @@ window.BAF = window.BAF || {};
     // Retired clothes are swapped for the price of a box each. They're gone from the save after
     // this, so it only happens once.
     save.retired = whole(o.retired) + gone;   // how many, until the player has been told
+
+    // ---- missions, the stamp card, free boxes, luck and climbing days ----
+    save.missions = BAF.Missions.clean(o.missions);
+    save.stamps = Math.max(BAF.Missions.HEAD_START, whole(o.stamps, BAF.Missions.CARD - 1));
+    save.freeBoxes = whole(o.freeBoxes, 99);
+    save.luck = whole(o.luck, BAF.Missions.LUCKY_AFTER);     // boxes in a row with no prize
+    save.days = whole(o.days);                                // climbing days, ever: missing one never resets it
+    save.lastDay = /^\d{4}-\d\d-\d\d$/.test(o.lastDay) ? o.lastDay : '';
+    save.seenMissions = o.seenMissions === true;
+
+    // ---- the climber's rank and the timers ----
+    var L = BAF.Loops;
+    var rankNow = L.rank(save.stats.distance).rank;
+    save.rank = Math.min(rankNow, whole(o.rank) || rankNow);   // the last one rewarded
+    save.timers = {};                                           // when each is next full, or 0
+    L.TIMERS.forEach(function (t) { save.timers[t.id] = whole(o.timers && o.timers[t.id], 1e14); });
+    save.picnic = o.picnic === true;                            // packed for the next climb
+
+    // ---- red dots: what's new since it was last looked at ----
+    save.fresh = (Array.isArray(o.fresh) ? o.fresh : []).filter(function (id, i, all) {
+      var form = String(id).split('_')[0];
+      var owned = (/_outfit_/.test(id) ? save.unlockedOutfits : save.unlockedHats)[form];
+      return id !== 'none' && all.indexOf(id) === i && Boolean(owned) && owned.indexOf(id) !== -1;
+    });
+    save.news = o.news === true;                                // a mission finished
+    save.seenAfford = whole(o.seenAfford, 999);                 // how much furniture they could buy
+    save.seenLevelSum = whole(o.seenLevelSum, 999);             // all the animals' levels, added up
     save.totalBlueberries += gone * BOX_COST;
     return save;
   }
@@ -16526,6 +17455,21 @@ window.BAF = window.BAF || {};
     out.night = s.night;
     out.refund = s.refund;
     out.retired = s.retired;
+    out.missions = BAF.Missions.clean(s.missions);
+    out.stamps = s.stamps;
+    out.freeBoxes = s.freeBoxes;
+    out.luck = s.luck;
+    out.days = s.days;
+    out.lastDay = s.lastDay;
+    out.seenMissions = s.seenMissions;
+    out.rank = s.rank;
+    out.timers = {};
+    for (var tid in s.timers) out.timers[tid] = s.timers[tid];
+    out.picnic = s.picnic;
+    out.fresh = s.fresh.slice();
+    out.news = s.news;
+    out.seenAfford = s.seenAfford;
+    out.seenLevelSum = s.seenLevelSum;
     return out;
   }
 
@@ -16863,6 +17807,75 @@ window.BAF = window.BAF || {};
     return pickRandom(rest.slice(0, 3));
   }
 
+  // ---- missions ----
+  // What a pouch of berries from a box can hold
+  var POUCHES = [50, 50, 50, 50, 50, 50, 50, 50, 100, 100, 100, 100, 100, 100, 200, 200, 200, 500];
+
+  var climb = null;    // what's been done in the climb that's on, by mission key
+
+  var climbWon = [];   // and the missions finished in it
+
+  // Fills any empty slots
+  function fillMissions() {
+    var s = memorySave;
+    var pal = { best: s.highScore, berries: s.stats.bestRunBerries, plays: s.stats.plays };
+    var sofar = climb && function (key) { return climb[key] || 0; };
+    if (climb) {
+      pal.best = Math.max(pal.best, climb.height || 0);
+      pal.berries = Math.max(pal.berries, climb.berries || 0);
+    }
+    var kinds = s.missions.concat(leaving).filter(Boolean).map(function (m) { return m.k; });
+    leaving = [];
+    for (var i = 0; i < BAF.Missions.SLOTS; i++) {
+      if (s.missions[i]) continue;
+      s.missions[i] = BAF.Missions.deal(i, pal, kinds, sofar);
+      kinds.push(s.missions[i].k);
+      persistDirty = true;
+    }
+    return s.missions;
+  }
+  var leaving = [];    // missions on their way out, so the same kind doesn't come straight back
+
+  // Pays a finished mission and stamps the card. A full card is a free box, and a fresh card.
+  function finishMission(m) {
+    var s = memorySave;
+    m.p = m.n;
+    m.done = true;
+    s.totalBlueberries += m.pay;
+    s.stats.berries += m.pay;
+    s.stamps++;
+    var full = s.stamps >= BAF.Missions.CARD;
+    if (full) {
+      s.stamps = BAF.Missions.HEAD_START;
+      s.freeBoxes++;
+    }
+    s.news = true;
+    persist(false);
+    var won = { text: BAF.Missions.text(m), icon: BAF.Missions.icon(m), pay: m.pay, full: full };
+    climbWon.push(won);
+    return won;
+  }
+
+  function give(berries) {
+    memorySave.totalBlueberries += berries;
+    memorySave.stats.berries += berries;
+  }
+
+  // How many pieces of furniture there are the berries for
+  function affordable() {
+    if (!BAF.House || !Storage.getProgress().houseUnlocked) return 0;
+    return BAF.House.CATALOG.filter(function (c) { return c.price <= memorySave.totalBlueberries && !Storage.ownsDecor(c.id); }).length;
+  }
+
+  function levelSum() {
+    return FORM_IDS.reduce(function (sum, f) { return sum + Storage.getLevel(f).level; }, 0);
+  }
+
+  function dayOf(date) {
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return date.getFullYear() + '-' + two(date.getMonth() + 1) + '-' + two(date.getDate());
+  }
+
   var Storage = {
     BOX_COST: BOX_COST,
     SURE_BOX_COST: SURE_BOX_COST,
@@ -16926,6 +17939,7 @@ window.BAF = window.BAF || {};
       if (typeof itemId !== 'string' || unlocked.indexOf(itemId) === -1) return false;
       if (isOutfit) memorySave.equippedOutfits[fid] = itemId;
       else memorySave.equippedHats[fid] = itemId;
+      Storage.lookAt(itemId);
       persist(true);
       return true;
     },
@@ -17066,7 +18080,12 @@ window.BAF = window.BAF || {};
     },
 
     markSeen: function (what) {
-      var key = what === 'house' ? 'seenHouse' : 'seenLevels';
+      if (what === 'missions') memorySave.news = false;
+      if (what === 'levels') memorySave.seenLevelSum = levelSum();
+      if (what === 'deco') memorySave.seenAfford = affordable();
+      persist(true);
+      var key = { house: 'seenHouse', levels: 'seenLevels', missions: 'seenMissions' }[what];
+      if (!key) return;
       if (memorySave[key]) return;
       memorySave[key] = true;
       persist(true);
@@ -17108,6 +18127,174 @@ window.BAF = window.BAF || {};
         }
       });
       persist(true);
+    },
+
+    // ---- missions ----
+    getMissions: function () { return BAF.Missions.clean(fillMissions()); },
+
+    // Swaps the finished ones for new ones
+    turnMissions: function () {
+      memorySave.missions = memorySave.missions.map(function (m) {
+        if (!m || !m.done) return m;
+        leaving.push(m);
+        return null;
+      });
+      fillMissions();
+      persist(false);
+    },
+
+    swapMission: function (i) {
+      var m = memorySave.missions[i];
+      if (!m || m.done || !Storage.spendBlueberries(BAF.Missions.SWAP_COST)) return false;
+      leaving.push(m);
+      memorySave.missions[i] = null;
+      fillMissions();
+      persist(true);
+      return true;
+    },
+
+    beginClimb: function () {
+      climb = null;
+      climbWon = [];
+      Storage.turnMissions();
+      climb = {};
+    },
+
+    // Something happened in the climb: `by` more of it, or with `upTo`, that much of it at once.
+    // Returns the missions that finished off, or null. (Called often, so it does as little as it can.)
+    tally: function (key, by, upTo) {
+      if (!climb) return null;
+      var before = climb[key] || 0;
+      var now = climb[key] = upTo ? Math.max(before, by) : before + by;
+      var won = null;
+      for (var i = 0; i < memorySave.missions.length; i++) {
+        var m = memorySave.missions[i];
+        if (!m || m.done || BAF.Missions.key(m) !== key) continue;
+        m.p = Math.min(m.n, BAF.Missions.once(m) ? Math.max(m.p, now) : m.p + now - before);
+        if (BAF.Missions.once(m) ? now >= m.n : m.p >= m.n) {
+          // Straight on to the next one: there are always three on the go
+          var w = finishMission(m);
+          leaving.push(m);
+          memorySave.missions[i] = null;
+          w.next = BAF.Missions.text(fillMissions()[i]);
+          (won = won || []).push(w);
+        }
+      }
+      return won;
+    },
+
+    // The missions finished in this climb, or the last one: [{text, icon, pay, full}]
+    climbWins: function () { return climbWon.slice(); },
+
+    // ---- the climber's rank ----
+    getRank: function () { return BAF.Loops.rank(memorySave.stats.distance); },
+
+    // ---- treats on timers ----
+    // [{id, icon, name, about, ready, left: ms, q: how full, packed}]
+    getTimers: function (now) {
+      var s = memorySave;
+      now = now || Date.now();
+      return BAF.Loops.TIMERS.map(function (t) {
+        // The parcel starts its first journey when it's first asked after. A clock that has been put
+        // back can't leave anyone waiting longer than one turn.
+        if ((t.waits && !s.timers[t.id]) || s.timers[t.id] > now + t.every) {
+          s.timers[t.id] = now + t.every;
+          persist(false);
+        }
+        var left = Math.max(0, s.timers[t.id] - now);
+        var packed = t.id === 'picnic' && s.picnic;
+        return { id: t.id, icon: t.icon, name: t.name, about: t.about, left: left, q: 1 - left / t.every, packed: packed, ready: !left && !packed };
+      });
+    },
+
+    // Takes a full one and starts it off again: {berries} or {picnic} or null. (The parcel is opened
+    // by rollMysteryBox('parcel').)
+    claimTimer: function (id, now) {
+      var s = memorySave;
+      now = now || Date.now();
+      var t = Storage.getTimers(now).filter(function (x) { return x.id === id; })[0];
+      if (!t || !t.ready || id === 'parcel') return null;
+      s.timers[id] = now + BAF.Loops.TIMERS.filter(function (x) { return x.id === id; })[0].every;
+      var out = {};
+      if (id === 'picnic') out.picnic = s.picnic = true;
+      else {
+        out.berries = BAF.Loops.basket();
+        s.totalBlueberries += out.berries;
+        s.stats.berries += out.berries;
+      }
+      persist(true);
+      return out;
+    },
+
+    // ---- red dots ----
+    // Each one means something real, and goes once it's been looked at
+    getDots: function () {
+      var s = memorySave;
+      var afford = affordable();
+      if (afford < s.seenAfford) s.seenAfford = afford;
+      if (!s.seenLevelSum) s.seenLevelSum = levelSum();
+      var has = function (word) { return s.fresh.some(function (id) { return id.indexOf(word) !== -1; }); };
+      return { missions: s.news, hat: has('_hat_'), outfit: has('_outfit_'), deco: afford > s.seenAfford, levels: levelSum() > s.seenLevelSum };
+    },
+
+    isFresh: function (id) { return memorySave.fresh.indexOf(id) !== -1; },
+
+    lookAt: function (id) {
+      var at = memorySave.fresh.indexOf(id);
+      if (at === -1) return false;
+      memorySave.fresh.splice(at, 1);
+      persist(true);
+      return true;
+    },
+
+    // ---- climbing days ----
+    // {day, slot, pay, done}: which climbing day today is, what it pays and whether it's been paid
+    getDay: function (date) {
+      var s = memorySave;
+      var today = dayOf(date || new Date());
+      var done = s.lastDay >= today;
+      var day = done ? Math.max(1, s.days) : s.days + 1;
+      var slot = (day - 1) % BAF.Missions.DAYS.length;
+      return { day: day, slot: slot, pay: BAF.Missions.DAYS[slot], done: done };
+    },
+
+    // The end of a climb, once its metres have been added to the stats. The first one each day is a
+    // climbing day; days off don't lose anything. Every so often one of the gang has found a few
+    // berries, too. {day, found, picnic: berries it added, rank: {rank, name, q, wasQ, ups}}
+    endClimb: function (meters, date, runBerries) {
+      var s = memorySave;
+      var today = dayOf(date || new Date());
+      var out = { day: null, found: 0, picnic: 0 };
+      climb = null;
+      out.rank = BAF.Loops.rank(s.stats.distance);
+      out.rank.wasQ = BAF.Loops.rank(s.stats.distance - Math.max(0, meters || 0)).q;
+      out.rank.ups = [];
+      while (s.rank < out.rank.rank) {
+        var prize = BAF.Loops.rankPay(++s.rank);
+        out.rank.ups.push({ rank: s.rank, pay: prize });
+        if (prize === 'box') s.freeBoxes++;
+        else give(prize);
+      }
+      if (!(meters >= 300)) return out;
+      if (s.picnic) {
+        s.picnic = false;
+        out.picnic = Math.max(10, Math.min(BAF.Loops.PICNIC_MOST, Math.floor(runBerries || 0)));
+        give(out.picnic);
+      }
+      // A clock that was once set far ahead would otherwise put a stop to this until it caught up
+      if (s.lastDay > dayOf(new Date((date || new Date()).getTime() + 36 * 3600 * 1000))) s.lastDay = today;
+      if (s.lastDay < today) {
+        out.day = Storage.getDay(date);
+        s.days++;
+        s.lastDay = today;
+        if (out.day.pay === 'box') s.freeBoxes++;
+        else give(out.day.pay);
+      } else if (Math.random() < 0.16) {
+        out.found = 10 + 5 * Math.floor(Math.random() * 4);
+        give(out.found);
+      }
+      persist(true);
+      return out;
     },
 
     // ---- first play ----
@@ -17213,11 +18400,27 @@ window.BAF = window.BAF || {};
       return fresh.cool.length + fresh.epic.length + fresh.fabtastic.length > 0;
     },
 
-    // Opens a box: any animal, hat or outfit. Never one that's already owned, and the 'sure' box always holds a prize.
+    // {left, of}: how many boxes with no prize until a certain one. left 0 means the next is it.
+    getLuck: function () {
+      var of = BAF.Missions.LUCKY_AFTER;
+      return { left: of - Math.min(of, memorySave.luck), of: of };
+    },
+
+    // Opens a box: any animal, hat or outfit. Never one that's already owned. The 'sure' box always
+    // holds a prize, and so does a regular one after a run of bad luck. Free boxes are the sure kind;
+    // a parcel is a regular one that costs nothing.
     rollMysteryBox: function (kind) {
+      var parcel = kind === 'parcel';
+      if (parcel) {
+        var due = Storage.getTimers().filter(function (t) { return t.id === 'parcel'; })[0];
+        if (!due.ready) return { ok: false, reason: 'waiting' };
+        memorySave.timers.parcel = 0;     // off again, from now
+        Storage.getTimers();
+      }
       var sure = kind === 'sure';
-      var cost = sure ? SURE_BOX_COST : BOX_COST;
       var s = memorySave;
+      var free = sure && s.freeBoxes > 0;
+      var cost = free || parcel ? 0 : (sure ? SURE_BOX_COST : BOX_COST);
       if (s.totalBlueberries < cost) {
         return { ok: false, reason: 'insufficient', totalBlueberries: s.totalBlueberries };
       }
@@ -17227,9 +18430,18 @@ window.BAF = window.BAF || {};
         return Storage.openWelcomeBox();
       }
       if (sure && !Storage.hasPrizesLeft()) {
-        return { ok: false, reason: 'complete', totalBlueberries: s.totalBlueberries };
+        if (!free) return { ok: false, reason: 'complete', totalBlueberries: s.totalBlueberries };
+        // Nothing left to win, so a free box holds what it's worth
+        s.freeBoxes--;
+        s.stats.boxes++;
+        s.totalBlueberries += SURE_BOX_COST;
+        persist(true);
+        return { ok: true, kind: 'sure', free: true, outcome: 'berries', amount: SURE_BOX_COST, totalBlueberries: s.totalBlueberries };
       }
 
+      var lucky = !sure && s.luck >= BAF.Missions.LUCKY_AFTER && Storage.hasPrizesLeft();
+      sure = sure || lucky;
+      if (free) s.freeBoxes--;
       s.totalBlueberries -= cost;
       s.stats.boxes++;
       s.stats.spent += cost;
@@ -17250,18 +18462,24 @@ window.BAF = window.BAF || {};
       if (r < 0.15) {
         res = { outcome: 'miss', message: pickRandom(MISS_MESSAGES) };
       } else if (!tier) {
-        s.totalBlueberries += 100;
-        res = { outcome: 'berries', amount: 100 };
+        var pouch = pickRandom(POUCHES);
+        s.totalBlueberries += pouch;
+        res = { outcome: 'berries', amount: pouch };
       } else {
         var prize = tier === 'fabtastic' ? pickFabric(fresh.fabtastic) : pickRandom(fresh[tier]);
         if (tier === 'fabtastic') {
           var fabrics = fabricsIn(prize.slot);
-          var count = Math.min(5, (fabrics[prize.item.id] || 0) + 1);
+          var had = fabrics[prize.item.id] || 0;
+          var count = had ? Math.min(5, had + 1) : BAF.Missions.HEAD_START_BOLTS;
           fabrics[prize.item.id] = count;
-          if (count === 5) unlockedIn(prize.slot, prize.formId).push(prize.item.id);
-          res = { outcome: count === 5 ? 'fabtastic_unlock' : 'fabric', fabrics: count, fabricsNeeded: 5 };
+          if (count === 5) {
+            unlockedIn(prize.slot, prize.formId).push(prize.item.id);
+            s.fresh.push(prize.item.id);
+          }
+          res = { outcome: count === 5 ? 'fabtastic_unlock' : 'fabric', fabrics: count, fabricsNeeded: 5, headStart: !had };
         } else {
           unlockedIn(prize.slot, prize.formId).push(prize.item.id);
+          s.fresh.push(prize.item.id);
           res = { outcome: 'unlock' };
         }
         res.rarity = tier;
@@ -17270,8 +18488,13 @@ window.BAF = window.BAF || {};
         res.formId = prize.formId;
       }
 
+      // Clovers are only won and spent on regular boxes
+      if (kind !== 'sure') s.luck = res.item ? 0 : Math.min(BAF.Missions.LUCKY_AFTER, s.luck + 1);
+
       res.ok = true;
-      res.kind = sure ? 'sure' : 'box';
+      res.kind = kind === 'sure' ? 'sure' : 'box';
+      res.free = free;
+      res.lucky = lucky;
       res.totalBlueberries = s.totalBlueberries;
       persist(true);
       return res;
@@ -17317,7 +18540,10 @@ window.BAF = window.BAF || {};
     C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98
   };
 
-  var PENTA_CLIMB = [NOTE.C5, NOTE.D5, NOTE.E5, NOTE.G5, NOTE.A5, NOTE.C6, NOTE.D6, NOTE.E6];
+  // Two and a half octaves of notes that sound good in any order: berries in a row, and the coins
+  // counted up at the end, climb all the way and stay at the top
+  var PENTA_CLIMB = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28].map(function (n) { return NOTE.C5 * Math.pow(2, n / 12); });
+  var HOPS = [0, 2, 4, 7, 9, 12, 14, 16];
 
   var MUSIC_PATTERNS = {
     bear: {
@@ -17532,7 +18758,8 @@ window.BAF = window.BAF || {};
       } catch (e) {}
     },
 
-    playJump: function (isBouncy) {
+    // step: how many hops upwards in a row, each a note higher than the last
+    playJump: function (isBouncy, step) {
       var ctx = readyForPlay();
       if (!ctx) return;
       var t = ctx.currentTime;
@@ -17540,7 +18767,9 @@ window.BAF = window.BAF || {};
         playPluck({ ctx: ctx, time: t, freq: 260, endFreq: 690, dur: 0.24, vol: 0.26, wave: 'triangle', harmonicVol: 0.35, harmonicMult: 2 });
         playPluck({ ctx: ctx, time: t + 0.06, freq: 523.25, endFreq: 880, dur: 0.26, vol: 0.18, wave: 'sine', harmonicVol: 0.3, harmonicMult: 3 });
       } else {
-        playPluck({ ctx: ctx, time: t, freq: 290, endFreq: 460, dur: 0.14, vol: 0.2, wave: 'sine', harmonicVol: 0.22, harmonicMult: 2 });
+        var up = Math.pow(2, HOPS[Math.min(HOPS.length - 1, Math.max(0, Math.floor(step || 0)))] / 12);
+        playPluck({ ctx: ctx, time: t, freq: 290 * up, endFreq: 460 * up, dur: 0.13, vol: 0.19, wave: 'sine', harmonicVol: 0.22, harmonicMult: 2 });
+        playNoise({ ctx: ctx, time: t, dur: 0.028, freq: 2600, endFreq: 1500, q: 1.6, vol: 0.07 });
       }
     },
 
@@ -17564,7 +18793,7 @@ window.BAF = window.BAF || {};
       var ctx = readyForPlay();
       if (!ctx) return;
       var t = ctx.currentTime;
-      var idx = Math.max(0, Math.min(PENTA_CLIMB.length - 1, Math.floor(Number(combo) || 0) % PENTA_CLIMB.length));
+      var idx = Math.max(0, Math.min(PENTA_CLIMB.length - 1, Math.floor(Number(combo) || 0) - 1));
       var base = PENTA_CLIMB[idx];
       if (isGolden) {
         playPluck({ ctx: ctx, time: t, freq: base, dur: 0.24, vol: 0.24, wave: 'sine', harmonicVol: 0.45, harmonicMult: 3 });
@@ -17770,6 +18999,21 @@ window.BAF = window.BAF || {};
       playPluck({ ctx: ctx, time: t + 0.46, freq: NOTE.G6, dur: 0.5, vol: 0.09, wave: 'sine', harmonicVol: 0.3, harmonicMult: 2 });
     },
 
+    // A mission done: two quick knocks of the stamp and a chime. A full card gets the longer one.
+    playMission: function (full) {
+      if (full) {
+        Audio.playPrizeFanfare();
+        return;
+      }
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      playNoise({ ctx: ctx, time: t, dur: 0.05, freq: 520, endFreq: 260, q: 1.4, vol: 0.18 });
+      [NOTE.C5, NOTE.G5, NOTE.E6].forEach(function (f, i) {
+        playPluck({ ctx: ctx, time: t + 0.05 + i * 0.085, freq: f, dur: i === 2 ? 0.46 : 0.2, vol: 0.2, wave: 'triangle', harmonicVol: 0.35, harmonicMult: 2 });
+      });
+    },
+
     // Two sleepy falling notes and a far-off owl; and a bright little cock-crow to undo it
     playNightfall: function () {
       var ctx = readyForPlay();
@@ -17815,6 +19059,91 @@ window.BAF = window.BAF || {};
       [NOTE.E6, NOTE.G6, NOTE.C6 * 2, NOTE.E6 * 2].forEach(function (f, n) {
         playPluck({ ctx: ctx, time: t + 1.66 + n * 0.075, freq: f, dur: 0.4, vol: 0.1, wave: 'sine', harmonicVol: 0.2, harmonicMult: 2 });
       });
+    },
+
+    // A little pop for every button. Tapping quickly goes up the scale.
+    playTap: function (step) {
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      var f = PENTA_CLIMB[Math.min(PENTA_CLIMB.length - 1, Math.max(0, step || 0))];
+      playPluck({ ctx: ctx, time: ctx.currentTime, freq: f * 0.75, endFreq: f, dur: 0.07, vol: 0.1, wave: 'sine', harmonicVol: 0.2, harmonicMult: 2 });
+    },
+
+    // One coin of many, i of them so far
+    playCoin: function (i) {
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      var f = PENTA_CLIMB[Math.min(PENTA_CLIMB.length - 1, Math.max(0, i || 0))];
+      playPluck({ ctx: ctx, time: ctx.currentTime, freq: f, dur: 0.11, vol: 0.13, wave: 'triangle', harmonicVol: 0.35, harmonicMult: 3 });
+    },
+
+    // The box machine's reels: a tick as each picture goes by, then a clunk as one stops
+    playReelTick: function (k) {
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      playPluck({ ctx: ctx, time: ctx.currentTime, freq: 620 * Math.pow(2, (k || 0) / 12), dur: 0.035, vol: 0.075, wave: 'triangle', harmonicVol: 0.1 });
+    },
+
+    playReelStop: function (n, matched) {
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      playNoise({ ctx: ctx, time: t, dur: 0.05, freq: 900, endFreq: 300, q: 1.2, vol: 0.2 });
+      playPluck({ ctx: ctx, time: t, freq: 180, endFreq: 120, dur: 0.09, vol: 0.2, wave: 'triangle', harmonicVol: 0.1 });
+      if (matched) playPluck({ ctx: ctx, time: t + 0.03, freq: PENTA_CLIMB[n * 2], dur: 0.3, vol: 0.2, wave: 'sine', harmonicVol: 0.4, harmonicMult: 2 });
+    },
+
+    playJackpot: function (big) {
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      for (var i = 0; i < (big ? 13 : 7); i++) {
+        playPluck({ ctx: ctx, time: ctx.currentTime + i * 0.055, freq: PENTA_CLIMB[i], dur: 0.22, vol: 0.15, wave: 'triangle', harmonicVol: 0.35, harmonicMult: 2 });
+      }
+    },
+
+    playRush: function () {
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      [0, 3, 5, 8, 10, 12].forEach(function (n, i) {
+        playPluck({ ctx: ctx, time: ctx.currentTime + i * 0.06, freq: PENTA_CLIMB[n], dur: 0.32, vol: 0.18, wave: 'sine', harmonicVol: 0.45, harmonicMult: 3 });
+      });
+    },
+
+    // One of the gang, poked
+    playSqueak: function (n) {
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      var f = [520, 880, 700, 430, 620][n % 5] * (0.94 + Math.random() * 0.12);
+      playPluck({ ctx: ctx, time: ctx.currentTime, freq: f, endFreq: f * 1.7, dur: 0.1, vol: 0.18, wave: 'triangle', harmonicVol: 0.3, harmonicMult: 2 });
+      playPluck({ ctx: ctx, time: ctx.currentTime + 0.09, freq: f * 1.6, endFreq: f * 1.1, dur: 0.1, vol: 0.13, wave: 'sine', harmonicVol: 0.2, harmonicMult: 2 });
+    },
+
+    // The end of a climb, played for laughs: a different noise for each way to go
+    playEnding: function (reason) {
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      var i;
+      if (reason === 'bee') {              // blown up like a balloon, then let go
+        playPluck({ ctx: ctx, time: t, freq: 170, endFreq: 640, dur: 0.34, vol: 0.2, wave: 'triangle', harmonicVol: 0.3 });
+        for (i = 0; i < 9; i++) {
+          playPluck({ ctx: ctx, time: t + 0.36 + i * 0.055, freq: (i % 2 ? 210 : 285) * (1 - i * 0.045), dur: 0.06, vol: 0.17, wave: 'sawtooth', harmonicVol: 0 });
+        }
+      } else if (reason === 'owl') {       // off into the distance, and a ting
+        playPluck({ ctx: ctx, time: t, freq: 150, endFreq: 90, dur: 0.12, vol: 0.28, wave: 'triangle', harmonicVol: 0.2 });
+        playPluck({ ctx: ctx, time: t + 0.08, freq: 420, endFreq: 1500, dur: 0.6, vol: 0.13, wave: 'sine', harmonicVol: 0.1 });
+        playPluck({ ctx: ctx, time: t + 0.74, freq: NOTE.C5 * 4, dur: 0.45, vol: 0.16, wave: 'sine', harmonicVol: 0.4, harmonicMult: 3 });
+      } else if (reason === 'storm') {     // bzzt, then a puff of smoke
+        for (i = 0; i < 8; i++) {
+          playPluck({ ctx: ctx, time: t + i * 0.05, freq: i % 2 ? 95 : 190, dur: 0.045, vol: 0.17, wave: 'sawtooth', harmonicVol: 0 });
+        }
+        playNoise({ ctx: ctx, time: t + 0.46, dur: 0.3, filterType: 'lowpass', freq: 900, endFreq: 260, q: 0.8, vol: 0.18 });
+      } else {                             // a slide whistle up, a pause to think, and down
+        playPluck({ ctx: ctx, time: t, freq: 380, endFreq: 900, dur: 0.24, vol: 0.18, wave: 'sine', harmonicVol: 0.15 });
+        playPluck({ ctx: ctx, time: t + 0.34, freq: 760, dur: 0.07, vol: 0.13, wave: 'triangle', harmonicVol: 0.2 });
+        playPluck({ ctx: ctx, time: t + 0.5, freq: 980, endFreq: 190, dur: 0.36, vol: 0.18, wave: 'sine', harmonicVol: 0.15 });
+        playNoise({ ctx: ctx, time: t + 0.84, dur: 0.16, filterType: 'lowpass', freq: 1000, endFreq: 300, q: 0.8, vol: 0.18 });
+      }
     },
 
     // Head-over-paws tumble: wobbling descending plucks + swoosh
@@ -18090,6 +19419,31 @@ window.BAF = window.BAF || {};
     el.slModal = document.getElementById('secondlife-modal');
     el.slMeters = document.getElementById('sl-meters');
     el.slTotalBerries = document.getElementById('sl-total-berries');
+    el.slNear = document.getElementById('sl-near');
+    el.missionPill = document.getElementById('mission-pill');
+    el.missionPillIcon = document.getElementById('mission-pill-icon');
+    el.missionPillTitle = document.getElementById('mission-pill-title');
+    el.missionPillNote = document.getElementById('mission-pill-note');
+    el.missionPillPay = document.getElementById('mission-pill-pay');
+    el.btnMissionsTitle = document.getElementById('btn-missions-title');
+    el.titleRank = document.getElementById('title-rank');
+    el.titleRankFill = document.getElementById('title-rank-fill');
+    el.timerRow = document.getElementById('timer-row');
+    el.timers = {};
+    BAF.Loops.TIMERS.forEach(function (t) { el.timers[t.id] = document.getElementById('timer-' + t.id); });
+    el.goPays = document.getElementById('go-pays');
+    el.goRank = document.getElementById('go-rank');
+    el.goRankNext = document.getElementById('go-rank-next');
+    el.goRankFill = document.getElementById('go-rank-fill');
+    el.hudMissions = document.getElementById('hud-missions');
+    el.mmReels = document.getElementById('mm-reels');
+    el.mmCabinet = document.getElementById('mm-cabinet');
+    el.juice = document.createElement('div');
+    el.juice.id = 'juice';
+    el.juice.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(el.juice);
+    el.titlePips = document.getElementById('title-pips');
+    el.titleDay = document.getElementById('title-day');
     el.btnSlRevive = document.getElementById('btn-secondlife-revive');
     el.btnSlDecline = document.getElementById('btn-secondlife-decline');
 
@@ -18101,6 +19455,10 @@ window.BAF = window.BAF || {};
     el.goBest = document.getElementById('go-best');
     el.goRunBerries = document.getElementById('go-run-berries');
     el.goTotalBerries = document.getElementById('go-total-berries');
+    el.goConfetti = document.getElementById('go-confetti');
+    el.goFace = document.getElementById('go-face');
+    el.goWord = document.getElementById('go-word');
+    el.goMissions = document.getElementById('go-missions');
     el.goGoal = document.getElementById('go-goal');
     el.goGoalLabel = document.getElementById('go-goal-label');
     el.goGoalFill = document.getElementById('go-goal-fill');
@@ -18127,6 +19485,11 @@ window.BAF = window.BAF || {};
     el.btnBoxRegular = document.getElementById('btn-box-regular');
     el.btnBoxSure = document.getElementById('btn-box-sure');
     el.boxSureNote = document.getElementById('box-sure-note');
+    el.boxSurePrice = document.getElementById('box-sure-price');
+    el.boxRegularNote = document.getElementById('box-regular-note');
+    el.boxLuck = document.getElementById('box-luck');
+    el.boxClovers = document.getElementById('box-clovers');
+    el.boxLuckText = document.getElementById('box-luck-text');
 
     el.mmOverlay = document.getElementById('mystery-machine-overlay');
     el.mmBanner = document.getElementById('mm-banner');
@@ -18305,9 +19668,12 @@ window.BAF = window.BAF || {};
     if (el.titleBerries) el.titleBerries.textContent = formatNum(save.totalBlueberries);
     if (el.shopWallet) el.shopWallet.textContent = formatNum(save.totalBlueberries);
     if (el.mmWallet) el.mmWallet.textContent = formatNum(save.totalBlueberries);
-    if (el.goTotalBerries) el.goTotalBerries.textContent = formatNum(save.totalBlueberries);
+    if (el.goTotalBerries) el.goTotalBerries.textContent = formatNum(save.totalBlueberries) + ' in all';
 
-    var canBox = save.totalBlueberries >= BOX_COST;
+    var canBox = save.totalBlueberries >= BOX_COST || save.freeBoxes > 0;
+    var boxText = save.freeBoxes ? '\uD83C\uDF81 Open your free box!' : '\uD83C\uDF81 Open a Mystery Box!';
+    if (el.btnBoxTitle) el.btnBoxTitle.textContent = boxText;
+    if (el.goMysteryBanner) el.goMysteryBanner.textContent = boxText;
     if (el.btnBoxTitle) el.btnBoxTitle.classList.toggle('is-hidden', !canBox);
     if (el.goMysteryBanner) el.goMysteryBanner.classList.toggle('is-hidden', !canBox);
 
@@ -18317,6 +19683,353 @@ window.BAF = window.BAF || {};
       el.btnHouseTitle.classList.toggle('is-new', prog.houseUnlocked && !save.seenHouse);
     }
     if (el.btnDecoTitle) el.btnDecoTitle.classList.toggle('is-locked', !prog.houseUnlocked);
+
+    if (el.titlePips) {
+      el.titlePips.innerHTML = '';
+      Storage.getMissions().forEach(function (m) {
+        var pip = document.createElement('i');
+        var fill = document.createElement('b');
+        fill.style.transform = 'scaleX(' + (m.p / m.n).toFixed(3) + ')';
+        pip.appendChild(fill);
+        el.titlePips.appendChild(pip);
+      });
+      var rank = Storage.getRank();
+      el.titleRank.textContent = 'Rank ' + rank.rank;
+      el.titleRankFill.style.transform = 'scaleX(' + rank.q.toFixed(3) + ')';
+      el.btnMissionsTitle.classList.toggle('is-new', !save.seenMissions);
+    }
+    showTimers();
+    showDots();
+  }
+
+  function setDot(node, on) { if (node) node.classList.toggle('has-dot', Boolean(on)); }
+
+  function showDots() {
+    var d = Storage.getDots();
+    setDot(el.btnMissionsTitle, d.missions && memorySave.seenMissions);
+    [el.btnShopTitle, el.btnShopGo].forEach(function (b) { setDot(b, d.hat); });
+    [el.btnTailorTitle, el.btnTailorGo].forEach(function (b) { setDot(b, d.outfit); });
+    setDot(el.btnDecoTitle, d.deco);
+    setDot(el.btnLevelsTitle, d.levels);
+  }
+
+  // On the way to anything new: its tab, then its owner, then the thing itself
+  function showShopDots() {
+    var d = Storage.getDots();
+    setDot(el.tabHat, d.hat);
+    setDot(el.tabOutfit, d.outfit);
+    Array.prototype.forEach.call(el.previewFormPills ? el.previewFormPills.querySelectorAll('.form-pill') : [], function (pill) {
+      var mine = pill.getAttribute('data-form') + '_' + shopSlot;
+      setDot(pill, memorySave.fresh.some(function (id) { return id.indexOf(mine) === 0; }));
+    });
+  }
+
+  // ---- the treats on timers, and today's climb, under the missions strip ----
+  // They turn up after the first climb, so there's less to take in at the start.
+  function showTimers() {
+    if (!el.timerRow) return;
+    var on = memorySave.stats.plays > 0;
+    el.timerRow.classList.toggle('is-hidden', !on);
+    if (!on) return;
+    Storage.getTimers().forEach(function (t) {
+      chip(el.timers[t.id], t.icon, t.packed ? 'Packed' : (t.ready ? 'Ready!' : shortClock(t.left)), t.ready, t.packed ? 1 : t.q,
+        t.name + (t.packed ? ', packed for your next climb' : (t.ready ? ', ready' : ', ready in ' + BAF.Loops.clock(t.left))));
+    });
+    var day = Storage.getDay();
+    var now = new Date();
+    var left = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
+    chip(el.titleDay, '\uD83D\uDCC5', day.done ? shortClock(left) : (day.pay === 'box' ? 'Box!' : '+' + day.pay), !day.done, 1 - left / 864e5,
+      'Climbing day ' + day.day + (day.done ? ' done' : ': climb today'));
+  }
+
+  function shortClock(ms) { return BAF.Loops.clock(ms).replace(' ', '').replace(/m$/, ''); }
+
+  function chip(node, icon, words, ready, q, label) {
+    var key = icon + words + ready;
+    if (node.getAttribute('data-key') === key) return;    // once a second, and mostly nothing to do
+    node.setAttribute('data-key', key);
+    node.firstElementChild.textContent = icon;
+    node.lastElementChild.textContent = words;
+    node.style.setProperty('--q', ready ? '0%' : Math.round(q * 100) + '%');
+    node.classList.toggle('is-ready', ready);
+    setDot(node, ready);
+    node.setAttribute('aria-label', label);
+  }
+
+  function tapTimer(id) {
+    var t = Storage.getTimers().filter(function (x) { return x.id === id; })[0];
+    if (t.packed) return toast('\uD83E\uDD6A Already packed! Your next climb\u2019s berries count double.', 3000);
+    if (!t.ready) return toast(t.icon + ' ' + t.about + '. Next one in ' + BAF.Loops.clock(t.left) + '.', 3600);
+    if (id === 'parcel') {
+      if (boxesOpen || machine.phase !== 'idle') return;
+      openBoxes();
+      choicesAt = 0;
+      mmStart('parcel');
+      return;
+    }
+    var got = Storage.claimTimer(id);
+    if (!got) return;
+    var r = el.timers[id].getBoundingClientRect();
+    if (got.berries) {
+      burst(r.left + r.width / 2, r.top, '+' + got.berries + ' \uD83E\uDED0', 14);
+      flyBerries(el.timers[id], el.titleBerries, Math.min(13, got.berries), memorySave.totalBlueberries - got.berries, got.berries);
+      if (got.berries >= 50) { Audio.playJackpot(true); toast('What a basketful!', 2200); }
+    } else {
+      burst(r.left + r.width / 2, r.top, 'Packed!', 14);
+      Audio.playMission(false);
+      toast('\uD83E\uDD6A Picnic packed! Your next climb\u2019s berries count double.', 3200);
+    }
+    refreshTitleAndBadges();
+    if (got.berries) el.titleBerries.textContent = formatNum(memorySave.totalBlueberries - got.berries);
+  }
+
+  // ---- little bursts: every tap gets one, and berries fly to where they're counted ----
+  var BITS = ['#FFD24D', '#FF7B89', '#6BCB63', '#6D8CF0', '#FFFDF5'];
+  function juiceBit(tag, x, y, ms) {
+    var n = document.createElement(tag);
+    n.style.setProperty('--x', Math.round(x) + 'px');
+    n.style.setProperty('--y', Math.round(y) + 'px');
+    el.juice.appendChild(n);
+    window.setTimeout(function () { n.remove(); }, ms);
+    return n;
+  }
+
+  function burst(x, y, words, count) {
+    if (!el.juice || el.juice.childElementCount > 90) return;
+    count = count || 7;
+    for (var i = 0; i < count; i++) {
+      var a = (i + Math.random() * 0.7) / count * Math.PI * 2;
+      var far = 24 + Math.random() * 20 + count;
+      var b = juiceBit('i', x, y, 480);
+      b.style.setProperty('--dx', Math.round(Math.cos(a) * far) + 'px');
+      b.style.setProperty('--dy', Math.round(Math.sin(a) * far) + 'px');
+      b.style.background = BITS[i % BITS.length];
+    }
+    if (words) juiceBit('span', Math.max(56, Math.min(window.innerWidth - 56, x)), y, 970).textContent = words;
+  }
+
+  var countTimers = [];
+  // Counts a number up from one to another, a coin at a time and each a note higher
+  function countUp(node, from, to, steps, wait) {
+    for (var i = 1; i <= steps; i++) (function (i) {
+      countTimers.push(window.setTimeout(function () {
+        node.textContent = formatNum(Math.round(from + (to - from) * i / steps));
+        Audio.playCoin(i - 1 + Math.max(0, 13 - steps));
+      }, wait + i * 48));
+    })(i);
+  }
+
+  function stopCounting() {
+    countTimers.forEach(window.clearTimeout);
+    countTimers = [];
+  }
+
+  function flyBerries(fromEl, toEl, n, was, by) {
+    if (!el.juice) return;
+    var a = fromEl.getBoundingClientRect();
+    var z = toEl.getBoundingClientRect();
+    for (var i = 0; i < n; i++) {
+      var b = juiceBit('i', a.left + a.width / 2 + (Math.random() - 0.5) * 30, a.top, 700 + i * 48);
+      b.className = 'is-berry';
+      b.style.setProperty('--dx', Math.round(z.left + z.width / 2) + 'px');
+      b.style.setProperty('--dy', Math.round(z.top + z.height / 2) + 'px');
+      b.style.animationDelay = i * 48 + 'ms';
+    }
+    countUp(toEl, was, was + by, n, 540);
+  }
+
+  // Every button gives a little under the finger: a pop, and a few sparks
+  var tapStep = 0;
+  var tapAt = 0;
+  function tapJuice(ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!b || b.disabled) return;
+    var now = Date.now();
+    tapStep = now - tapAt < 700 ? Math.min(12, tapStep + 1) : 0;
+    tapAt = now;
+    Audio.playTap(tapStep);
+    burst(ev.clientX, ev.clientY);
+  }
+
+  function dayText(day) {
+    return '\uD83D\uDCC5 Climbing day ' + day.day + ': ' + (day.pay === 'box' ? 'a free box!' : '+' + day.pay + ' \uD83E\uDED0');
+  }
+
+  function dayPay(pay) { return pay === 'box' ? 'free \uD83C\uDF81' : '+' + pay + ' \uD83E\uDED0'; }
+
+  // ---- what to climb for next ----
+  // Whichever goal is closest to done: {q: how far along, text}. There's always one.
+  function nextGoal(meters, isNewBest) {
+    var s = memorySave;
+    var M = BAF.Missions;
+    var B = ' \uD83E\uDED0';
+    var goals = [];
+    var add = function (q, text) { goals.push({ q: Math.min(1, q), text: text }); };
+    if (!isNewBest && meters < s.highScore) {
+      add(meters / s.highScore, '\u2B50 ' + formatNum(s.highScore - meters) + 'm from your best!');
+      goals[0].best = true;    // a near miss always gets a mention
+    }
+    var prizes = Storage.hasPrizesLeft();
+    if (prizes && s.totalBlueberries < BOX_COST && !s.freeBoxes) {
+      add(s.totalBlueberries / BOX_COST, '\uD83C\uDF81 ' + (BOX_COST - s.totalBlueberries) + B + ' more for a Mystery Box');
+    }
+    // A treat that's nearly ready is always worth a mention
+    if (s.stats.plays > 0) {
+      Storage.getTimers().forEach(function (t) {
+        if (t.ready) add(0.93, t.icon + ' Your ' + t.name.toLowerCase() + ' is ready at home!');
+        else if (!t.packed && t.left < 3 * 60000) add(0.9, t.icon + ' ' + t.name + ' ready in ' + BAF.Loops.clock(t.left));
+      });
+    }
+    var togo = M.CARD - s.stamps;
+    add(s.stamps / M.CARD, '\uD83D\uDC3E ' + (togo === 1 ? 'One more mission' : togo + ' more missions') + ' for a free box');
+    var prog = Storage.getProgress();
+    if (!prog.houseUnlocked) add(prog.distance / prog.houseGoal, '\uD83D\uDD11 ' + formatNum(prog.houseGoal - prog.distance) + 'm to the house keys');
+    else if (BAF.House) {
+      var dear = BAF.House.CATALOG.filter(function (c) { return !Storage.ownsDecor(c.id) && c.price > s.totalBlueberries; })
+        .sort(function (a, b) { return a.price - b.price; })[0];
+      if (dear) add(s.totalBlueberries / dear.price, '\uD83D\uDECB\uFE0F ' + formatNum(dear.price - s.totalBlueberries) + B + ' more for ' + (/^Bob/.test(dear.name) ? '' : 'the ') + dear.name);
+    }
+    ['hat', 'outfit'].forEach(function (slot) {
+      var bolts = fabricsIn(slot);
+      for (var id in bolts) {
+        if (bolts[id] < 3 || bolts[id] > 4) continue;
+        var form = id.split('_')[0];
+        var it = findItemById(slot, form, id);
+        if (it) add(bolts[id] / 5, '\uD83E\uDDF5 ' + (bolts[id] === 4 ? 'One more bolt' : 'Two more bolts') + ' for the ' + it.name);
+      }
+    });
+    var day = Storage.getDay();
+    if (day.done && day.slot === M.DAYS.length - 2) add(0.9, '\uD83D\uDCC5 Climb tomorrow for a free box!');
+    var mark = (Math.floor(Math.max(meters, s.highScore) / 5000) + 1) * 5000;
+    if (isNewBest) add(meters / mark * 0.8, '\u26F0\uFE0F Next stop: ' + formatNum(mark) + 'm');
+
+    // A little chance, or a slow-moving one would sit there climb after climb
+    goals.forEach(function (g) { g.rank = g.q + Math.random() * 0.16 + (g.best && g.q >= 0.9 ? 1 : 0); });
+    return goals.sort(function (a, b) { return b.rank - a.rank; })[0];
+  }
+
+  // The missions on the end-of-climb card, each a bar of its own progress
+  function showGoMissions() {
+    el.goMissions.innerHTML = '';
+    Storage.getMissions().forEach(function (m) {
+      var row = document.createElement('div');
+      row.className = 'go-mission';
+      [['go-mission-fill', ''], ['go-mission-icon', BAF.Missions.icon(m)], ['go-mission-text', BAF.Missions.text(m)],
+        ['go-mission-count', BAF.Missions.progress(m)]].forEach(function (part) {
+        var n = document.createElement('span');
+        n.className = part[0];
+        n.textContent = part[1];
+        row.appendChild(n);
+      });
+      row.firstChild.style.transform = 'scaleX(' + (m.p / m.n).toFixed(3) + ')';
+      el.goMissions.appendChild(row);
+    });
+  }
+
+  // The same three in the corner of a climb. Asked for often, so it only touches what has changed.
+  var hudShown = ['', '', ''];
+  function showHudMissions() {
+    for (var i = 0; i < 3; i++) {
+      var m = memorySave.missions[i];
+      if (!m) continue;
+      var key = m.k + (m.f || '') + Math.round(m.p / m.n * 40);
+      if (hudShown[i] === key) continue;
+      hudShown[i] = key;
+      var row = el.hudMissions.children[i];
+      row.firstElementChild.textContent = BAF.Missions.icon(m);
+      row.lastElementChild.firstElementChild.style.transform = 'scaleX(' + (m.p / m.n).toFixed(3) + ')';
+    }
+  }
+
+  // ---- what a climb has earned: chips that pop in one after another, then the rank bar fills ----
+  function showPays(s) {
+    var wins = Storage.climbWins();
+    var B = ' \uD83E\uDED0';
+    var chips = [];
+    if (wins.length) {
+      var pay = wins.reduce(function (sum, w) { return sum + w.pay; }, 0);
+      chips.push(['is-missions', '\u2705 ' + (wins.length === 1 ? 'Mission' : wins.length + ' missions') + ': +' + pay + B]);
+    }
+    if (s.day) chips.push(['is-day', '\uD83D\uDCC5 Day ' + s.day.day + ': ' + dayPay(s.day.pay)]);
+    if (s.picnic) chips.push(['is-picnic', '\uD83E\uDD6A Picnic: +' + s.picnic + B]);
+    var rank = s.rank || BAF.Loops.rank(memorySave.stats.distance);
+    var ups = rank.ups || [];
+    if (ups.length) {
+      var last = ups[ups.length - 1];
+      var box = ups.some(function (u) { return u.pay === 'box'; });
+      chips.push(['is-rank', '\u2B50 Rank ' + last.rank + '! ' + (box ? 'Free \uD83C\uDF81' : '+' + ups.reduce(function (sum, u) { return sum + u.pay; }, 0) + B)]);
+    }
+    el.goPays.innerHTML = '';
+    el.goModal.classList.toggle('is-busy', chips.length > 1);     // a small phone makes room for them
+    el.goModal.classList.toggle('is-packed', chips.length > 2);
+    chips.forEach(function (c, i) {
+      var n = document.createElement('span');
+      n.className = 'go-pay ' + c[0];
+      n.textContent = c[1];
+      n.style.animationDelay = 260 + i * 170 + 'ms';
+      el.goPays.appendChild(n);
+      countTimers.push(window.setTimeout(function () { Audio.playReelStop(i, true); }, 300 + i * 170));
+    });
+
+    // From where it was: up to the top and round again for each new rank
+    var show = function (r, q, smooth) {
+      el.goRank.textContent = 'Rank ' + r;
+      el.goRankNext.textContent = r + 1;
+      el.goRankFill.style.transition = smooth ? 'transform 0.5s ease-out' : 'none';
+      el.goRankFill.style.transform = 'scaleX(' + q.toFixed(3) + ')';
+    };
+    var wasQ = rank.wasQ === undefined ? rank.q : rank.wasQ;
+    show(rank.rank - ups.length, wasQ, false);
+    void el.goRankFill.offsetWidth;
+    var at = 420 + chips.length * 170;
+    countTimers.push(window.setTimeout(function () { show(rank.rank - ups.length, ups.length ? 1 : rank.q, true); }, at));
+    if (ups.length) {
+      countTimers.push(window.setTimeout(function () {
+        show(rank.rank, 0, false);
+        void el.goRankFill.offsetWidth;
+        show(rank.rank, rank.q, true);
+        Audio.playLevelUp();
+        var r = el.goRankFill.parentElement.getBoundingClientRect();
+        burst(r.right, r.top, 'Rank up!', 14);
+      }, at + 520));
+    }
+  }
+
+  // ---- "Mission done!", one at a time ----
+  var missionQueue = [];
+  var missionTimer = null;
+  function nextMissionPill() {
+    var m = missionQueue.shift();
+    missionTimer = null;
+    if (!m) return;
+    el.missionPillIcon.textContent = m.full ? '\uD83C\uDF81' : m.icon;
+    el.missionPillTitle.textContent = m.full ? 'Card full: a free box!' : '\u2713 ' + m.text;
+    el.missionPillNote.textContent = 'Next: ' + m.next;
+    el.missionPillPay.textContent = '+' + m.pay + ' \uD83E\uDED0';
+    el.missionPill.classList.toggle('is-full', m.full);
+    el.missionPill.classList.add('is-visible');
+    missionTimer = window.setTimeout(function () {
+      el.missionPill.classList.remove('is-visible');
+      missionTimer = window.setTimeout(nextMissionPill, 280);
+    }, m.full ? 2800 : 2100);
+  }
+
+  function clearMissionPills() {
+    missionQueue = [];
+    if (missionTimer) window.clearTimeout(missionTimer);
+    missionTimer = null;
+    if (el.missionPill) el.missionPill.classList.remove('is-visible');
+  }
+
+  // A card that has just come up ignores taps for a moment: they were meant for the climb
+  var cardAt = 0;
+  function ignoreEarlyTaps(card) {
+    if (!card) return;
+    card.addEventListener('click', function (ev) {
+      if (Date.now() - cardAt >= 350) return;
+      ev.stopPropagation();
+      ev.preventDefault();
+    }, true);
   }
 
   function spawnPreviewSparkles(colorA, colorB) {
@@ -18438,6 +20151,7 @@ window.BAF = window.BAF || {};
         pills[p].classList.toggle('is-active', pills[p].getAttribute('data-form') === previewFormId);
       }
     }
+    showShopDots();
 
     if (!el.hatGrid) return;
     el.hatGrid.innerHTML = '';
@@ -18490,6 +20204,7 @@ window.BAF = window.BAF || {};
         if (selected) btn.classList.add('is-selected');
         if (!owned) btn.classList.add('is-locked');
         btn.setAttribute('data-item-id', item.id);
+        setDot(btn, Storage.isFresh(item.id));
         btn.setAttribute('role', 'listitem');
 
         var topRow = document.createElement('div');
@@ -18565,6 +20280,10 @@ window.BAF = window.BAF || {};
 
           if (shopSlot === 'outfit') previewOutfitOverride = item.id;
           else previewHatOverride = item.id;
+          if (Storage.lookAt(item.id)) {
+            setDot(btn, false);
+            showShopDots();
+          }
 
           if (isOwnedNow) {
             if (wear(shopSlot, previewFormId, item.id)) spawnPreviewSparkles('#8BE076', '#FFD466');
@@ -18682,6 +20401,7 @@ window.BAF = window.BAF || {};
 
   function mmReset() {
     mmClearTimers();
+    machine.hurry = null;
     mmHold(false);
     machine.result = null;
     prizeScene = null;
@@ -18715,10 +20435,11 @@ window.BAF = window.BAF || {};
   }
 
   // Streamers falling the full height of the screen behind "You've won a prize!"
-  function mmConfettiRain(count) {
-    if (!el.mmConfetti) return;
+  function mmConfettiRain(count, box) {
+    box = box || el.mmConfetti;
+    if (!box) return;
     var colors = ['#FF7B89', '#FFD24D', '#6BCB63', '#6D8CF0', '#B987F5', '#FFFDF5'];
-    el.mmConfetti.innerHTML = '';
+    box.innerHTML = '';
     for (var i = 0; i < count; i++) {
       var bit = document.createElement('span');
       bit.className = 'mm-confetti-bit is-rain';
@@ -18728,7 +20449,8 @@ window.BAF = window.BAF || {};
       bit.style.background = colors[i % colors.length];
       bit.style.animationDuration = Math.round(2300 + Math.random() * 1700) + 'ms';
       bit.style.animationDelay = Math.round(480 + Math.random() * 1900) + 'ms';
-      el.mmConfetti.appendChild(bit);
+      if (box !== el.mmConfetti) bit.style.animationIterationCount = 2;
+      box.appendChild(bit);
     }
   }
 
@@ -18739,8 +20461,27 @@ window.BAF = window.BAF || {};
     var left = Storage.hasPrizesLeft();
     if (el.boxBerries) el.boxBerries.textContent = formatNum(berries);
     el.btnBoxRegular.disabled = berries < BOX_COST;
-    el.btnBoxSure.disabled = berries < SURE_BOX_COST || !left;
-    el.boxSureNote.textContent = left ? 'Never empty!' : 'You\u2019ve won everything!';
+    var free = memorySave.freeBoxes;
+    el.btnBoxSure.disabled = !free && (berries < SURE_BOX_COST || !left);
+    el.btnBoxSure.classList.toggle('is-free', free > 0);
+    el.boxSureNote.textContent = left ? 'Never empty!' : (free ? 'Full of berries!' : 'You\u2019ve won everything!');
+    el.boxSurePrice.textContent = free ? (free > 1 ? 'FREE \u00D7' + free : 'FREE') : SURE_BOX_COST + ' \uD83E\uDED0';
+
+    // Clovers: one for each box with no prize, and with all three the next is sure to have one
+    var luck = Storage.getLuck();
+    var lucky = !luck.left && left;
+    el.boxRegularNote.textContent = lucky ? 'Lucky! Prize inside' : 'Might be empty!';
+    el.boxLuck.style.display = left && memorySave.welcome !== 1 ? '' : 'none';
+    el.boxLuck.classList.toggle('is-lucky', lucky);
+    el.boxLuckText.textContent = lucky ? 'All three clovers! Your next Mystery Box is certain to hold a prize.'
+      : 'A Mystery Box with no prize gives you a clover. After three, the next is certain to have one.';
+    el.boxClovers.innerHTML = '';
+    for (var i = 0; i < luck.of; i++) {
+      var leaf = document.createElement('i');
+      leaf.textContent = '\uD83C\uDF40';
+      if (i >= luck.of - luck.left) leaf.className = 'is-off';
+      el.boxClovers.appendChild(leaf);
+    }
     choicesAt = Date.now();
     el.boxModal.classList.remove('is-hidden');
   }
@@ -18768,7 +20509,7 @@ window.BAF = window.BAF || {};
     }
   }
 
-  function mmShow(prompt) {
+  function mmShow(prompt, phase) {
     if (el.mmPrompt) el.mmPrompt.textContent = prompt;
     el.mmOverlay.setAttribute('data-gift', machine.gift ? 'true' : 'false');
     el.mmOverlay.setAttribute('data-kind', machine.kind);
@@ -18777,7 +20518,97 @@ window.BAF = window.BAF || {};
     mmSetPhase('idle');
     el.mmOverlay.classList.remove('is-hidden');
     void el.mmOverlay.offsetWidth;
-    mmSetPhase('dispensing');
+    mmSetPhase(phase || 'dispensing');
+  }
+
+  // ---- the reels ----
+  // The box is already chosen, and the reels only ever say what's in it: three of a kind for a
+  // prize or berries, anything else for nothing. Losing ones are plain luck of the draw.
+  var REELS = { hat: '\uD83C\uDFA9', outfit: '\uD83E\uDDE5', epic: '\uD83D\uDC8E', fabtastic: '\uD83E\uDDF5', berries: '\uD83E\uDED0', none: '\uD83D\uDC3E' };
+  var REEL_FACES = Object.keys(REELS).map(function (k) { return REELS[k]; });
+  var REEL_STEP = 57;
+
+  function reelsFor(res) {
+    if (res.outcome !== 'miss') {
+      var face = REELS[res.outcome === 'berries' ? 'berries' : (res.rarity === 'cool' ? res.slot : res.rarity)] || REELS.epic;
+      return [face, face, face];
+    }
+    var out = [pickRandom(REEL_FACES), pickRandom(REEL_FACES), pickRandom(REEL_FACES)];
+    while (out[0] === out[1] && out[1] === out[2]) out[2] = pickRandom(REEL_FACES);
+    return out;
+  }
+
+  function mmSpin(res, done) {
+    var faces = reelsFor(res);
+    var tense = faces[0] === faces[1];
+    var stops = [620, 1080, tense ? 2350 : 1540];
+    var reels = Array.prototype.slice.call(el.mmReels.children);
+    var over = false;
+    var stopped = 0;
+    el.mmCabinet.classList.remove('is-jackpot', 'is-tense');
+    reels.forEach(function (reel, i) {
+      var strip = reel.firstElementChild;
+      var showing = strip.lastElementChild ? strip.lastElementChild.textContent : pickRandom(REEL_FACES);
+      var n = 9 + i * 7 + (i === 2 && tense ? 8 : 0);
+      strip.innerHTML = '';
+      for (var k = 0; k <= n; k++) {
+        var cell = document.createElement('span');
+        cell.textContent = k === 0 ? showing : (k === n ? faces[i] : pickRandom(REEL_FACES));
+        strip.appendChild(cell);
+      }
+      reel.classList.remove('is-match');
+      strip.style.transition = 'none';
+      strip.style.transform = 'translateY(0)';
+      void strip.offsetWidth;
+      strip.style.transition = 'transform ' + stops[i] + 'ms cubic-bezier(' + (i === 2 && tense ? '0.2, 0.75, 0.25, 1' : '0.25, 0.55, 0.45, 1.05') + ')';
+      strip.style.transform = 'translateY(' + -n * REEL_STEP + 'px)';
+    });
+
+    var stop = function (i) {
+      if (stopped !== i) return;
+      stopped++;
+      Audio.playReelStop(i, i === 0 || faces[i] === faces[0]);
+      if (i === 1 && tense) {
+        reels[0].classList.add('is-match');
+        reels[1].classList.add('is-match');
+        el.mmCabinet.classList.add('is-tense');
+      }
+      if (i === 2) finish();
+    };
+    var finish = function () {
+      if (over) return;
+      over = true;
+      machine.hurry = null;
+      el.mmCabinet.classList.remove('is-tense');
+      var win = res.outcome !== 'miss';
+      if (win) {
+        reels[2].classList.add('is-match');
+        el.mmCabinet.classList.add('is-jackpot');
+        el.mmSign.textContent = 'Three of a kind!';
+        Audio.playJackpot(res.rarity === 'fabtastic' || res.rarity === 'epic');
+      } else el.mmSign.textContent = 'No match this time';
+      if (el.mmPrompt) el.mmPrompt.textContent = '';
+      mmLater(done, win ? 520 : 300);
+    };
+    stops.forEach(function (ms, i) { mmLater(function () { stop(i); }, ms); });
+
+    // Ticking all the while: slower towards the end, and climbing when there's a pair up
+    var tick = function (k) {
+      if (over) return;
+      var up = stopped === 2 && tense;
+      Audio.playReelTick(up ? Math.min(14, k - 14) : 0);
+      mmLater(function () { tick(k + 1); }, up ? 78 : 62);
+    };
+    tick(0);
+
+    // A tap stops whichever is next. It can't change what they land on.
+    machine.hurry = function () {
+      if (over) return;
+      var strip = reels[stopped].firstElementChild;
+      strip.style.transition = 'transform 90ms ease-out';
+      strip.style.transform = 'translateY(' + -(strip.childElementCount - 1) * REEL_STEP + 'px)';
+      stop(stopped);
+    };
   }
 
   function mmStart(kind) {
@@ -18791,15 +20622,24 @@ window.BAF = window.BAF || {};
     machine.slot = res.slot || 'hat';
     machine.formId = res.formId || 'bear';
 
-    if (el.mmSign) el.mmSign.textContent = kind === 'sure' ? 'Guaranteed Prize Machine' : 'Mystery Box Machine';
-    if (el.mmWallet) el.mmWallet.textContent = formatNum(memorySave.totalBlueberries - (res.outcome === 'berries' ? 100 : 0));
-    mmShow('TAP BOX TO OPEN!');
+    if (el.mmSign) el.mmSign.textContent = kind === 'sure' ? 'Guaranteed Prize Machine' : (res.lucky ? 'Lucky Mystery Box' : 'Mystery Box Machine');
+    if (el.mmWallet) el.mmWallet.textContent = formatNum(memorySave.totalBlueberries - (res.outcome === 'berries' ? res.amount : 0));
     if (el.boxModal) el.boxModal.classList.add('is-hidden');
-
-    Audio.playMachineDispense();
-    mmLater(function () {
-      if (machine.phase === 'dispensing') mmSetPhase('ready');
-    }, 880);
+    var drop = function () {
+      if (el.mmPrompt) el.mmPrompt.textContent = 'TAP BOX TO OPEN!';
+      mmSetPhase('dispensing');
+      Audio.playMachineDispense();
+      mmLater(function () {
+        if (machine.phase !== 'dispensing') return;
+        mmSetPhase('ready');
+        // Nothing worth unwrapping: it opens itself, and they can get on
+        if (res.outcome === 'miss') mmLater(mmTapBox, 160);
+      }, 880);
+    };
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    mmShow(still ? '' : 'TAP TO HURRY!', still ? 'dispensing' : 'spinning');
+    if (still) drop();
+    else mmSpin(res, drop);
     return true;
   }
 
@@ -19001,11 +20841,18 @@ window.BAF = window.BAF || {};
       theme = 'fabtastic';
       rarityClass = 'rarity-fabtastic';
       rarityText = 'Fabtastic Fabric';
-      title = 'Golden Fabric Bolt!';
-      note = 'For ' + animal + '\u2019s ' + res.item.name + '. Collect 5 bolts to finish it.';
+      title = res.headStart ? 'Two Golden Bolts!' : 'Golden Fabric Bolt!';
+      note = res.headStart ? 'A head start on ' + animal + '\u2019s ' + res.item.name + '! Collect 5 bolts to finish it.'
+        : 'For ' + animal + '\u2019s ' + res.item.name + '. Collect 5 bolts to finish it.';
       showFabric = true;
       el.mmVisual.innerHTML = SVG_BOLT;
       confettiColors = ['#FFD86B', '#FFF5CC', '#E7B340'];
+    }
+
+    if ((res.outcome === 'miss' || res.outcome === 'berries') && Storage.hasPrizesLeft()) {
+      var luck = Storage.getLuck();
+      note += luck.left ? ' \uD83C\uDF40 That\u2019s clover ' + (luck.of - luck.left) + ' of ' + luck.of + '.'
+        : ' \uD83C\uDF40 Three clovers: your next box is certain to hold a prize!';
     }
 
     el.mmOverlay.setAttribute('data-outcome', theme);
@@ -19026,7 +20873,7 @@ window.BAF = window.BAF || {};
     }
 
     el.mmBtnEquip.style.display = showEquip ? '' : 'none';
-    el.mmBtnAgain.style.display = !machine.gift && !boxesDone && memorySave.totalBlueberries >= BOX_COST ? '' : 'none';
+    el.mmBtnAgain.style.display = !machine.gift && !boxesDone && canOpenBox() ? '' : 'none';
     el.mmBtnBack.textContent = machine.gift || boxesDone ? 'Save for Later' : 'Done';
 
     if (el.mmWallet) el.mmWallet.textContent = formatNum(memorySave.totalBlueberries);
@@ -19053,8 +20900,10 @@ window.BAF = window.BAF || {};
     mmClose();
   }
 
+  function canOpenBox() { return memorySave.totalBlueberries >= BOX_COST || memorySave.freeBoxes > 0; }
+
   function mmAnother() {
-    if (machine.phase !== 'revealed' || machine.held || memorySave.totalBlueberries < BOX_COST) return;
+    if (machine.phase !== 'revealed' || machine.held || !canOpenBox()) return;
     mmReset();
     showBoxChoices();
   }
@@ -19276,7 +21125,7 @@ window.BAF = window.BAF || {};
         [
           el.pauseModal, el.goModal, el.shopModal, el.slModal, el.transformCutscene, el.mmOverlay, el.boxModal,
           el.btnPause, el.btnMuteHud, el.btnPlay, el.btnShopTitle, el.btnTailorTitle, el.btnBoxTitle,
-          el.btnHouseTitle, el.btnDecoTitle, el.btnLevelsTitle, el.btnStatsTitle, el.btnHowto,
+          el.btnHouseTitle, el.btnDecoTitle, el.btnLevelsTitle, el.btnStatsTitle, el.btnHowto, el.btnMissionsTitle,
           el.btnSettings, el.settingsModal, el.a2hsBanner
         ].forEach(stopEventsPropagation);
 
@@ -19294,6 +21143,9 @@ window.BAF = window.BAF || {};
             if (typeof callbacks.onStartGame === 'function') callbacks.onStartGame();
           });
         }
+
+        ignoreEarlyTaps(el.goModal);
+        ignoreEarlyTaps(el.slModal);
 
         if (el.btnPlayAgain) {
           el.btnPlayAgain.addEventListener('click', function () {
@@ -19367,6 +21219,14 @@ window.BAF = window.BAF || {};
           el.btnResetYes.addEventListener('click', resetGame);
         }
 
+        document.addEventListener('pointerdown', tapJuice, { passive: true, capture: true });
+        BAF.Loops.TIMERS.forEach(function (t) { el.timers[t.id].addEventListener('click', function () { tapTimer(t.id); }); });
+        window.setInterval(function () {
+          if (uiMode === 'title' && !document.hidden) showTimers();
+        }, 1000);
+        el.mmOverlay.addEventListener('pointerdown', function () {
+          if (machine.phase === 'spinning' && machine.hurry) machine.hurry();
+        });
         [el.btnShopTitle, el.btnShopPause, el.btnShopGo].forEach(function (btn) {
           if (btn) {
             btn.addEventListener('click', function () {
@@ -19547,8 +21407,10 @@ window.BAF = window.BAF || {};
           hudLast.timerHidden = true;
         }
       }
+      if (!isGameOver) stopCounting();
       if (isTitle || isGameOver) {
         refreshTitleAndBadges();
+        clearMissionPills();
       }
       if (isTitle && !wasTitle) greet();
     },
@@ -19557,10 +21419,15 @@ window.BAF = window.BAF || {};
       if (!initialized) cacheElements();
       if (!state) return;
 
+      showHudMissions();
       setText(el.hudMeters, 'meters', state.practice ? 'Practice' : formatNum(state.meters) + 'm');
       if (hudLast.practice !== state.practice) {
         hudLast.practice = state.practice;
         el.hud.classList.toggle('is-practice', Boolean(state.practice));
+      }
+      if (hudLast.pastBest !== state.pastBest) {
+        hudLast.pastBest = state.pastBest;
+        el.hudMeters.classList.toggle('is-best', Boolean(state.pastBest));
       }
       setText(el.hudRunBerries, 'runB', formatNum(state.runBerries));
       setText(el.hudTotalBerries, 'totalB', '(' + formatNum(state.totalBerries) + ')');
@@ -19671,7 +21538,11 @@ window.BAF = window.BAF || {};
       secondLifeHandlers.onRevive = o.onRevive || null;
       secondLifeHandlers.onDecline = o.onDecline || null;
 
+      cardAt = Date.now();
       if (el.slMeters) el.slMeters.textContent = formatNum(meters) + 'm';
+      if (el.slNear) {
+        el.slNear.textContent = !o.best ? '' : (meters > o.best ? 'You\u2019re already past your best!' : 'Only ' + formatNum(o.best - meters) + 'm from your best!');
+      }
       if (el.slTotalBerries) el.slTotalBerries.textContent = formatNum(totalBerries);
       if (el.btnSlRevive) {
         el.btnSlRevive.disabled = totalBerries < cost;
@@ -19708,6 +21579,23 @@ window.BAF = window.BAF || {};
       }, 150);
     },
 
+    // {text, icon, pay, full}: a mission finished off mid-climb
+    showMissionDone: function (m) {
+      if (!initialized) cacheElements();
+      if (!el.missionPill) return;
+      missionQueue.push(m);
+      if (!missionTimer) nextMissionPill();
+    },
+
+    // Left from the pause menu, so there's no card to show today's climb on
+    toastClimbEnd: function (end) {
+      var ups = end.rank ? end.rank.ups : [];
+      if (end.day) toast(dayText(end.day), 3600);
+      else if (ups.length) toast('\u2B50 Rank ' + ups[ups.length - 1].rank + '!', 3000);
+      else if (end.picnic) toast('\uD83E\uDD6A Picnic: +' + end.picnic + ' \uD83E\uDED0', 3000);
+      else if (end.found) toast('You found ' + end.found + ' \uD83E\uDED0 on the way down!', 3000);
+    },
+
     showGameOver: function (stats) {
       if (!initialized) cacheElements();
       var s = stats || {};
@@ -19717,28 +21605,38 @@ window.BAF = window.BAF || {};
       var totalBerries = Math.max(0, Math.floor(s.totalBerries != null ? s.totalBerries : memorySave.totalBlueberries));
       var isNewBest = Boolean(s.isNewBest);
 
-      if (el.goTitle) {
-        el.goTitle.textContent = isNewBest ? 'Hooray, New Best!' : (meters >= 10000 ? 'What a Climb!' : 'Sweet Climb!');
-      }
-      if (el.goNewBest) el.goNewBest.classList.toggle('is-hidden', !isNewBest);
-      if (el.goMysteryBanner) el.goMysteryBanner.classList.toggle('is-hidden', totalBerries < BOX_COST);
-      if (el.goMeters) el.goMeters.textContent = formatNum(meters) + 'm';
-      if (el.goBest) el.goBest.textContent = formatNum(highScore) + 'm';
-      if (el.goRunBerries) el.goRunBerries.textContent = formatNum(runBerries);
-      if (el.goTotalBerries) el.goTotalBerries.textContent = formatNum(totalBerries);
+      var how = {
+        meters: meters, isNewBest: isNewBest, oldBest: Math.max(0, Math.floor(s.oldBest || 0)),
+        reason: s.reason || 'fall', found: s.found || 0
+      };
+      cardAt = Date.now();
+      el.goTitle.textContent = BAF.Endings.title(how);
+      var beaten = isNewBest && how.oldBest >= 500;
+      el.goNewBest.classList.toggle('is-hidden', !beaten);
+      if (beaten) el.goNewBest.textContent = '+' + formatNum(meters - how.oldBest) + 'm on your old best!';
+      el.goConfetti.innerHTML = '';
+      if (isNewBest) mmConfettiRain(40, el.goConfetti);
 
-      // Progress towards the house, or a cheer for whatever this climb just unlocked
-      if (el.goGoal) {
-        var prog = Storage.getProgress();
-        var won = Boolean(s.unlockedHouse);
-        el.goGoal.classList.toggle('is-hidden', !won && prog.houseUnlocked);
-        el.goGoal.classList.toggle('is-won', won);
-        if (el.goGoalLabel) {
-          el.goGoalLabel.textContent = won ? '\uD83C\uDFE0 You\u2019ve unlocked the house!'
-            : '\uD83D\uDD11 House keys: ' + formatNum(prog.distance) + ' / ' + formatNum(prog.houseGoal) + 'm';
-        }
-        if (el.goGoalFill) el.goGoalFill.style.transform = 'scaleX(' + Math.min(1, prog.distance / prog.houseGoal).toFixed(3) + ')';
-      }
+      el.goMeters.textContent = formatNum(meters) + 'm';
+      el.goBest.textContent = formatNum(highScore) + 'm';
+      el.goBest.parentElement.parentElement.classList.toggle('is-long', highScore >= 100000);
+      stopCounting();
+      el.goRunBerries.textContent = formatNum(runBerries);
+      if (runBerries) countUp(el.goRunBerries, 0, runBerries, Math.min(13, runBerries), 60);
+
+      var word = BAF.Endings.word(how);
+      el.goWord.textContent = word.text;
+      drawFace(el.goFace, word.who, 44);
+
+      showPays(s);
+
+      // The closest thing to climb for, or a cheer for the house if this climb has just unlocked it
+      var won = Boolean(s.unlockedHouse);
+      var goal = won ? { q: 1, text: '\uD83C\uDFE0 You\u2019ve unlocked the house!' } : nextGoal(meters, isNewBest);
+      el.goGoal.classList.toggle('is-won', won);
+      el.goGoalLabel.textContent = goal.text;
+      el.goGoalFill.style.transform = 'scaleX(' + goal.q.toFixed(3) + ')';
+      showGoMissions();
 
       UI.setMode('gameover');
     },
@@ -19793,6 +21691,9 @@ window.BAF = window.BAF || {};
       return shopOpen;
     },
 
+    burst: burst,
+    reelsForTest: reelsFor,
+
     // Esc on a keyboard: puts away whatever is on top (a boutique, a prize, then the pages under it)
     closeTopmost: function () {
       if (openOverlays.welcome) return;
@@ -19828,8 +21729,8 @@ window.BAF = window.BAF || {};
 /**
  * Bob and Friends - Home pages
  * House (cut-away by day or night, tap a room for its wardrobe and furniture), Portobello Road
- * furniture shop, Animal Levels, Bob's Scrapbook (stats), the "not unlocked yet" card and the
- * developer tools.
+ * furniture shop, Animal Levels, Bob's Scrapbook (stats), Missions with the stamp card and climbing
+ * days, the "not unlocked yet" card and the developer tools.
  * All art comes from house.js; all saving goes through BAF.Storage.
  */
 (function () {
@@ -20020,7 +21921,10 @@ window.BAF = window.BAF || {};
 
     // From a room in the house it's {room}: just that room, with its wardrobe a tab away
     enter: function (arg, peek) {
-      if (!peek) BAF.Storage.markSeen('house');
+      if (!peek) {
+        BAF.Storage.markSeen('house');
+        BAF.Storage.markSeen('deco');
+      }
       var own = Boolean(arg && arg.room);
       deco.room = own ? arg.room : (arg || 'house');
       $(deco.el).classList.toggle('is-room', own);
@@ -20424,6 +22328,103 @@ window.BAF = window.BAF || {};
   };
 
   // ==========================================================================
+  // Missions, the stamp card and climbing days
+  // ==========================================================================
+  var missions = {
+    el: 'missions-page',
+
+    enter: function (arg, peek) {
+      missions.peek = Boolean(peek);
+      if (!peek) {
+        BAF.Storage.markSeen('missions');
+        BAF.Storage.turnMissions();
+      }
+      missions.render();
+      $('missions-body').scrollTop = 0;
+    },
+
+    render: function () {
+      var M = BAF.Missions;
+      var save = BAF.Storage.load();
+      var list = $('mission-list');
+      list.innerHTML = '';
+      BAF.Storage.getMissions().forEach(function (m, i) {
+        var row = make('div', 'mission' + (m.done ? ' is-done' : ''));
+        row.appendChild(make('div', 'mission-icon', m.done ? '\u2705' : M.icon(m)));
+        var body = make('div', 'mission-body');
+        var top = make('div', 'mission-line');
+        var under = make('div', 'mission-line');
+        top.appendChild(make('div', 'mission-text', M.text(m)));
+        top.appendChild(make('div', 'mission-pay', '+' + m.pay + BERRY));
+        var bar = make('div', 'mission-bar');
+        var fill = document.createElement('div');
+        fill.style.transform = 'scaleX(' + (m.p / m.n).toFixed(3) + ')';
+        bar.appendChild(fill);
+        var count = make('span', '');
+        if (M.once(m) && m.p && !m.done) count.appendChild(make('b', '', 'Best try: '));
+        count.appendChild(document.createTextNode(M.progress(m)));
+        bar.appendChild(count);
+        under.appendChild(bar);
+        var swap = make('button', 'mission-swap', 'Swap \u2022 ' + M.SWAP_COST + BERRY);
+        swap.type = 'button';
+        swap.disabled = m.done || save.totalBlueberries < M.SWAP_COST;
+        swap.setAttribute('aria-label', 'Swap this mission for ' + M.SWAP_COST + ' blueberries');
+        swap.addEventListener('click', function () {
+          if (missions.peek || !BAF.Storage.swapMission(i)) return;
+          sound('playCloudPoof');
+          showBerries();
+          missions.render();
+        });
+        under.appendChild(swap);
+        body.appendChild(top);
+        body.appendChild(under);
+        row.appendChild(body);
+        list.appendChild(row);
+      });
+
+      var L = BAF.Loops;
+      var r = BAF.Storage.getRank();
+      $('rank-title').textContent = 'Rank ' + r.rank + ': ' + r.name;
+      $('rank-fill').style.transform = 'scaleX(' + r.q.toFixed(3) + ')';
+      $('rank-count').textContent = num(r.into) + ' / ' + num(r.need) + 'm';
+      var next = L.rankPay(r.rank + 1);
+      $('rank-note').textContent = 'Every metre you climb counts, for ever. Rank ' + (r.rank + 1) + ' wins ' + (next === 'box' ? 'a free box!' : next + BERRY + '. Every fifth rank wins a free box.');
+
+      var togo = M.CARD - save.stamps;
+      $('stamp-title').textContent = (togo === 1 ? 'One more mission' : togo + ' more missions') + ' for a free box';
+      var card = $('stamp-row');
+      card.innerHTML = '';
+      for (var n = 1; n <= M.CARD; n++) {
+        var on = n <= save.stamps;
+        card.appendChild(make('div', 'stamp' + (on ? ' is-on' : '') + (n <= M.HEAD_START ? ' is-bob' : '') + (n === M.CARD ? ' is-gift' : ''),
+          on ? '\uD83D\uDC3E' : (n === M.CARD ? '\uD83C\uDF81' : String(n))));
+      }
+      $('stamp-note').textContent = 'Each mission earns a stamp, and a full card wins a free Guaranteed Prize box. Bob\u2019s done the first '
+        + (M.HEAD_START === 2 ? 'two' : M.HEAD_START) + ' for you!';
+      $('btn-free-box').classList.toggle('is-hidden', !save.freeBoxes || missions.peek);
+
+      var day = BAF.Storage.getDay();
+      $('day-title').textContent = day.done ? 'Climbing day ' + day.day + ' done!' : 'Climb today for day ' + day.day + '!';
+      var week = $('day-row');
+      week.innerHTML = '';
+      M.DAYS.forEach(function (pay, d) {
+        var done = d < day.slot || (d === day.slot && day.done);
+        var cell = make('div', 'day' + (done ? ' is-done' : (d === day.slot ? ' is-next' : '')));
+        cell.appendChild(make('small', '', done ? '\u2713' : 'Day ' + (day.day - day.slot + d)));
+        cell.appendChild(document.createTextNode(pay === 'box' ? '\uD83C\uDF81' : String(pay)));
+        week.appendChild(cell);
+      });
+    },
+
+    // The box machine opens over the home screen, so this page steps aside first
+    openFree: function () {
+      closeTop();
+      sound('playJump', true);
+      BAF.UI.openBoxes(null);
+    }
+  };
+
+  // ==========================================================================
   // "Not unlocked yet"
   // ==========================================================================
   var locked = {
@@ -20536,7 +22537,7 @@ window.BAF = window.BAF || {};
   // ==========================================================================
   // Opening, closing and drawing
   // ==========================================================================
-  var pages = { house: house, deco: deco, levels: levels, stats: stats, locked: locked, dev: dev };
+  var pages = { house: house, deco: deco, levels: levels, stats: stats, missions: missions, locked: locked, dev: dev };
   var stack = [];
   var raf = 0;
   var lastTs = 0;
@@ -20621,8 +22622,12 @@ window.BAF = window.BAF || {};
 
   on('btn-house-title', opener('house'));
   on('btn-deco-title', opener('deco', 'house'));
+
   on('btn-levels-title', opener('levels'));
   on('btn-stats-title', opener('stats'));
+  on('btn-missions-title', opener('missions'));
+  on('title-day', opener('missions'));
+  on('btn-free-box', missions.openFree);
   on('btn-house-deco', opener('deco', 'house'));
   on('btn-house-night', house.switchNight);
   on('house-canvas', house.tap);
@@ -20743,7 +22748,14 @@ window.BAF = window.BAF || {};
   const TRANSFORM_SKIP_MIN_ELAPSED = 0.9;
   const TRANSFORM_MORPH_AT = 0.75;
   const SECOND_LIFE_COST = 200;
-  const DEATH_ANIM_DURATION = 1.15;
+  const DEATH_ANIM_DURATION = 0.95;
+  const DEATH_WORDS = { fall: 'WAAAH!', bee: 'PFFFFT!', owl: 'BONK!', storm: 'BZZZT!' };
+
+  // Every so often, out of nowhere, all the berries turn gold and are worth one more each
+  const RUSH_SECONDS = 7;
+  const COMBO_MOST = 16;
+  const SECOND_LIFE_NEAR = 0.6;    // a Second Chance is only offered this close to the best climb, or past it
+  const BEST_LINE_FROM = 500;      // metres: any lower and the line would only be in the way
   const FORM_IDS_ALL = ['bear', 'redpanda', 'pigeon', 'kiwi', 'deer'];
 
   // Altitude scale: 0..3000 Meadow, 3000..7000 Autumn, 7000..12000 Sunset, 12000+ Starry Sky
@@ -20900,8 +22912,7 @@ window.BAF = window.BAF || {};
   let deathTimer = 0;
   let deathX = 0;
   let deathY = 0;
-  let deathVy = 0;
-  let deathRot = 0;
+  let deathReason = 'fall';
   let lastBanner = null;
 
   // The tutorial's practice climb: nothing hurts, nothing is scored. tutorial.js decides what turns
@@ -20916,6 +22927,10 @@ window.BAF = window.BAF || {};
 
   let berryCombo = 0;
   let berryComboTimer = 0;
+  let hopStreak = 0;       // hops upwards one after another, for the notes
+  let hopFrom = 0;
+  let rushLeft = 0;
+  let rushAt = 0;          // metres the next Golden Rush starts at
   let steerActiveTime = 0;
   let pawHintsHiddenForRun = false;
   let hitstopTimer = 0;
@@ -21000,9 +23015,42 @@ window.BAF = window.BAF || {};
     if (!practice && typeof st.addStats === 'function') st.addStats({ [key]: n === undefined ? 1 : n });
   }
 
+  // ---- missions ----
+  const AS_KEY = { bear: 'as_bear', redpanda: 'as_redpanda', pigeon: 'as_pigeon', kiwi: 'as_kiwi', deer: 'as_deer' };
+  let talliedMeters = 0;
+  let heartLost = false;
+  let berryRow = 0;        // blueberries grabbed one straight after another
+
+  // Tells the missions what just happened (see Storage.tally), and cheers for any that finished
+  function tally(key, by, upTo) {
+    if (practice) return;
+    const st = safeStorage();
+    const won = typeof st.tally === 'function' ? st.tally(key, by, upTo) : null;
+    if (!won) return;
+    const ui = safeUI();
+    won.forEach((m) => {
+      totalBerries += m.pay;
+      if (ui && typeof ui.showMissionDone === 'function') ui.showMissionDone(m);
+    });
+    const audio = safeAudio();
+    if (audio && typeof audio.playMission === 'function') audio.playMission(won.some((m) => m.full));
+    syncHUD(true);
+  }
+
+  function tallyHeight() {
+    const up = meters - talliedMeters;
+    if (up <= 0) return;
+    talliedMeters = meters;
+    tally('height', meters, true);
+    if (!heartLost) tally('clean', meters, true);
+    tally('distance', up);
+    tally(AS_KEY[formId], up);
+  }
+
   function bankRun() {
     const st = safeStorage();
     if (practice || typeof st.addStats !== 'function') return;
+    tallyHeight();
     const secs = Math.floor(playSeconds);
     if (meters > bankedMeters || secs > 0) {
       st.addStats({ distance: Math.max(0, meters - bankedMeters), seconds: secs });
@@ -21399,9 +23447,9 @@ window.BAF = window.BAF || {};
       }
 
       // Generous blueberry arcs / columns
-      if (type === 'bouncy' && Math.random() < 0.72) {
+      if (type === 'bouncy' && Math.random() < 0.6) {
         spawnBerryColumn(targetX, newY - 42, randInt(4, 5), 34);
-      } else if (Math.random() < Math.min(0.85, gap / 150)) {
+      } else if (Math.random() < Math.min(0.7, gap / 182)) {
         // (fewer ledges higher up, so more of them carry berries)
         const count = randInt(3, 4);
         const spread = Math.min(w + 26, 98);
@@ -21447,6 +23495,11 @@ window.BAF = window.BAF || {};
 
   function resetRun() {
     bankedMeters = 0;
+    talliedMeters = 0;
+    heartLost = false;
+    berryRow = 0;
+    bestAt = practice ? 0 : highScore;
+    bestPassed = false;
     playSeconds = 0;
     platforms = [];
     berries = [];
@@ -21476,7 +23529,6 @@ window.BAF = window.BAF || {};
     nextHeartY = null;
     highestLoadbearingBouncy = false;
     deathTimer = 0;
-    deathRot = 0;
     lastBanner = null;
 
     transformFreezeLeft = 0;
@@ -21486,6 +23538,10 @@ window.BAF = window.BAF || {};
 
     berryCombo = 0;
     berryComboTimer = 0;
+    hopStreak = 0;
+    hopFrom = 0;
+    rushLeft = 0;
+    rushAt = rand(2500, 7000);
     steerActiveTime = 0;
     pawHintsHiddenForRun = false;
     hitstopTimer = 0;
@@ -21555,6 +23611,7 @@ window.BAF = window.BAF || {};
     mode = 'playing';
     addStat('plays');
     const st = safeStorage();
+    if (typeof st.beginClimb === 'function') st.beginClimb();
     runGoals = typeof st.getProgress === 'function' ? st.getProgress() : null;
 
     setUIMode('playing');
@@ -21649,10 +23706,13 @@ window.BAF = window.BAF || {};
   // Leave the climb (from pause or game over) and return to the title screen
   function goHome() {
     if (mode !== 'paused' && mode !== 'gameover') return false;
-    // Quitting mid-climb still counts towards the best height
+    // Quitting mid-climb still counts towards the best height, and as today's climb
+    let end = null;
     if (mode === 'paused') {
       bankRun();
-      safeStorage().recordScore(meters);
+      const st = safeStorage();
+      st.recordScore(meters);
+      if (typeof st.endClimb === 'function') end = st.endClimb(meters, new Date(), runBerries);
     }
     clearInputs();
     lastInputSide = null;
@@ -21660,6 +23720,8 @@ window.BAF = window.BAF || {};
     loadPersistentState();
     mode = 'title';
     setUIMode('title');
+    const ui = safeUI();
+    if (end && (end.day || end.found) && ui && typeof ui.toastClimbEnd === 'function') ui.toastClimbEnd(end);
     return true;
   }
 
@@ -21702,6 +23764,9 @@ window.BAF = window.BAF || {};
     formDuration = (info.duration || 10.0) + perks[id].time;
     formTimeLeft = formDuration;
     addStat('form_' + id);
+    tallyHeight();
+    tally('friends', 1);
+    tally('friend_' + id, 1);
     rocketLeft = 0;
     saves = perks[id].saves;
     knocks = perks[id].knocks;
@@ -21794,8 +23859,8 @@ window.BAF = window.BAF || {};
     if (b.collected) return;
     b.collected = true;
 
-    const isGolden = b.golden || formId === 'kiwi';
-    const value = perks[formId].berry;
+    const isGolden = b.golden || formId === 'kiwi' || rushLeft > 0;
+    const value = perks[formId].berry + (rushLeft > 0 ? 1 : 0);
 
     runBerries += value;
     const res = safeStorage().addBlueberries(value);
@@ -21805,9 +23870,12 @@ window.BAF = window.BAF || {};
       totalBerries += value;
     }
 
-    berryCombo = Math.min(berryCombo + 1, 12);
+    berryCombo = Math.min(berryCombo + 1, COMBO_MOST);
     berryComboTimer = 1.15;
     if (practice) practice.on('berry');
+    tally('row', ++berryRow, true);
+    tally('berries', runBerries, true);
+    tally('pick', value);
 
     const audio = safeAudio();
     if (audio && typeof audio.playBlueberry === 'function') {
@@ -21822,7 +23890,13 @@ window.BAF = window.BAF || {};
       rocketLeft = ROCKET_BURN;
     }
 
-    spawnParticles(b.x, b.y, isGolden ? 10 : 6, {
+    if (berryRow === 10 || berryRow === 20 || (berryRow >= 40 && berryRow % 20 === 0)) {
+      spawnPopup(b.x, b.y - 34, berryRow + ' in a row!', '#FFE066', 1.15);
+      spawnSparkleRing(b.x, b.y, '#FFE066', 40);
+    }
+
+    // The longer the row, the bigger the splash
+    spawnParticles(b.x, b.y, (isGolden ? 9 : 5) + Math.floor(berryCombo / 2), {
       colors: isGolden ? ['#FFE066', '#FFF8D6', '#F4A236'] : ['#5B6FE0', '#9BB2FF', '#FFFFFF'],
       speedMin: 45,
       speedMax: 135,
@@ -21839,8 +23913,24 @@ window.BAF = window.BAF || {};
     }
   }
 
+  function startRush() {
+    rushLeft = RUSH_SECONDS;
+    rushAt = meters + rand(12000, 24000);
+    spawnPopup(player.x, player.y - 92, 'GOLDEN RUSH!', '#FFE066', 1.5);
+    spawnSparkleRing(player.x, player.y - 26, '#FFE066', 70);
+    berries.forEach((b) => {
+      if (b.y > cameraY && b.y < cameraY + H) spawnParticles(b.x, b.y, 3, { colors: ['#FFE066', '#FFF8D6'], shape: 'star', lifeMax: 0.5 });
+    });
+    const audio = safeAudio();
+    if (audio && typeof audio.playRush === 'function') audio.playRush();
+  }
+
   function knockHazard(haz, bonusBerries, label, grantBoost, boostVy) {
-    if (bonusBerries > 0) addStat('bonks');
+    if (bonusBerries > 0) {
+      addStat('bonks');
+      tally('bonk_any', 1);
+      tally('bonk_' + haz.type, 1);
+    }
     knockedHazards.push({
       type: haz.type,
       x: haz.x,
@@ -21861,6 +23951,8 @@ window.BAF = window.BAF || {};
       } else {
         totalBerries += bonusBerries;
       }
+      tally('berries', runBerries, true);
+      tally('pick', bonusBerries);
     }
 
     spawnParticles(haz.x, haz.y, 12, {
@@ -22023,45 +24115,97 @@ window.BAF = window.BAF || {};
     keysDown.clear();
     lastInputSide = null;
     lives = 0;
+    tallyHeight();
+    heartLost = true;
+    popups.length = 0;     // nothing talking over the big finish
+    deathReason = reason === 'fall' || reason === 'owl' || reason === 'storm' ? reason : 'bee';
     mode = 'dying';
     deathTimer = DEATH_ANIM_DURATION;
     deathX = player.x;
     deathY = Math.min(player.y, cameraY + H - 36);
-    deathVy = -430;
-    deathRot = 0;
     formId = 'bear';
     formTimeLeft = 0;
     rocketLeft = 0;
     saves = 0;
-    addStat('death_' + (reason === 'fall' || reason === 'owl' || reason === 'storm' ? reason : 'bee'));
+    addStat('death_' + deathReason);
     bankRun();
 
     const audio = safeAudio();
-    if (audio && typeof audio.playDeathTumble === 'function') audio.playDeathTumble();
+    if (audio && typeof audio.playEnding === 'function') audio.playEnding(deathReason);
     const ui = safeUI();
     if (ui && typeof ui.setPawHintsVisible === 'function') ui.setPawHintsVisible(false);
     syncHUD(true);
   }
 
   function updateDying(dt) {
+    const before = DEATH_ANIM_DURATION - deathTimer;
     deathTimer = Math.max(0, deathTimer - dt);
-    deathVy += GRAVITY * 0.9 * dt;
-    deathY += deathVy * dt;
-    deathRot += 9.5 * dt;
+    const t = DEATH_ANIM_DURATION - deathTimer;
+    const past = (at) => before < at && t >= at;
+    const p = deathPose(t);
+    if (deathReason === 'bee' && t > 0.36) {
+      spawnParticles(p.x, p.y, 1, { colors: ['#FFFFFF', '#FFF3B0'], speedMin: 10, speedMax: 50, sizeMin: 4, sizeMax: 8, gravity: -20 });
+    } else if (deathReason === 'storm' && past(0.45)) {
+      spawnParticles(p.x, p.y - 20, 12, { colors: ['#6B6470', '#A9A2AE', '#4A4450'], speedMin: 15, speedMax: 70, sizeMin: 6, sizeMax: 12, gravity: -60 });
+    } else if (deathReason === 'owl' && past(0.72)) {
+      spawnSparkleRing(p.x, p.y, '#FFF8D6', 30);
+    } else if (deathReason === 'fall' && past(0.8)) {
+      spawnParticles(p.x, cameraY + H - 14, 14, { colors: ['#FFFFFF', '#FFF5D6', '#E9DCC0'], angleMin: -Math.PI, angleMax: 0, speedMin: 60, speedMax: 170, sizeMin: 5, sizeMax: 10, gravity: 120 });
+    }
     updateParticlesAndPopups(dt);
     if (deathTimer <= 0) finishDeathSequence();
+  }
+
+  // Where Bob is and what shape he's in, t seconds into the end of a climb. Played for laughs, so
+  // nobody minds having another go.
+  function deathPose(t) {
+    const ease = (k) => 1 - (1 - k) * (1 - k);
+    const x = deathX;
+    const y = deathY;
+    if (deathReason === 'bee') {
+      // Puffs up like a balloon, then whizzes off with a rude noise
+      const k = Math.min(1, t / 0.36);
+      if (t < 0.36) return { x, y: y - 14 * k, rot: Math.sin(t * 60) * 0.08 * k, sx: 1.1 + 0.75 * ease(k), sy: 1.1 + 0.6 * ease(k) };
+      const f = (t - 0.36) / 0.59;
+      const side = x > W / 2 ? -1 : 1;
+      return {
+        x: x + side * (Math.sin(f * 9) * 74 + f * 40), y: y - 14 - f * 330 + Math.cos(f * 12) * 46,
+        rot: f * 19 * side, sx: 1.8 - f * 1.1, sy: 1.7 - f * 1.05
+      };
+    }
+    if (deathReason === 'owl') {
+      // Sent spinning over the horizon
+      const f = Math.min(1, t / 0.74);
+      const side = x > W / 2 ? -1 : 1;
+      const size = Math.max(0.02, 1.15 * (1 - f * f * 0.99));
+      return { x: x + side * 150 * f, y: y - 300 * ease(f), rot: f * 17 * side, sx: size, sy: size };
+    }
+    if (deathReason === 'storm') {
+      // Fizzes on the spot, then keels over like a plank
+      if (t < 0.45) return { x: x + Math.sin(t * 190) * 4, y, rot: Math.sin(t * 150) * 0.07, sx: 1.15, sy: 1.15, zap: Math.floor(t / 0.055) % 2 === 0 };
+      const f = Math.min(1, (t - 0.45) / 0.3);
+      return { x, y: y + 14 * f * f, rot: f * f * 1.57, sx: 1.1, sy: 1.1 };
+    }
+    // Pops back up, runs on thin air for a moment, looks at us, and drops
+    if (t < 0.28) return { x, y: y - 150 * ease(t / 0.28), rot: Math.sin(t * 24) * 0.15, sx: 1, sy: 1.22 };
+    if (t < 0.52) return { x: x + Math.sin(t * 95) * 2.5, y: y - 150, rot: Math.sin(t * 70) * 0.05, sx: 1.12, sy: 1.08, oops: true };
+    const f = (t - 0.52) / 0.43;
+    return { x, y: y - 150 + 420 * f * f, rot: 0, sx: 1.1 - 0.25 * f, sy: 1.1 + 0.4 * f };
   }
 
   function finishDeathSequence() {
     if (mode !== 'dying') return;
     loadPersistentState();
 
+    // Only worth stopping for when it can be paid for, and there's a best climb in sight
+    const near = bestAt < BEST_LINE_FROM || meters >= bestAt * SECOND_LIFE_NEAR;
     const ui = safeUI();
-    if (!secondLifeUsed && ui && typeof ui.showSecondLifeModal === 'function') {
+    if (!secondLifeUsed && near && totalBerries >= SECOND_LIFE_COST && ui && typeof ui.showSecondLifeModal === 'function') {
       mode = 'secondlife';
       setUIMode('secondlife');
       ui.showSecondLifeModal({
         meters,
+        best: bestAt < BEST_LINE_FROM ? 0 : bestAt,
         totalBerries,
         cost: SECOND_LIFE_COST,
         onRevive: () => {
@@ -22094,7 +24238,10 @@ window.BAF = window.BAF || {};
     lastInputSide = null;
 
     bankRun();
+    tally('plays', 1);
     const record = safeStorage().recordScore(meters);
+    const end = typeof safeStorage().endClimb === 'function' ? safeStorage().endClimb(meters, new Date(), runBerries) : { day: null, found: 0 };
+    loadPersistentState();
     const goalsNow = runGoals ? safeStorage().getProgress() : null;
     const savedHigh = record && typeof record.highScore === 'number' ? record.highScore : Math.max(highScore, meters);
     const isNewBest = record && typeof record.isNewBest === 'boolean' ? record.isNewBest : meters > highScore;
@@ -22118,6 +24265,12 @@ window.BAF = window.BAF || {};
           isNewBest,
           runBerries,
           totalBerries,
+          oldBest: bestAt,
+          reason: deathReason,
+          day: end.day,
+          found: end.found,
+          picnic: end.picnic,
+          rank: end.rank,
           unlockedHouse: !!goalsNow && goalsNow.houseUnlocked && !runGoals.houseUnlocked
         });
       }
@@ -22260,9 +24413,14 @@ window.BAF = window.BAF || {};
     }
 
     if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 24);
+    if (rushLeft > 0) rushLeft = Math.max(0, rushLeft - dt);
+    else if (meters >= rushAt && !practice) startRush();
     if (berryComboTimer > 0) {
       berryComboTimer -= dt;
-      if (berryComboTimer <= 0) berryCombo = 0;
+      if (berryComboTimer <= 0) {
+        berryCombo = 0;
+        berryRow = 0;
+      }
     }
     if (player.invincibleTimer > 0) {
       player.invincibleTimer = Math.max(0, player.invincibleTimer - dt);
@@ -22422,6 +24580,7 @@ window.BAF = window.BAF || {};
           player.vy = formId === 'deer' ? Math.min(BOUNCY_JUMP_VY, deerJump - 140) : BOUNCY_JUMP_VY;
           p.bounceAnim = 1;
           player.squash = 0.30;
+          if (p.type === 'bouncy') tally('bounce', 1);
           spawnParticles(player.x, platTop, 10, {
             colors: ['#FFE066', '#FF8577', '#FFFFFF'],
             angleMin: -Math.PI * 0.9,
@@ -22451,9 +24610,14 @@ window.BAF = window.BAF || {};
           });
         }
 
+        tally('hop', 1);
+        hopStreak = platTop < hopFrom - 8 || !hopFrom ? hopStreak + 1 : 0;
+        hopFrom = platTop;
+
         const audio = safeAudio();
         if (p.type === 'vanishing') {
           p.vanishing = true;
+          tally('cloud', 1);
           if (audio && typeof audio.playCloudPoof === 'function') audio.playCloudPoof();
           spawnParticles(p.x, p.y + 6, 9, {
             colors: ['#FFFFFF', '#E9F2FF', '#FFEBD6'],
@@ -22466,7 +24630,7 @@ window.BAF = window.BAF || {};
             gravity: -20
           });
         } else if (audio && typeof audio.playJump === 'function') {
-          audio.playJump(isBouncy);
+          audio.playJump(isBouncy, (hopStreak - 1) % 8);
         }
         break;
       }
@@ -22621,6 +24785,8 @@ window.BAF = window.BAF || {};
         player.invincibleTimer = perks.bear.safe;
         player.vy = Math.min(player.vy, -420);
         screenShake = 7;
+        tallyHeight();
+        heartLost = true;
         addStat('livesLost');
         spawnPopup(player.x, player.y - 52, '-1 \u2665', '#FF8FA3', 1.15);
         syncHUD(true);
@@ -22663,6 +24829,8 @@ window.BAF = window.BAF || {};
     if (climbPx > maxClimbPx) {
       maxClimbPx = climbPx;
       meters = Math.floor(maxClimbPx * METERS_PER_PX);
+      if (meters - talliedMeters >= 25) tallyHeight();
+      if (!bestPassed && bestAt >= BEST_LINE_FROM && meters > bestAt) passBest();
     }
 
     // Spawn upward & cull far below
@@ -22681,7 +24849,10 @@ window.BAF = window.BAF || {};
       if (orbs[i].y > cullY) orbs.splice(i, 1);
     }
     for (let i = hazards.length - 1; i >= 0; i--) {
-      if (hazards[i].y > cullY) hazards.splice(i, 1);
+      if (hazards[i].y > cullY) {
+        hazards.splice(i, 1);
+        tally('dodge', 1);     // left behind without a scratch
+      }
     }
     for (let i = hearts.length - 1; i >= 0; i--) {
       if (hearts[i].y > cullY) hearts.splice(i, 1);
@@ -22751,6 +24922,7 @@ window.BAF = window.BAF || {};
       saves,
       lives,
       maxLives,
+      pastBest: bestPassed,
       practice: !!practice
     });
   }
@@ -22834,6 +25006,100 @@ window.BAF = window.BAF || {};
     ctx.globalAlpha = clamp(alpha, 0, 1);
     ctx.drawImage(st.canvas, pop.x - st.w * 0.5 * sc, pop.y - st.h * 0.5 * sc, st.w * sc, st.h * sc);
     ctx.globalAlpha = 1;
+  }
+
+  // ---- the line across the sky at the best climb so far ----
+  let bestAt = 0;             // how high it was when this climb began (0: no line)
+  let bestPassed = false;
+  let bestStamp = null;       // {canvas, text}: drawn once, then stamped
+
+  const BEST_H = 58;
+  const BEST_Y = 40;          // where the line itself runs within the stamp
+
+  function getBestStamp() {
+    const text = formatMeters(bestAt) + (bestPassed ? ' beaten!' : '');
+    if (bestStamp && bestStamp.text === text) return bestStamp;
+    const c = bestStamp ? bestStamp.canvas : document.createElement('canvas');
+    c.width = W * 3;
+    c.height = BEST_H * 3;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    const gold = bestPassed;
+    g.scale(3, 3);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    // A dashed rope: ink first, then the colour on top
+    [[7, INK], [3.4, gold ? '#FFD24D' : '#FFF6DE']].forEach(([w, color]) => {
+      g.strokeStyle = color;
+      g.lineWidth = w;
+      g.setLineDash([15, 13]);
+      g.beginPath();
+      g.moveTo(-4, BEST_Y);
+      g.lineTo(W + 4, BEST_Y);
+      g.stroke();
+    });
+    g.setLineDash([]);
+
+    // The sign hanging over it, with a star
+    g.font = POPUP_FONT.replace(/\d+px/, '15px');
+    const label = (gold ? '' : 'Your best  ') + text;
+    const tw = Math.ceil(g.measureText(label).width);
+    const w = tw + 44;
+    const x = W - w - 12;
+    g.fillStyle = gold ? '#FFD24D' : '#FFFDF5';
+    g.strokeStyle = INK;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.roundRect(x, 5, w, 28, 14);
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const r = i % 2 ? 3.6 : 8;
+      g.lineTo(x + 18 + Math.cos(a) * r, 19.5 + Math.sin(a) * r);
+    }
+    g.closePath();
+    g.fillStyle = gold ? '#FFFDF5' : '#FFD15C';
+    g.lineWidth = 2;
+    g.fill();
+    g.stroke();
+    g.fillStyle = INK;
+    g.textBaseline = 'middle';
+    g.textAlign = 'left';
+    g.fillText(label, x + 31, 20);
+    bestStamp = { canvas: c, text };
+    return bestStamp;
+  }
+
+  function formatMeters(m) {
+    return String(m).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + 'm';
+  }
+
+  function drawBestLine() {
+    if (bestAt < BEST_LINE_FROM || practice) return;
+    const y = startY - bestAt / METERS_PER_PX;
+    if (y < cameraY - 24 || y > cameraY + H + BEST_Y) return;
+    const st = getBestStamp();
+    if (st) ctx.drawImage(st.canvas, 0, y - BEST_Y, W, BEST_H);
+  }
+
+  function passBest() {
+    bestPassed = true;
+    const audio = safeAudio();
+    if (audio && typeof audio.playLevelUp === 'function') audio.playLevelUp();
+    const y = startY - bestAt / METERS_PER_PX;
+    for (let i = 0; i < 5; i++) {
+      spawnParticles(W * (0.1 + i * 0.2), y, 8, {
+        colors: ['#FF7B89', '#FFD24D', '#6BCB63', '#6D8CF0', '#FFFDF5'],
+        speedMin: 90, speedMax: 260, sizeMin: 4, sizeMax: 8, lifeMin: 0.6, lifeMax: 1.1, gravity: 320,
+        shape: i % 2 ? 'star' : 'circle'
+      });
+    }
+    spawnSparkleRing(player.x, player.y - 26, '#FFD24D', 48);
+    spawnPopup(W * 0.5, player.y - 84, 'New best!', '#FFE066', 1.6);
+    popups[popups.length - 1].life = popups[popups.length - 1].maxLife = 1.5;
+    syncHUD(true);
   }
 
   function drawFallbackPlatform(p, screenY) {
@@ -22945,6 +25211,45 @@ window.BAF = window.BAF || {};
     return { stage, k, x: W * 0.5 - stage.w * 0.5 * k, y: win.top + win.height - stage.h * k };
   }
 
+  // Poke one of the gang on the home screen and they jump and squeak. Now and then they drop a
+  // berry (only so many in one sitting).
+  const pokes = [0, 0, 0, 0, 0];     // when each was last poked; Bob is number 4
+  let pokeBerries = 10;
+
+  function pokeHop(i) {
+    const t = (time - pokes[i]) / 0.42;
+    return pokes[i] && t < 1 ? Math.sin(Math.PI * t) * 34 : 0;
+  }
+
+  function pokeTitle(e) {
+    const t = e.target;
+    if (shopOpen || !t || (t !== canvas && t.id !== 'title-overlay')) return;
+    const rect = canvas.getBoundingClientRect();
+    const place = getTitleStage();
+    const stage = place.stage;
+    const x = ((e.clientX - rect.left) / viewScale - offsetX - place.x) / place.k;
+    const y = ((e.clientY - rect.top) / viewScale - offsetY - place.y) / place.k;
+    const spots = stage.friends.map((f) => ({ x: f[1], y: f[2] - 26 * f[3] }));
+    spots.push({ x: stage.bob.x + titleBob.xOffset, y: stage.bob.y + titleBob.y - 26 * stage.bob.scale });
+    let who = -1;
+    spots.forEach((s, i) => {
+      if (Math.hypot(s.x - x, s.y - y) < 46 && (who < 0 || Math.hypot(s.x - x, s.y - y) < Math.hypot(spots[who].x - x, spots[who].y - y))) who = i;
+    });
+    if (who < 0 || time - pokes[who] < 0.2) return;
+    pokes[who] = time;
+    if (who === 4) titleBob.vy = Math.min(titleBob.vy, -520);
+    const audio = safeAudio();
+    if (audio && typeof audio.playSqueak === 'function') audio.playSqueak(who);
+    const ui = safeUI();
+    const lucky = pokeBerries > 0 && Math.random() < 0.12;
+    if (lucky) {
+      pokeBerries--;
+      safeStorage().addBlueberries(1);
+      if (audio && typeof audio.playBlueberry === 'function') audio.playBlueberry(8, true);
+    }
+    if (ui && typeof ui.burst === 'function') ui.burst(e.clientX, e.clientY, lucky ? '+1 \uD83E\uDED0' : '');
+  }
+
   function drawTitleShowcase() {
     const world = safeWorld();
     const chars = safeChars();
@@ -22960,7 +25265,7 @@ window.BAF = window.BAF || {};
       const f = stage.friends[i];
       const flying = f[5] === 0;
       const phase = f[6];
-      const y = f[2] + Math.sin(time * 2.1 + phase) * (flying ? 10 : 4);
+      const y = f[2] + Math.sin(time * 2.1 + phase) * (flying ? 10 : 4) - pokeHop(i);
       if (!flying && world) {
         world.drawPlatform(ctx, {
           x: f[1], w: f[5], h: 18, type: 'vanishing',
@@ -23095,6 +25400,8 @@ window.BAF = window.BAF || {};
     ctx.save();
     ctx.translate(0, -cameraY);
 
+    drawBestLine();
+
     // 1. Platforms
     for (let i = 0; i < platforms.length; i++) {
       const p = platforms[i];
@@ -23132,7 +25439,7 @@ window.BAF = window.BAF || {};
       const b = berries[i];
       const syB = b.y - cameraY;
       if (syB < -36 || syB > H + 36) continue;
-      const isGolden = b.golden || formId === 'kiwi';
+      const isGolden = b.golden || formId === 'kiwi' || rushLeft > 0;
       if (chars && typeof chars.drawBlueberry === 'function') {
         chars.drawBlueberry(ctx, b.x, b.y, b.r, isGolden, time + b.phase);
       } else {
@@ -23249,20 +25556,51 @@ window.BAF = window.BAF || {};
       ctx.save();
       ctx.fillStyle = 'rgba(30, 18, 12, 0.42)';
       ctx.fillRect(-offsetX - 10, -offsetY - 10, logicalW + 20, logicalH + 20);
-      const dsx = deathX;
-      const dsy = deathY - cameraY;
+      const pose = deathPose(DEATH_ANIM_DURATION - deathTimer);
+      const dsx = pose.x;
+      const dsy = pose.y - cameraY;
+      if (pose.zap) {
+        ctx.fillStyle = '#FFE066';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let k = 0; k < 20; k++) {
+          const a = k / 20 * Math.PI * 2 + time * 3;
+          const r = k % 2 ? 44 : 78;
+          ctx.lineTo(dsx + Math.cos(a) * r, dsy - 26 + Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
       ctx.save();
       ctx.translate(dsx, dsy - 26);
-      ctx.rotate(deathRot);
+      ctx.rotate(pose.rot);
+      ctx.scale(pose.sx, pose.sy);
       drawCharacterWithGear(0, 26, 'bear', {
-        vx: 0, vy: deathVy, squash: 0, facing: 1, time, invincibleTimer: 0, scale: 1.1
+        vx: pose.oops ? 260 * Math.sign(Math.sin(time * 40)) : 0, vy: pose.oops ? 0 : 300, squash: 0, facing: 1, time, invincibleTimer: 0, scale: 1
       });
+      ctx.restore();
+      // The noise it makes, written large
+      const wordIn = Math.min(1, (DEATH_ANIM_DURATION - deathTimer) / 0.12);
+      ctx.save();
+      ctx.translate(clamp(deathX, 100, W - 100), clamp(deathY - cameraY - 235, 150, H - 290));
+      ctx.rotate(-0.09);
+      ctx.scale(0.4 + 0.6 * wordIn, 0.4 + 0.6 * wordIn);
+      ctx.font = POPUP_FONT.replace(/\d+px/, '40px');
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 9;
+      ctx.strokeStyle = INK;
+      ctx.strokeText(DEATH_WORDS[deathReason], 0, 0);
+      ctx.fillStyle = '#FFE066';
+      ctx.fillText(DEATH_WORDS[deathReason], 0, 0);
       ctx.restore();
       ctx.save();
       ctx.fillStyle = '#FFE066';
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.6;
-      for (let s = 0; s < 3; s++) {
+      for (let s = 0; s < (deathReason === 'owl' ? 0 : 3); s++) {
         const a = time * 5 + s * (Math.PI * 2 / 3);
         const sx2 = dsx + Math.cos(a) * 34;
         const sy2 = dsy - 66 + Math.sin(a) * 10;
@@ -23414,6 +25752,7 @@ window.BAF = window.BAF || {};
       return;
     }
 
+    if (mode === 'title') pokeTitle(e);
     if (mode !== 'playing' || shopOpen) return;
     if (isInteractiveTarget(e.target)) return;
 
@@ -23726,7 +26065,7 @@ window.BAF = window.BAF || {};
  * Bob and Friends - The tutorial
  * A welcome card for new players (tutorial or skip), a practice climb that teaches one thing at a
  * time with a turn as every animal, then a spotlight tour: a real first Mystery Box, the shops, how
- * fabric works, the house and levels. "How to play" on the title screen runs it again. engine.js looks after the practice climb, where nothing hurts and nothing is
+ * fabric works, the house, levels and missions. "How to play" on the title screen runs it again. engine.js looks after the practice climb, where nothing hurts and nothing is
  * scored; this file decides what turns up next and when to move on.
  */
 (function () {
@@ -24062,6 +26401,10 @@ window.BAF = window.BAF || {};
       start: function () { BAF.Pages.showPerks('redpanda'); },
       text: 'Every level wins a perk for our climbs. Buy every piece in a room to reach Level 10!'
     },
+    {
+      who: 'deer', scene: 'missions', at: '#mission-list, .stamp-card',
+      text: 'You\u2019ve always got three missions on the go. Each one earns berries and a stamp, and a full card wins a free box!'
+    },
     { who: 'bear', at: '#btn-stats-title', text: 'Every climb gets written down in here.' },
     { who: 'bear', at: '#btn-play', text: 'And that\u2019s everything. See you up there!', next: 'Finish' }
   ];
@@ -24093,6 +26436,7 @@ window.BAF = window.BAF || {};
     hats: { open: function () { BAF.UI.openShop('hat', 'bear'); }, close: function () { BAF.UI.closeHatShop(); } },
     outfits: { open: function () { BAF.UI.openShop('outfit', 'bear'); }, close: function () { BAF.UI.closeHatShop(); } },
     levels: { open: function () { BAF.Pages.open('levels', null, true); }, close: function () { BAF.Pages.closeTop(); } },
+    missions: { open: function () { BAF.Pages.open('missions', null, true); }, close: function () { BAF.Pages.closeTop(); } },
     house: { open: function () { BAF.Pages.open('house', null, true); }, close: function () { BAF.Pages.closeTop(); } },
     deco: { open: function () { BAF.Pages.open('deco', 'redpanda', true); }, close: function () { BAF.Pages.closeTop(); } }
   };
