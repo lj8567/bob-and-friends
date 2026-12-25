@@ -2186,6 +2186,11 @@
     .mm-reel > div { will-change: transform; }
     .mm-reel span { display: block; height: var(--cell); background: center / auto 84% no-repeat; }
     .mm-reel.is-match { background: linear-gradient(180deg, #FFE9A8 0%, #FFD85E 50%, #FFE9A8 100%); }
+    /* Flat out, the pictures are streaks */
+    .mm-reel::before { content: ""; position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 0.16s linear; pointer-events: none;
+      background: repeating-linear-gradient(90deg, rgba(255, 253, 245, 0.78) 0 2px, rgba(255, 253, 245, 0) 2px 5px, rgba(255, 253, 245, 0.5) 5px 6px, rgba(255, 253, 245, 0) 6px 11px); }
+    .mm-reel.is-fast::before { opacity: 1; }
+    .mm-reel.is-fast span { opacity: 0.82; }
 
     /* The line across the middle, with an arrow at each end */
     .mm-line { position: absolute; left: 3px; right: 3px; top: 50%; height: 3px; margin-top: -1.5px; background: rgba(214, 48, 38, 0.42); pointer-events: none; }
@@ -2519,6 +2524,12 @@
       height: 100px;
       display: block;
     }
+
+    /* A bolt of fabric, an arrow, and the Fabtastic piece it's for */
+    #mm-prize-visual.is-pair { gap: 2px; }
+    #mm-prize-visual.is-pair svg { width: 80px; height: 77px; flex: none; }
+    #mm-prize-visual.is-pair canvas { width: 126px; height: 96px; flex: none; }
+    .mm-for { flex: none; width: 22px; height: 22px; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h15M12.500 5.500L19 12l-6.500 6.500' fill='none' stroke='%239A640F' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
     #mm-prize-title {
       font-size: 20px;
@@ -2865,6 +2876,7 @@
     #btn-house-night { background: linear-gradient(180deg, #3D4C93 0%, #232C5C 100%); color: #FFF6DE; min-width: 104px; }
     #house-page.is-night #btn-house-night { background: linear-gradient(180deg, #DDF3FF 0%, #9BD7F5 100%); color: var(--ink); }
     #house-page.is-night, #visit-page.is-night { background: #1B2450; }
+    #house-page.is-zoomed .when-whole, #house-page:not(.is-zoomed) .when-close { display: none; }
 
     .house-title {
       padding: 7px 16px 8px;
@@ -2959,6 +2971,8 @@
     .friends-error { min-height: 19px; margin: 5px 4px 6px; font-size: 13.5px; font-weight: 800; line-height: 1.35; text-align: center; color: #A8382A; }
     .friends-form { display: flex; flex-direction: column; }
     .friends-form .sb-btn + .sb-btn { margin-top: 9px; }
+    /* The tour is waiting for them to join: no way out but through */
+    #friends-page.is-must [data-close-page] { visibility: hidden; }
 
     /* 17px or more, or an iPhone zooms the whole game in when it's tapped */
     .friends-input {
@@ -3852,6 +3866,8 @@
       animation: bafPoint 620ms ease-in-out infinite alternate;
     }
 
+    #tour.is-press.is-low #tour-spot::after { content: "\1F447"; top: auto; bottom: calc(100% - 6px); }
+
     @keyframes bafSpotPulse {
       from { border-color: #FFD466; }
       to   { border-color: #FFFDF5; }
@@ -4057,7 +4073,7 @@ if ('serviceWorker' in navigator) {
         <div class="title-window-spacer"></div>
 
         <div class="title-actions">
-          <button type="button" class="sb-btn sb-btn-box is-hidden" id="btn-box-title">🎁 Open a Mystery Box!</button>
+          <button type="button" class="sb-btn sb-btn-box is-hidden" id="btn-box-title">🎰 Spin Machine</button>
 
           <!-- Treats on timers, and today's climb -->
           <div class="timer-row" id="timer-row">
@@ -4284,7 +4300,7 @@ if ('serviceWorker' in navigator) {
             <div class="goal-track"><div class="goal-fill" id="go-goal-fill"></div></div>
           </div>
           <div class="go-missions" id="go-missions"></div>
-          <button type="button" class="go-mystery-banner is-hidden" id="go-mystery-banner">🎁 Open a Mystery Box!</button>
+          <button type="button" class="go-mystery-banner is-hidden" id="go-mystery-banner">🎰 Spin Machine</button>
           <button type="button" class="sb-btn sb-btn-play" id="btn-play-again">Play Again!</button>
           <button type="button" class="sb-btn sb-btn-play" id="btn-go-on">Carry on!</button>
           <div class="title-tile-row go-tiles">
@@ -4383,19 +4399,21 @@ if ('serviceWorker' in navigator) {
 
       <!-- ==================== HOUSE ==================== -->
       <div id="house-page" class="modal-backdrop page is-hidden" role="dialog" aria-modal="true" aria-label="Bob's House">
-        <canvas id="house-canvas" aria-label="Cut-away house. Tap a room to open that animal's wardrobe."></canvas>
+        <canvas id="house-canvas" aria-label="Cut-away house. Tap a room for a closer look, and again to open that animal's wardrobe."></canvas>
         <div class="house-bar house-bar-top">
           <button type="button" class="sb-icon-btn" data-close-page aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
           <div class="house-title">Home Sweet Home</div>
           <div class="sb-pill" title="Berries"><svg class="berry-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8" fill="#5C7CE5" stroke="#4A2E1B" stroke-width="2.3"/><ellipse cx="9.2" cy="10.8" rx="2.3" ry="1.5" transform="rotate(-25 9.2 10.8)" fill="#A9C1FF"/><path d="M9.5 6.2L12 3.2l2.5 3" fill="none" stroke="#4A2E1B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6c2.2-2.6 5.5-2.5 6.4-1.2-1.4 1.8-3.6 2.6-6.4 1.2z" fill="#6FD16A" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-berries>0</span></div>
         </div>
         <div class="house-bar house-bar-bottom">
-          <div id="house-next" class="is-hidden" role="status">
+          <div id="house-next" class="is-hidden when-whole" role="status">
             <div class="house-next-line"><b id="house-next-name"></b><span id="house-next-left"></span></div>
             <div class="goal-track"><div class="goal-fill" id="house-next-fill"></div></div>
           </div>
-          <button type="button" class="sb-btn" id="btn-house-night">🌙 Night</button>
-          <button type="button" class="sb-btn sb-btn-honey" id="btn-house-deco">🛋️ Furniture Shop</button>
+          <button type="button" class="sb-btn when-whole" id="btn-house-night">🌙 Night</button>
+          <button type="button" class="sb-btn sb-btn-honey when-whole" id="btn-house-deco">🛋️ Furniture Shop</button>
+          <button type="button" class="sb-btn when-close" id="btn-house-out">↩ Whole house</button>
+          <button type="button" class="sb-btn sb-btn-honey when-close" id="btn-house-room">🎩 Wardrobe</button>
         </div>
       </div>
 
@@ -4475,7 +4493,7 @@ if ('serviceWorker' in navigator) {
 
       <!-- ==================== VISITING A FRIEND'S HOUSE ==================== -->
       <div id="visit-page" class="modal-backdrop page is-hidden" role="dialog" aria-modal="true" aria-labelledby="visit-title">
-        <canvas id="visit-canvas" aria-label="A friend's house, cut away. Tap a room to see who lives there."></canvas>
+        <canvas id="visit-canvas" aria-label="A friend's house, cut away. Tap a room for a closer look at who lives there."></canvas>
         <div class="house-bar house-bar-top">
           <button type="button" class="sb-icon-btn" data-close-page aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
           <div class="house-title" id="visit-title"></div>
@@ -4522,11 +4540,11 @@ if ('serviceWorker' in navigator) {
         </div>
       </div>
 
-      <!-- ==================== WHICH BOX? ==================== -->
-      <div id="box-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Mystery Boxes">
+      <!-- ==================== WHICH SPIN? ==================== -->
+      <div id="box-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Spin Machine">
         <div class="sb-card modal-card box-card">
           <button type="button" class="sb-icon-btn box-close" id="btn-box-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-          <h2 class="modal-title">Mystery Boxes</h2>
+          <h2 class="modal-title">Spin Machine</h2>
           <p class="modal-subtitle">A surprise hat or outfit for one of the gang!</p>
           <div class="sb-pill" title="Berries"><svg class="berry-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8" fill="#5C7CE5" stroke="#4A2E1B" stroke-width="2.3"/><ellipse cx="9.2" cy="10.8" rx="2.3" ry="1.5" transform="rotate(-25 9.2 10.8)" fill="#A9C1FF"/><path d="M9.5 6.2L12 3.2l2.5 3" fill="none" stroke="#4A2E1B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6c2.2-2.6 5.5-2.5 6.4-1.2-1.4 1.8-3.6 2.6-6.4 1.2z" fill="#6FD16A" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/></svg><span id="box-berries">0</span></div>
           <div class="box-choices">
@@ -4539,7 +4557,7 @@ if ('serviceWorker' in navigator) {
                 <path d="M46 27.500h12v16h-12z" fill="#E8526A" stroke="#4A2E1B" stroke-width="2.6"/>
                 <text x="52" y="80" text-anchor="middle" font-family="ui-rounded, 'Arial Rounded MT Bold', sans-serif" font-size="35" font-weight="900" fill="#FFFDF5" stroke="#4A2E1B" stroke-width="6" stroke-linejoin="round" paint-order="stroke">?</text>
               </svg>
-              <span class="box-name">Mystery Box</span>
+              <span class="box-name">Spin</span>
               <span class="box-note" id="box-regular-note">Might not win!</span>
               <span class="box-price">200 🫐</span>
             </button>
@@ -4553,7 +4571,7 @@ if ('serviceWorker' in navigator) {
                 <path d="M46 27.500h12v16h-12z" fill="#EE6E52" stroke="#4A2E1B" stroke-width="2.6"/>
                 <path d="M52 49.500l5 10.6 11.6 1.5-8.5 8 2.2 11.500L52 75.500l-10.3 5.6 2.2-11.5-8.5-8L47 60.100z" fill="#FFFDF5" stroke="#4A2E1B" stroke-width="3" stroke-linejoin="round"/>
               </svg>
-              <span class="box-name">Guaranteed Prize</span>
+              <span class="box-name">Sure Spin</span>
               <span class="box-note" id="box-sure-note">Always a prize!</span>
               <span class="box-price" id="box-sure-price">500 🫐</span>
             </button>
@@ -4585,7 +4603,7 @@ if ('serviceWorker' in navigator) {
               <h3 id="stamp-title"></h3>
               <div class="stamp-row" id="stamp-row"></div>
               <p id="stamp-note"></p>
-              <button type="button" class="sb-btn sb-btn-honey" id="btn-free-box">🎁 Open your free box!</button>
+              <button type="button" class="sb-btn sb-btn-honey" id="btn-free-box">🎰 Use your free spin!</button>
             </div>
           </div>
         </div>
@@ -4620,13 +4638,13 @@ if ('serviceWorker' in navigator) {
         </div>
       </div>
 
-      <!-- ==================== MYSTERY BOX PRIZE MACHINE ==================== -->
-      <div id="mystery-machine-overlay" class="is-hidden" data-phase="idle" data-kind="box" data-gift="false" data-outcome="" role="dialog" aria-modal="true" aria-label="Mystery Box Prize Machine">
+      <!-- ==================== THE SPIN MACHINE ==================== -->
+      <div id="mystery-machine-overlay" class="is-hidden" data-phase="idle" data-kind="box" data-gift="false" data-outcome="" role="dialog" aria-modal="true" aria-label="Spin Machine">
         <div class="mm-rays" aria-hidden="true"></div>
         <div class="mm-banner" id="mm-banner" role="heading" aria-level="2" aria-label="You&rsquo;ve won a prize!"></div>
         <div class="mm-rig" id="mm-rig">
         <div class="mm-cabinet" id="mm-cabinet">
-          <div class="mm-cabinet-sign" id="mm-sign">Mystery Box Machine</div>
+          <div class="mm-cabinet-sign" id="mm-sign">Spin Machine</div>
           <div class="mm-bulbs" aria-hidden="true">
             <span class="mm-bulb"></span><span class="mm-bulb"></span><span class="mm-bulb"></span><span class="mm-bulb"></span><span class="mm-bulb"></span><span class="mm-bulb"></span><span class="mm-bulb"></span>
           </div>
@@ -4676,7 +4694,7 @@ if ('serviceWorker' in navigator) {
           </div>
           <div class="mm-actions">
             <button type="button" class="sb-btn sb-btn-play" id="mm-btn-equip">Wear It Now!</button>
-            <button type="button" class="sb-btn sb-btn-honey" id="mm-btn-again">Another Box</button>
+            <button type="button" class="sb-btn sb-btn-honey" id="mm-btn-again">Spin Again</button>
             <button type="button" class="sb-btn" id="mm-btn-back">Done</button>
           </div>
         </div>
@@ -4712,7 +4730,7 @@ if ('serviceWorker' in navigator) {
         <div class="sb-card modal-card">
           <canvas id="welcome-animals" aria-hidden="true"></canvas>
           <h2 class="modal-title">Welcome!</h2>
-          <p class="modal-subtitle">New here? Bob can show you how to climb before you open your first Mystery Box.</p>
+          <p class="modal-subtitle">New here? Bob can show you how to climb before your first go on the Spin Machine.</p>
           <div class="modal-actions">
             <button type="button" class="sb-btn sb-btn-play" id="btn-welcome-tutorial">Tutorial</button>
             <button type="button" class="sb-btn" id="btn-welcome-skip">Skip</button>
@@ -17188,8 +17206,8 @@ if ('serviceWorker' in navigator) {
   var TIMERS = [
     { id: 'basket', icon: '\uD83E\uDDFA', name: 'Basket', every: 15 * MIN,
       about: 'Bob\u2019s berry basket fills up every 15 minutes, and gives your next climb a Golden Start' },
-    { id: 'parcel', icon: '\uD83D\uDCE6', name: 'Parcel', every: 480 * MIN, waits: true,
-      about: 'Pigeozzle brings a free Mystery Box every 8 hours' }
+    { id: 'parcel', icon: '\uD83D\uDCE6', name: 'Berry Box', every: 240 * MIN, waits: true,
+      about: 'Pigeozzle brings a Berry Box every 4 hours' }
   ];
 
   var RANK_NAMES = ['Twig Wobbler', 'Leaf Hopper', 'Branch Bouncer', 'Berry Bandit', 'Bee Dodger', 'Mushroom Pro',
@@ -17238,6 +17256,13 @@ if ('serviceWorker' in navigator) {
       var r = Math.random();
       if (r < 0.05) return 60;
       return r < 0.25 ? 20 : 6 + Math.floor(Math.random() * 7);
+    },
+
+    // Pigeozzle's Berry Box: a good few, and once in a while as many as a spin costs
+    parcel: function () {
+      var r = Math.random();
+      if (r < 0.08) return 200;
+      return r < 0.3 ? 120 : 60 + Math.floor(Math.random() * 31);
     },
 
     // 12:04, 2h 10m
@@ -18128,7 +18153,7 @@ window.BAF = window.BAF || {};
   var OLD_UPGRADE_COST = 500;       // what the old Power Up shop charged; paid back to anyone who bought there
   var DEV_BERRIES = 999999;
   var WELCOME_HAT = 'bear_hat_8';   // Sherlock Top Hat
-  var STARTING_BERRIES = BOX_COST;  // enough for a new player's first Mystery Box
+  var STARTING_BERRIES = BOX_COST;  // enough for a new player's first spin
   var STREAK_BORN = '2026-12-25';   // the first day there was a day streak to have
   // The places a new player is shown round the first time they go there (see tutorial.js)
   var TIP_NAMES = ['hats', 'outfits', 'house', 'deco', 'levels', 'missions', 'days', 'timers'];
@@ -18396,6 +18421,7 @@ window.BAF = window.BAF || {};
     save.welcome = whole(o.welcome, 2);   // 0 = none due, 1 = present waiting, 2 = opened
     save.starter = o.starter === true;     // a new player's starting berries have been handed over
     save.introDone = o.introDone === true;   // the "tutorial or skip" card has been dealt with
+    save.tourLeft = o.tourLeft === true;     // a new player's tour was begun, and has some way to go
     save.seenHouse = o.seenHouse === true;
     // How many rooms were open last time they looked. A save from before rooms opened one by one has seen them all.
     save.seenRooms = o.seenRooms === undefined && save.seenHouse ? ROOM_ORDER.length : whole(o.seenRooms, ROOM_ORDER.length);
@@ -18526,6 +18552,7 @@ window.BAF = window.BAF || {};
     out.welcome = s.welcome;
     out.starter = s.starter;
     out.introDone = s.introDone;
+    out.tourLeft = s.tourLeft;
     out.seenHouse = s.seenHouse;
     out.seenRooms = s.seenRooms;
     out.seenLevels = s.seenLevels;
@@ -18895,7 +18922,7 @@ window.BAF = window.BAF || {};
   }
 
   // ---- missions ----
-  var BERRY_WIN = 100;     // blueberries, when that's what a Mystery Box holds
+  var BERRY_WIN = 100;     // blueberries, when that's what a spin wins
 
   var climb = null;    // what's been done in the climb that's on, by mission key
 
@@ -19399,18 +19426,17 @@ window.BAF = window.BAF || {};
       });
     },
 
-    // Takes a full one and starts it off again: {berries} or null. (The parcel is opened
-    // by rollMysteryBox('parcel').)
+    // Takes a full one and starts it off again: {berries} or null
     claimTimer: function (id, now) {
       var s = memorySave;
       now = now || Date.now();
       var t = Storage.getTimers(now).filter(function (x) { return x.id === id; })[0];
-      if (!t || !t.ready || id === 'parcel') return null;
+      if (!t || !t.ready) return null;
       s.timers[id] = now + BAF.Loops.TIMERS.filter(function (x) { return x.id === id; })[0].every;
-      var out = { berries: BAF.Loops.basket() };
+      var out = { berries: id === 'parcel' ? BAF.Loops.parcel() : BAF.Loops.basket() };
       s.totalBlueberries += out.berries;
       s.stats.berries += out.berries;
-      s.boost = 1;
+      if (id === 'basket') s.boost = 1;
       persist(true);
       return out;
     },
@@ -19535,8 +19561,19 @@ window.BAF = window.BAF || {};
 
     finishIntro: function () {
       memorySave.introDone = true;
+      memorySave.tourLeft = false;
       persist(true);
     },
+
+    // A new player's tour ends with their friends. If the game is shut before then, the rest of it
+    // is waiting the next time they're home.
+    beginTour: function () {
+      if (memorySave.tourLeft) return;
+      memorySave.tourLeft = true;
+      persist(true);
+    },
+
+    tourLeft: function () { return memorySave.tourLeft && memorySave.welcome !== 1; },
 
     // Berries handed back since the player was last told about it (then forgotten)
     takeRetiredNote: function () {
@@ -19623,22 +19660,15 @@ window.BAF = window.BAF || {};
       return { left: of - Math.min(of, memorySave.luck), of: of };
     },
 
-    // Opens a box: any animal, hat or outfit. Never one that's already owned. The 'sure' box always
-    // holds a prize, and so does a regular one with three clovers. A free box and a parcel are both
-    // regular ones that cost nothing.
+    // A spin of the machine: any animal, hat or outfit. Never one that's already owned. The 'sure'
+    // spin always wins a prize, and so does a regular one with three clovers. A free spin is a regular
+    // one that costs nothing.
     rollMysteryBox: function (kind) {
-      var parcel = kind === 'parcel';
-      if (parcel) {
-        var due = Storage.getTimers().filter(function (t) { return t.id === 'parcel'; })[0];
-        if (!due.ready) return { ok: false, reason: 'waiting' };
-        memorySave.timers.parcel = 0;     // off again, from now
-        Storage.getTimers();
-      }
       var sure = kind === 'sure';
       var s = memorySave;
       var free = kind === 'free';
       if (free && !s.freeBoxes) return { ok: false, reason: 'none' };
-      var cost = free || parcel ? 0 : (sure ? SURE_BOX_COST : BOX_COST);
+      var cost = free ? 0 : (sure ? SURE_BOX_COST : BOX_COST);
       if (s.totalBlueberries < cost) {
         return { ok: false, reason: 'insufficient', totalBlueberries: s.totalBlueberries };
       }
@@ -20984,7 +21014,7 @@ window.BAF = window.BAF || {};
     if (el.goTotalBerries) el.goTotalBerries.textContent = formatNum(save.totalBlueberries) + ' in all';
 
     var canBox = save.totalBlueberries >= BOX_COST || save.freeBoxes > 0;
-    var boxText = save.freeBoxes ? '\uD83C\uDF81 Open your free box!' : '\uD83C\uDF81 Open a Mystery Box!';
+    var boxText = save.freeBoxes ? '\uD83C\uDFB0 Use your free spin!' : '\uD83C\uDFB0 Spin Machine';
     if (el.btnBoxTitle) el.btnBoxTitle.textContent = boxText;
     if (el.goMysteryBanner) el.goMysteryBanner.textContent = boxText;
     if (el.btnBoxTitle) el.btnBoxTitle.classList.toggle('is-hidden', !canBox);
@@ -21087,17 +21117,17 @@ window.BAF = window.BAF || {};
   function tapTimer(id) {
     var t = Storage.getTimers().filter(function (x) { return x.id === id; })[0];
     if (!t.ready) return toast(t.icon + ' ' + t.about + '. Next one in ' + BAF.Loops.clock(t.left) + '.', 3600);
-    if (id === 'parcel') {
-      straightToMachine('parcel');
-      return;
-    }
     var got = Storage.claimTimer(id);
     if (!got) return;
+    var box = id === 'parcel';
+    var lots = got.berries >= (box ? 200 : 50);
     var r = el.timers[id].getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top, '+' + got.berries + ' \uD83E\uDED0', 14);
+    burst(r.left + r.width / 2, r.top, '+' + got.berries + ' \uD83E\uDED0', box ? 22 : 14);
     flyBerries(el.timers[id], el.titleBerries, Math.min(13, got.berries), memorySave.totalBlueberries - got.berries, got.berries);
-    if (got.berries >= 50) Audio.playJackpot(true);
-    toast((got.berries >= 50 ? 'What a basketful! ' : '') + '\u2728 Golden Start: your next climb begins with a Golden Rush!', 3400);
+    if (lots) Audio.playJackpot(true);
+    else if (box) Audio.playBlueberry(5, true);
+    toast(box ? (lots ? 'What a boxful! ' : '') + '\uD83D\uDCE6 Pigeozzle\u2019s Berry Box: +' + got.berries + ' \uD83E\uDED0'
+      : (lots ? 'What a basketful! ' : '') + '\u2728 Golden Start: your next climb begins with a Golden Rush!', 3400);
     refreshTitleAndBadges();
     el.titleBerries.textContent = formatNum(memorySave.totalBlueberries - got.berries);
   }
@@ -21171,10 +21201,10 @@ window.BAF = window.BAF || {};
   }
 
   function dayText(day) {
-    return '\uD83D\uDD25 ' + (day.day === 1 ? 'Streak started' : day.day + ' days in a row') + ': ' + (day.pay === 'box' ? 'a free box!' : '+' + day.pay + ' \uD83E\uDED0');
+    return '\uD83D\uDD25 ' + (day.day === 1 ? 'Streak started' : day.day + ' days in a row') + ': ' + (day.pay === 'box' ? 'a free spin!' : '+' + day.pay + ' \uD83E\uDED0');
   }
 
-  function dayPay(pay) { return pay === 'box' ? 'free \uD83C\uDF81' : '+' + pay + ' \uD83E\uDED0'; }
+  function dayPay(pay) { return pay === 'box' ? 'free spin \uD83C\uDFB0' : '+' + pay + ' \uD83E\uDED0'; }
 
   // ---- what to climb for next ----
   // Whichever goal is closest to done: {q: how far along, text}. There's always one.
@@ -21190,7 +21220,7 @@ window.BAF = window.BAF || {};
     }
     var prizes = Storage.hasPrizesLeft();
     if (prizes && s.totalBlueberries < BOX_COST && !s.freeBoxes) {
-      add(s.totalBlueberries / BOX_COST, '\uD83C\uDF81 ' + (BOX_COST - s.totalBlueberries) + B + ' more for a Mystery Box');
+      add(s.totalBlueberries / BOX_COST, '\uD83C\uDFB0 ' + (BOX_COST - s.totalBlueberries) + B + ' more for a spin');
     }
     // A treat that's nearly ready is always worth a mention
     if (s.stats.plays > 0) {
@@ -21200,7 +21230,7 @@ window.BAF = window.BAF || {};
       });
     }
     var togo = M.CARD - s.stamps;
-    add(s.stamps / M.CARD, '\uD83D\uDC3E ' + (togo === 1 ? 'One more mission' : togo + ' more missions') + ' for a free box');
+    add(s.stamps / M.CARD, '\uD83D\uDC3E ' + (togo === 1 ? 'One more mission' : togo + ' more missions') + ' for a free spin');
     var prog = Storage.getProgress();
     if (prog.next) {
       var away = prog.next.goal - prog.distance;
@@ -21221,7 +21251,7 @@ window.BAF = window.BAF || {};
       }
     });
     var day = Storage.getDay();
-    if (day.done && day.slot === M.DAYS.length - 2) add(0.9, '\uD83D\uDD25 Climb tomorrow for a free box!');
+    if (day.done && day.slot === M.DAYS.length - 2) add(0.9, '\uD83D\uDD25 Climb tomorrow for a free spin!');
     var mark = (Math.floor(Math.max(meters, s.highScore) / 5000) + 1) * 5000;
     if (isNewBest) add(meters / mark * 0.8, '\u26F0\uFE0F Next stop: ' + formatNum(mark) + 'm');
     // Whoever is next above them on the Friends board. Within reach, that beats most things.
@@ -21281,8 +21311,8 @@ window.BAF = window.BAF || {};
     var m = missionQueue.shift();
     missionTimer = null;
     if (!m) return;
-    el.missionPillIcon.textContent = m.full ? '\uD83C\uDF81' : m.icon;
-    el.missionPillTitle.textContent = m.full ? 'Card full: a free box!' : '\u2713 ' + m.text;
+    el.missionPillIcon.textContent = m.full ? '\uD83C\uDFB0' : m.icon;
+    el.missionPillTitle.textContent = m.full ? 'Card full: a free spin!' : '\u2713 ' + m.text;
     el.missionPillNote.textContent = m.count === 3 ? 'All three done!' : m.count + ' of 3 done!';
     el.missionPillPay.textContent = '+' + m.pay + ' \uD83E\uDED0';
     el.missionPill.classList.toggle('is-full', m.full);
@@ -21581,7 +21611,7 @@ window.BAF = window.BAF || {};
       var hint = document.createElement('div');
       hint.className = 'wardrobe-hint';
       hint.textContent = 'No ' + (shopSlot === 'outfit' ? 'outfits' : 'hats') + ' for ' + getFormName(previewFormId) +
-        ' yet! They turn up in Mystery Boxes, on the home screen.';
+        ' yet! Win them on the Spin Machine, on the home screen.';
       el.hatGrid.appendChild(hint);
     }
 
@@ -21758,11 +21788,11 @@ window.BAF = window.BAF || {};
     // Clovers: one for each miss, and with all three the next is sure to have a prize
     var luck = Storage.getLuck();
     var lucky = !luck.left && left;
-    el.boxRegularNote.textContent = lucky ? 'Lucky! Prize inside' : 'Might not win!';
+    el.boxRegularNote.textContent = lucky ? 'Lucky! Sure to win' : 'Might not win!';
     el.boxLuck.style.display = left && memorySave.welcome !== 1 ? '' : 'none';
     el.boxLuck.classList.toggle('is-lucky', lucky);
-    el.boxLuckText.textContent = lucky ? 'All three clovers! Your next Mystery Box is certain to hold a prize.'
-      : 'A miss gives you a clover. Collect three, and your next Mystery Box is certain to hold a prize!';
+    el.boxLuckText.textContent = lucky ? 'All three clovers! Your next spin is certain to win a prize.'
+      : 'A miss gives you a clover. Collect three, and your next spin is certain to win a prize!';
     drawClovers(el.boxClovers, luck);
     choicesAt = Date.now();
     el.boxModal.classList.remove('is-hidden');
@@ -21827,7 +21857,9 @@ window.BAF = window.BAF || {};
   // prize or berries, anything else for nothing. They roll downwards, and the line is across the middle.
   var REELS = { hat: 'hat', outfit: 'outfit', epic: 'epic', fabtastic: 'fabtastic', berries: 'berries', none: 'none' };
   var REEL_FACES = Object.keys(REELS).map(function (k) { return REELS[k]; });
-  var REEL_PACE = 8.5;      // pictures a second at full tilt
+  var REEL_PACE = 34;       // pictures a second at full tilt: far too fast to follow
+  var REEL_BRAKE = 3;       // how sharply they brake from that (2 would be a steady slowing)
+  var REEL_BLUR = 13;       // at this many a second and more, a reel is a blur
 
   // The pictures on the reels. Drawn on a 100 x 100 square.
   var REEL_ART = (function () {
@@ -21914,11 +21946,11 @@ window.BAF = window.BAF || {};
     return { faces: [a, b, Math.random() < 0.5 ? a : pickRandom(others)], near: '' };
   }
 
-  // How far round a reel is, 0 to 1, at time t (0 to 1). It goes at full tilt until c, then slows at a steady
-  // rate and is only still at the very end, right on its picture.
+  // How far round a reel is, 0 to 1, at time t (0 to 1). It goes at full tilt until c, then brakes hard,
+  // creeps the last few pictures and is only still at the very end, right on its picture.
   function reelEase(t, c) {
-    var speed = 2 / (1 + c);
-    return t < c ? speed * t : 1 - speed * (1 - t) * (1 - t) / (2 * (1 - c));
+    var speed = 1 / (c + (1 - c) / REEL_BRAKE);
+    return t < c ? speed * t : 1 - speed * (1 - c) / REEL_BRAKE * Math.pow((1 - t) / (1 - c), REEL_BRAKE);
   }
 
   function mmSpin(res, done) {
@@ -21933,6 +21965,7 @@ window.BAF = window.BAF || {};
     var over = false;
     var stopped = 0;
     var began = 0;
+    var ticked = 0;
     var since = Date.now();
     el.mmCabinet.classList.remove('is-jackpot', 'is-tense');
 
@@ -21943,7 +21976,7 @@ window.BAF = window.BAF || {};
       var now = Array.prototype.map.call(strip.children, function (c) { return c.getAttribute('data-face'); }).slice(0, 3);
       var last = i === 2 && tense;
       var c = last ? 0.25 : 0.5;     // with a pair up, the last one takes much longer to slow down
-      var n = Math.round(REEL_PACE * ms[i] / 1000 * (1 + c) / 2);
+      var n = Math.round(REEL_PACE * ms[i] / 1000 * (c + (1 - c) / REEL_BRAKE));
       var list = [];
       for (var k = 0; k < n; k++) list.push(pickRandom(REEL_FACES));
       list[1] = faces[i];
@@ -21953,7 +21986,8 @@ window.BAF = window.BAF || {};
       strip.innerHTML = '';
       list.concat(now).forEach(function (f) { strip.appendChild(reelCell(f)); });
       node.classList.remove('is-match');
-      var r = { node: node, strip: strip, from: n + 1, ms: ms[i], c: c, at: 0, speed: REEL_PACE, seen: 0, soon: null };
+      node.classList.add('is-fast');
+      var r = { node: node, strip: strip, from: n + 1, ms: ms[i], c: c, at: 0, speed: REEL_PACE, seen: 0, soon: null, fast: true };
       r.move = function (at) {
         r.at = at;
         strip.style.transform = 'translate3d(0, ' + (top - at * cell).toFixed(2) + 'px, 0)';
@@ -21966,6 +22000,7 @@ window.BAF = window.BAF || {};
       if (over) return;
       over = true;
       machine.hurry = null;
+      reels.forEach(function (r) { r.node.classList.remove('is-fast'); });
       el.mmCabinet.classList.remove('is-tense');
       if (el.mmPrompt) el.mmPrompt.textContent = '';
       if (win) {
@@ -21989,6 +22024,7 @@ window.BAF = window.BAF || {};
       if (stopped !== i) return;
       stopped++;
       reels[i].move(1);
+      reels[i].node.classList.remove('is-fast');
       Audio.playReelStop(i, i < 2 ? i === 0 || tense : win);
       if (i === 1 && tense) {
         reels[0].node.classList.add('is-match');
@@ -22021,8 +22057,15 @@ window.BAF = window.BAF || {};
         r.move(at);
         if (ts > r.seen && r.seen) r.speed = (before - at) * 1000 / (ts - r.seen);
         r.seen = ts;
-        // A tick for each picture that goes by on the next reel to stop, climbing when there's a pair up
-        if (i === stopped && Math.floor(at) < was) Audio.playReelTick(i === 2 && tense ? Math.max(0, 14 - was) : 0);
+        if (r.fast !== r.speed >= REEL_BLUR) {
+          r.fast = !r.fast;
+          r.node.classList.toggle('is-fast', r.fast);
+        }
+        // A tick as pictures go by on the next reel to stop (a rattle, flat out), climbing when there's a pair up
+        if (i === stopped && Math.floor(at) < was && ts - ticked > 46) {
+          ticked = ts;
+          Audio.playReelTick(i === 2 && tense ? Math.max(0, 14 - was) : 0);
+        }
         if (t === 1) stop(i);
       });
       window.requestAnimationFrame(frame);
@@ -22162,7 +22205,7 @@ window.BAF = window.BAF || {};
     machine.formId = res.formId || 'bear';
     machine.near = false;
 
-    if (el.mmSign) el.mmSign.textContent = kind === 'sure' ? 'Guaranteed Prize!' : (res.lucky ? 'Lucky Mystery Box!' : (kind === 'free' ? 'Free Mystery Box!' : 'Mystery Box Machine'));
+    if (el.mmSign) el.mmSign.textContent = kind === 'sure' ? 'Guaranteed Prize!' : (res.lucky ? 'Lucky Spin!' : (kind === 'free' ? 'Free Spin!' : 'Spin Machine'));
     if (el.mmWallet) el.mmWallet.textContent = formatNum(memorySave.totalBlueberries - (res.outcome === 'berries' ? res.amount : 0));
     if (el.boxModal) el.boxModal.classList.add('is-hidden');
     var drop = function () {
@@ -22255,6 +22298,8 @@ window.BAF = window.BAF || {};
           // that somehow hasn't the berries for it is given it as a present.)
           if (BAF.Tutorial && memorySave.totalBlueberries >= BOX_COST) BAF.Tutorial.firstBox();
           else mmPresent();
+        } else if (Storage.tourLeft() && BAF.Tutorial) {
+          BAF.Tutorial.carryOn();
         } else {
           var retired = Storage.takeRetiredNote();
           var back = retired ? 0 : Storage.takeRefundNote();   // one at a time: that one can wait
@@ -22319,6 +22364,23 @@ window.BAF = window.BAF || {};
     window.requestAnimationFrame(drawPrizeFrame);
   }
 
+  // A bolt of fabric, and beside it the Fabtastic hat or outfit it's a part of, sparkling away
+  function mmShowBolt(res) {
+    el.mmVisual.innerHTML = SVG_BOLT + '<span class="mm-for" aria-hidden="true"></span>';
+    el.mmVisual.classList.add('is-pair');
+    var c = document.createElement('canvas');
+    c.setAttribute('role', 'img');
+    c.setAttribute('aria-label', res.item.name);
+    el.mmVisual.appendChild(c);
+    prizeScene = { canvas: c, icon: true, slot: res.slot, id: res.item.id, start: 0, last: 0 };
+    renderItemIconCanvas(c, res.slot, res.item.id, PAIR_W, PAIR_H, PAIR_SCALE, 0);
+    window.requestAnimationFrame(drawPrizeFrame);
+  }
+
+  var PAIR_W = 126;
+  var PAIR_H = 96;
+  var PAIR_SCALE = 1.8;
+
   function drawPrizeFrame(ts) {
     var p = prizeScene;
     if (!p || !BAF.Characters) return;
@@ -22327,6 +22389,10 @@ window.BAF = window.BAF || {};
     p.last = ts;
     if (!p.start) p.start = ts;
     var t = (ts - p.start) / 1000;
+    if (p.icon) {
+      renderItemIconCanvas(p.canvas, p.slot, p.id, PAIR_W, PAIR_H, PAIR_SCALE, t);
+      return;
+    }
     var ctx = p.canvas.getContext('2d');
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (p.canvas.width !== PRIZE_W * dpr) {
@@ -22374,10 +22440,11 @@ window.BAF = window.BAF || {};
     var showFabric = false;
     var confettiColors = null;
     prizeScene = null;
+    el.mmVisual.classList.remove('is-pair');
 
     if (res.outcome === 'miss') {
       title = machine.near ? 'So close!' : 'No luck this time!';
-      note = 'Better luck on the next pull!';
+      note = 'Better luck on the next spin!';
       el.mmVisual.innerHTML = '';
     } else if (res.outcome === 'berries') {
       theme = 'berries';
@@ -22413,7 +22480,7 @@ window.BAF = window.BAF || {};
       note = res.headStart ? 'A head start on ' + animal + '\u2019s ' + res.item.name + '! Collect 5 bolts to finish it.'
         : 'For ' + animal + '\u2019s ' + res.item.name + '. Collect 5 bolts to finish it.';
       showFabric = true;
-      el.mmVisual.innerHTML = SVG_BOLT;
+      mmShowBolt(res);
       confettiColors = ['#FFD86B', '#FFF5CC', '#E7B340'];
     }
 
@@ -22421,8 +22488,8 @@ window.BAF = window.BAF || {};
     el.mmClovers.innerHTML = '';
     if (res.outcome === 'miss' && Storage.hasPrizesLeft()) {
       var luck = Storage.getLuck();
-      note = luck.left ? 'But you\u2019ve won a clover! ' + (luck.left === 1 ? 'One more' : 'Two more') + ', and your next box is certain to hold a prize.'
-        : 'But that\u2019s three clovers! Your next Mystery Box is certain to hold a prize.';
+      note = luck.left ? 'But you\u2019ve won a clover! ' + (luck.left === 1 ? 'One more' : 'Two more') + ', and your next spin is certain to win a prize.'
+        : 'But that\u2019s three clovers! Your next spin is certain to win a prize.';
       drawClovers(el.mmClovers, luck);
       el.mmClovers.children[luck.of - luck.left - 1].classList.add('is-new');
     }
@@ -23311,7 +23378,7 @@ window.BAF = window.BAF || {};
       else if (shopOpen) UI.closeHatShop();
       else if (machine.phase === 'revealed') mmClose();
       else if (boxesOpen && machine.phase === 'idle') closeBoxes();
-      else if (machine.phase === 'idle' && BAF.Pages) BAF.Pages.closeTop();
+      else if (machine.phase === 'idle' && BAF.Pages) BAF.Pages.back();
     },
 
     openBoxes: openBoxes,
@@ -23503,7 +23570,7 @@ window.BAF = window.BAF || {};
                   return;
                 }
                 sound('playMission', true);
-                moment('\uD83C\uDF81', 'Card full!', 'Twenty stamps, and a free box is yours', 'Free box!', function () {
+                moment('\uD83C\uDFB0', 'Card full!', 'Twenty stamps, and a free spin is yours', 'Free spin!', function () {
                   drawStamps();
                   after(60);
                 });
@@ -23597,7 +23664,7 @@ window.BAF = window.BAF || {};
             again($('recap-rank'), 'is-new');
             sound('playLevelUp');
             if (pay && pay !== 'box') addBerries(pay);
-            moment(String(p.up.rank), 'Rank up!', p.up.name, pay === 'box' ? '\uD83C\uDF81 Free box!' : (pay ? '+' + pay + BERRY : ''), function () { go(i + 1); });
+            moment(String(p.up.rank), 'Rank up!', p.up.name, pay === 'box' ? '\uD83C\uDFB0 Free spin!' : (pay ? '+' + pay + BERRY : ''), function () { go(i + 1); });
             set(parts[i + 1].r, p.to);
           });
         };
@@ -23639,11 +23706,11 @@ window.BAF = window.BAF || {};
         week.innerHTML = '';
         M.DAYS.forEach(function (pay, d) {
           var on = d < day.slot;
-          var cell = make('streak-pip' + (on ? ' is-on' : ''), on ? '' : (pay === 'box' ? '\uD83C\uDF81' : ''));
+          var cell = make('streak-pip' + (on ? ' is-on' : ''), on ? '' : (pay === 'box' ? '\uD83C\uDFB0' : ''));
           if (on) cell.innerHTML = M.flameArt(day.day, '');
           week.appendChild(cell);
         });
-        $('streak-pay').textContent = (day.pay === 'box' ? '\uD83C\uDF81 Free box!' : '+' + day.pay + BERRY) + (day.umbrella ? '  +1 \u2602\uFE0F' : '');
+        $('streak-pay').textContent = (day.pay === 'box' ? '\uD83C\uDFB0 Free spin!' : '+' + day.pay + BERRY) + (day.umbrella ? '  +1 \u2602\uFE0F' : '');
         box.classList.remove('is-lit');
         again(box, 'is-on');
         sound('playRush');
@@ -23727,7 +23794,7 @@ window.BAF = window.BAF || {};
     cards.innerHTML = '';
     var pips = $('recap-stamps');
     pips.innerHTML = '';
-    for (var i = 1; i <= BAF.Missions.CARD; i++) pips.appendChild(make('recap-pip', i === BAF.Missions.CARD ? '\uD83C\uDF81' : ''));
+    for (var i = 1; i <= BAF.Missions.CARD; i++) pips.appendChild(make('recap-pip', i === BAF.Missions.CARD ? '\uD83C\uDFB0' : ''));
     drawStamps();
     $('recap-extra').innerHTML = '';
     $('recap-rank-tag').textContent = '';
@@ -23873,7 +23940,7 @@ window.BAF = window.BAF || {};
 <script data-module="home_ui.js">
 /**
  * Bob and Friends - Home pages
- * House (cut-away by day or night, tap a room for its wardrobe and furniture; the rooms open one at
+ * House (cut-away by day or night, tap a room for a closer look and its wardrobe; the rooms open one at
  * a time, going by every metre ever climbed), Portobello Road
  * furniture shop, Animal Levels, Bob's Scrapbook (stats), Missions with the stamp card, the
  * Day Streak and the developer tools.
@@ -23952,43 +24019,75 @@ window.BAF = window.BAF || {};
   // ==========================================================================
 
   // The whole house on a page of its own, drawn for the player's (below) and for their friends'
-  // (friends.js). `h` is the page: {el, canvas, view, bounce, placed, gear, berries, night}
+  // (friends.js). `h` is the page: {el, canvas, view, cam, zoom, bounce, placed, gear, berries, night}.
+  // view is how the whole house fits, zoom is the room being looked at closely (if any), and cam is
+  // where the camera has got to on its way from one to the other.
 
   // The house spans the screen; sky and soil run on past it to fill taller phones
   function fitHouse(h, box) {
     var H = BAF.House;
+    // (measured as it is with the whole house showing: the bar at the bottom changes for a close-up)
+    var el = $(h.el);
+    var close = el.classList.contains('is-zoomed');
+    el.classList.remove('is-zoomed');
     var bar = document.querySelector('#' + h.el + ' .house-bar-top').getBoundingClientRect();
     var foot = document.querySelector('#' + h.el + ' .house-bar-bottom').getBoundingClientRect();
     var page = $(h.canvas).getBoundingClientRect();
+    if (close) el.classList.add('is-zoomed');
     var top = bar.bottom - page.top - 12;
     var bottom = foot.top - page.top - 4;
     var k = Math.min(box.w / H.HOUSE_W, (bottom - top) / H.HOUSE_H);
     return {
-      w: box.w, h: box.h, k: k,
+      w: box.w, h: box.h, k: k, top: top, bottom: bottom,
       x: (box.w - H.HOUSE_W * k) / 2,
       y: top + ((bottom - top) - H.HOUSE_H * k) / 2
     };
   }
 
+  // Where the camera is wanted: on the whole house, or on one room, as big as will fit between the bars
+  function houseGoal(h) {
+    var v = h.view;
+    var r = h.zoom && BAF.House.roomRect(h.zoom);
+    if (!r) return v;
+    var k = Math.max(v.k, Math.min((v.w - 14) / r.w, (v.bottom - v.top - 30) / r.h));
+    return { k: k, x: v.w / 2 - (r.x + r.w / 2) * k, y: (v.top + v.bottom) / 2 - (r.y + r.h / 2) * k };
+  }
+
   function drawHousePage(h, t) {
     var box = fitCanvas($(h.canvas));
     if (!box) return;
-    if (!h.view || h.view.w !== box.w || h.view.h !== box.h) h.view = fitHouse(h, box);
+    if (!h.view || h.view.w !== box.w || h.view.h !== box.h) {
+      h.view = fitHouse(h, box);
+      h.cam = null;
+    }
     var H = BAF.House;
     var v = h.view;
     var c = box.ctx;
+
+    // The camera glides to where it's wanted, then keeps perfectly still (which is when the picture sharpens)
+    var goal = houseGoal(h);
+    var cam = h.cam || goal;
+    var dt = h.seen === undefined ? 0 : Math.min(0.1, Math.max(0, t - h.seen));
+    h.seen = t;
+    if (Math.abs(cam.k - goal.k) * v.w + Math.abs(cam.x - goal.x) + Math.abs(cam.y - goal.y) < 0.6) cam = goal;
+    else {
+      var ease = 1 - Math.exp(-12 * dt);
+      cam = { k: cam.k + (goal.k - cam.k) * ease, x: cam.x + (goal.x - cam.x) * ease, y: cam.y + (goal.y - cam.y) * ease };
+    }
+    h.cam = cam;
+
     var edge = h.night ? H.EDGE_NIGHT : H.EDGE;
-    var ground = v.y + H.GROUND_Y * v.k;
+    var ground = Math.max(0, Math.min(box.h, cam.y + H.GROUND_Y * cam.k));
     c.setTransform(box.d, 0, 0, box.d, 0, 0);
     c.fillStyle = edge.sky;
     c.fillRect(0, 0, box.w, ground);
     c.fillStyle = edge.soil;
     c.fillRect(0, ground, box.w, box.h - ground);
-    if (v.x > 0.5) {
+    if (cam.x > 0.5) {
       c.fillStyle = edge.grass;
-      c.fillRect(0, ground - 1, box.w, 7 * v.k);
+      c.fillRect(0, ground - 1, box.w, 7 * cam.k);
     }
-    c.setTransform(box.d * v.k, 0, 0, box.d * v.k, v.x * box.d, v.y * box.d);
+    c.setTransform(box.d * cam.k, 0, 0, box.d * cam.k, cam.x * box.d, cam.y * box.d);
 
     var b = h.bounce;
     if (b) {
@@ -24001,7 +24100,7 @@ window.BAF = window.BAF || {};
     H.drawHouse(c, {
       placed: h.placed,
       time: t,
-      pxScale: box.d * v.k,
+      pxScale: box.d * v.k,       // (a close-up magnifies this, and house.js sharpens it once it's still)
       berries: h.berries,
       gear: h.gear,
       night: h.night,
@@ -24012,9 +24111,16 @@ window.BAF = window.BAF || {};
 
   // Which room was tapped, if any
   function roomAt(h, ev) {
-    if (!h.view || h.bounce) return null;
+    var cam = h.cam || h.view;
+    if (!cam || h.bounce) return null;
     var r = $(h.canvas).getBoundingClientRect();
-    return BAF.House.hitTest((ev.clientX - r.left - h.view.x) / h.view.k, (ev.clientY - r.top - h.view.y) / h.view.k);
+    return BAF.House.hitTest((ev.clientX - r.left - cam.x) / cam.k, (ev.clientY - r.top - cam.y) / cam.k);
+  }
+
+  // In for a closer look at one room, or (with nothing) back out to the whole house
+  function zoomTo(h, room) {
+    h.zoom = room || null;
+    $(h.el).classList.toggle('is-zoomed', Boolean(h.zoom));
   }
 
   function bounceRoom(h, room, then) { h.bounce = { room: room, t: 0, start: clock(), then: then }; }
@@ -24029,9 +24135,11 @@ window.BAF = window.BAF || {};
       // Looking round before any room is open doesn't use up the news of the first one
       if (!peek && BAF.Storage.getProgress().houseUnlocked) BAF.Storage.markSeen('house');
       house.peek = Boolean(peek);
+      house.lookAt(null);
       house.resume();
     },
 
+    // (back from a wardrobe, the camera is still on the room it belongs to)
     resume: function () {
       house.view = null;
       house.bounce = null;
@@ -24068,9 +24176,18 @@ window.BAF = window.BAF || {};
 
     frame: function (t) { drawHousePage(house, t); },
 
+    // The first tap on a room is for a closer look. Another on the same room goes in: an animal's
+    // wardrobe, or the furniture for the hall. A tap on the sky, the roof or the soil comes back out.
     tap: function (ev) {
+      if (house.bounce) return;
       var key = roomAt(house, ev);
-      if (!key) return;
+      if (!key) {
+        if (house.zoom) {
+          sound('playCloudPoof');
+          house.lookAt(null);
+        }
+        return;
+      }
       var then = null;
       if (house.shut[key]) {
         var room = roomNamed(key);
@@ -24079,15 +24196,38 @@ window.BAF = window.BAF || {};
           + num(room.goal - BAF.Storage.getProgress().distance) + 'm to go!', 2600);
       } else if (key === 'store') {
         sound('playBlueberry', 3, false);
+        house.lookAt(key);
         BAF.UI.toast(storeNote(house.berries), 2600);
-      } else if (key === 'hall') {
-        sound('playJump', false);
-        then = function () { open('deco', 'house'); };
+      } else if (house.zoom !== key) {
+        sound('playJump', key !== 'hall');
+        house.lookAt(key);
       } else {
-        sound('playJump', true);
-        then = function () { BAF.UI.openWardrobe(key); };
+        sound('playJump', key !== 'hall');
+        then = house.goIn;
       }
       bounceRoom(house, key, then);
+    },
+
+    lookAt: function (key) {
+      zoomTo(house, key);
+      if (!key) return;
+      var go = $('btn-house-room');
+      go.textContent = key === 'hall' ? '\uD83D\uDECB\uFE0F Furniture' : '\uD83C\uDFA9 Wardrobe';
+      go.classList.toggle('is-hidden', key === 'store');
+    },
+
+    // Into the room that's being looked at
+    goIn: function () {
+      if (house.zoom === 'hall') open('deco', 'house');
+      else if (FORMS.indexOf(house.zoom) !== -1) BAF.UI.openWardrobe(house.zoom);
+    },
+
+    // The back button comes out of a close-up first, and only then shuts the page
+    stays: function () {
+      if (!house.zoom) return false;
+      sound('playCloudPoof');
+      house.lookAt(null);
+      return true;
     }
   };
 
@@ -24476,7 +24616,7 @@ window.BAF = window.BAF || {};
       tile('Total climbed', num(st.distance) + 'm');
       tile('Lifetime blueberries', num(st.berries));
       tile('Best berry haul', num(st.bestRunBerries));
-      tile('Mystery boxes', num(st.boxes));
+      tile('Spins', num(st.boxes));
       tile('Hats & outfits', countOwned(save) + ' of ' + countOwned(null));
       tile('Blueberries spent', num(st.spent));
       tile('Furniture', save.decorOwned.length + ' of ' + BAF.House.CATALOG.length);
@@ -24595,18 +24735,18 @@ window.BAF = window.BAF || {};
       $('rank-fill').style.transform = 'scaleX(' + r.q.toFixed(3) + ')';
       $('rank-count').textContent = num(r.into) + ' / ' + num(r.need) + ' XP';
       var next = L.rankPay(r.rank + 1);
-      $('rank-note').textContent = 'Missions earn XP. Rank ' + (r.rank + 1) + ' wins ' + (next === 'box' ? 'a free box!' : next + BERRY);
+      $('rank-note').textContent = 'Missions earn XP. Rank ' + (r.rank + 1) + ' wins ' + (next === 'box' ? 'a free spin!' : next + BERRY);
 
       var togo = M.CARD - save.stamps;
-      $('stamp-title').textContent = (togo === 1 ? 'One more mission' : togo + ' more missions') + ' for a free box';
+      $('stamp-title').textContent = (togo === 1 ? 'One more mission' : togo + ' more missions') + ' for a free spin';
       var card = $('stamp-row');
       card.innerHTML = '';
       for (var n = 1; n <= M.CARD; n++) {
         var on = n <= save.stamps;
         card.appendChild(make('div', 'stamp' + (on ? ' is-on' : '') + (n <= M.HEAD_START ? ' is-bob' : '') + (n === M.CARD ? ' is-gift' : ''),
-          on ? '\uD83D\uDC3E' : (n === M.CARD ? '\uD83C\uDF81' : String(n))));
+          on ? '\uD83D\uDC3E' : (n === M.CARD ? '\uD83C\uDFB0' : String(n))));
       }
-      $('stamp-note').textContent = 'Each mission earns a stamp, and a full card wins a free Mystery Box. Bob\u2019s done the first '
+      $('stamp-note').textContent = 'Each mission earns a stamp, and a full card wins a free spin on the Spin Machine. Bob\u2019s done the first '
         + (M.HEAD_START === 2 ? 'two' : M.HEAD_START) + ' for you!';
       $('btn-free-box').classList.toggle('is-hidden', !save.freeBoxes || missions.peek);
     },
@@ -24648,10 +24788,10 @@ window.BAF = window.BAF || {};
         // (a week carried over from before there were streaks began some days back: those are just ticked)
         var nth = day.day - day.slot + d;
         cell.appendChild(make('small', '', nth > 0 ? 'Day ' + nth : '\u2713'));
-        var art = make('div', 'day-art', done ? '' : (pay === 'box' ? '\uD83C\uDF81' : '\uD83E\uDED0'));
+        var art = make('div', 'day-art', done ? '' : (pay === 'box' ? '\uD83C\uDFB0' : '\uD83E\uDED0'));
         if (done) art.innerHTML = M.flameArt(Math.max(1, day.streak), '');
         cell.appendChild(art);
-        cell.appendChild(make('b', '', pay === 'box' ? 'Box!' : '+' + pay));
+        cell.appendChild(make('b', '', pay === 'box' ? 'Spin!' : '+' + pay));
         week.appendChild(cell);
       });
 
@@ -24795,6 +24935,14 @@ window.BAF = window.BAF || {};
     }
   }
 
+  // The close button, a tap beside the page, or Esc. The page on top may have something to do first
+  // (come out of a close-up, or wait for an answer), and then it stays put.
+  function back() {
+    var top = stack.length && pages[stack[stack.length - 1]];
+    if (top && top.stays && top.stays()) return;
+    closeTop();
+  }
+
   function closeTop() {
     var name = stack.pop();
     if (!name) return;
@@ -24860,6 +25008,14 @@ window.BAF = window.BAF || {};
   on('btn-free-box', missions.openFree);
   on('btn-house-deco', opener('deco', 'house'));
   on('btn-house-night', house.switchNight);
+  on('btn-house-out', function () {
+    sound('playCloudPoof');
+    house.lookAt(null);
+  });
+  on('btn-house-room', function () {
+    sound('playJump', house.zoom !== 'hall');
+    house.goIn();
+  });
   on('house-canvas', house.tap);
   on('deco-action', deco.act);
   on('dev-down', function () { dev.level(-1); });
@@ -24899,13 +25055,14 @@ window.BAF = window.BAF || {};
     BAF.UI.stopEvents(node);
     node.addEventListener('click', function (ev) {
       var closes = ev.target === node || (ev.target.closest && ev.target.closest('[data-close-page]'));
-      if (closes) closeTop();
+      if (closes) back();
     });
   });
 
   BAF.Pages = {
     open: open,
     closeTop: closeTop,
+    back: back,
     showPerks: function (form) {
       levels.open = form;
       levels.render();
@@ -24916,7 +25073,7 @@ window.BAF = window.BAF || {};
     add: function (name, page) { pages[name] = page; },
     kit: {
       FORMS: FORMS, NAMES: NAMES, byId: $, num: num, make: make, sound: sound, on: on, fitCanvas: fitCanvas,
-      drawHousePage: drawHousePage, shutRooms: shutRooms, roomAt: roomAt, bounceRoom: bounceRoom, storeNote: storeNote
+      drawHousePage: drawHousePage, shutRooms: shutRooms, roomAt: roomAt, zoomTo: zoomTo, bounceRoom: bounceRoom, storeNote: storeNote
     }
   };
 })();
@@ -24996,6 +25153,7 @@ window.BAF = window.BAF || {};
     asking: '',       // 'name' or 'leave' while one of those is being dealt with
     signal: true,
     view: 'week',     // or 'all': which board is showing
+    must: null,       // the tour is waiting here: the page stays open until they've joined, or can't just now
 
     enter: function () {
       O.markSeen();
@@ -25022,6 +25180,7 @@ window.BAF = window.BAF || {};
       var body = $('friends-body');
       var top = body.scrollTop;
       var isIn = O.isIn();
+      $(friends.el).classList.toggle('is-must', Boolean(friends.must));
       body.innerHTML = '';
       friends.faces = [];
       $('friends-sub').textContent = !isIn ? 'Climb together, wherever you are'
@@ -25057,6 +25216,7 @@ window.BAF = window.BAF || {};
         body.appendChild(make('p', 'friends-text', where === 'safari'
           ? 'Tap Share, then \u201CAdd to Home Screen\u201D. Open the game from there and come back to this page to join your friends.'
           : 'This copy of the game can\u2019t save, so it can\u2019t keep your place on the board. Play from the web link to join in!'));
+        if (friends.must) body.appendChild(button('Carry on', 'sb-btn-play', friends.settle));
         return;
       }
       friends.nameForm(body, 'Pick a nickname to join in!', 'Join', '', O.join,
@@ -25114,11 +25274,16 @@ window.BAF = window.BAF || {};
           friends.signal = true;
           if (BAF.Pages.current() === 'friends') friends.render();
           BAF.UI.toast('Hello, ' + O.name() + '!');
+          friends.settle();
         }, function (e) {
           K.sound('playCloudPoof');
           go.disabled = input.disabled = false;
           go.textContent = action;
           error.textContent = whatWentWrong(e, name);
+          // The tour can't wait for a signal: they can join from the Friends button another time
+          if (friends.must && e.why === 'offline' && !form.querySelector('.friends-later')) {
+            form.insertBefore(button('Carry on for now', 'friends-later', friends.settle), go.nextSibling);
+          }
         });
       });
       body.appendChild(form);
@@ -25202,6 +25367,17 @@ window.BAF = window.BAF || {};
       body.appendChild(foot);
     },
 
+    // Lets the tour know it can carry on, and the page shut again
+    settle: function () {
+      var done = friends.must;
+      if (!done) return;
+      friends.must = null;
+      $(friends.el).classList.remove('is-must');
+      done();
+    },
+
+    stays: function () { return Boolean(friends.must); },
+
     askLeave: function (body) {
       body.appendChild(make('h3', 'friends-title', 'Leave the board?'));
       body.appendChild(make('p', 'friends-text', 'Your nickname and best climb will be taken down, and nobody can visit you. The game on this phone stays just as it is.'));
@@ -25248,6 +25424,7 @@ window.BAF = window.BAF || {};
       visit.who = who;
       visit.view = null;
       visit.bounce = null;
+      K.zoomTo(visit, null);
       visit.placed = who.placed;
       visit.gear = who.gear;
       visit.berries = who.berries;
@@ -25280,7 +25457,7 @@ window.BAF = window.BAF || {};
         tag = ordinal(who.place);
         lines.push('Best climb ' + num(who.best) + 'm');
         lines.push('Rank ' + who.rank + ': ' + BAF.Loops.rankName(who.rank));
-        lines.push('Tap a room to say hello');
+        lines.push(visit.zoom ? 'Tap the hall again to step back' : 'Tap a room for a closer look');
       }
       visit.form = form;
       $('visit-name').textContent = name;
@@ -25304,14 +25481,27 @@ window.BAF = window.BAF || {};
       return n ? n + (n === 1 ? ' piece' : ' pieces') + ' of furniture in here' : 'No furniture in here yet';
     },
 
+    // A tap on a room goes in for a closer look. One more on it, or on the sky, the roof or the soil,
+    // steps back out to the whole house.
     tap: function (ev) {
       if (visit.bounce) return;
       var room = K.roomAt(visit, ev);
-      visit.show(room === 'hall' ? null : room);
+      var out = !room || room === visit.zoom;
+      if (out && visit.zoom) K.sound('playCloudPoof');
+      K.zoomTo(visit, out || visit.shut[room] ? null : room);
+      visit.show(out || room === 'hall' ? null : room);
       if (!room) return;
-      if (room === 'store') K.sound('playBlueberry', 3, false);
-      else K.sound('playJump', room !== 'hall');
+      if (!out) K.sound(room === 'store' ? 'playBlueberry' : 'playJump', room === 'store' ? 3 : room !== 'hall', false);
       K.bounceRoom(visit, room, null);
+    },
+
+    // The back button comes out of a close-up first, and only then goes back to the board
+    stays: function () {
+      if (!visit.zoom) return false;
+      K.sound('playCloudPoof');
+      K.zoomTo(visit, null);
+      visit.show(null);
+      return true;
     },
 
     frame: function (t) {
@@ -25349,7 +25539,15 @@ window.BAF = window.BAF || {};
     friends.redraw();
   });
 
-  BAF.Friends = { showTitle: showTitle };
+  BAF.Friends = {
+    showTitle: showTitle,
+    // For the tour: the Friends page, which stays open until they've joined (or can't just now), and then calls `done`
+    joinFirst: function (done) {
+      friends.must = done;
+      BAF.Pages.open('friends');
+      if (O.isIn()) friends.settle();
+    }
+  };
 })();
 
 </script>
@@ -29471,31 +29669,16 @@ window.BAF = window.BAF || {};
   // at: what the spotlight falls on (every match, if there are several). scene: the shop or page that
   // has to be open, if any. start: sets the stop up. press: this one is for the player to do, so a tap
   // on the spotlight does it and there's no Next button. when: leaves the stop out if it isn't true.
-  var STOPS = [
-    {
-      who: 'bear', at: '.title-stats .sb-pill:last-child',
-      text: function () {
-        return isNew() ? 'These are your blueberries. You started with 200, and that\u2019s enough for a Mystery Box!'
-          : 'All your blueberries are kept here. Now, what to spend them on?';
-      }
-    },
-    { when: isNew, who: 'pigeon', at: '#btn-box-title', press: function () { return openFirstBox(); }, text: 'So let\u2019s open one! Tap the button.' },
-    { when: isNew, who: 'pigeon', at: '#btn-box-regular', chooser: true, press: function () { return buyFirstBox(); }, text: 'This one costs 200. Tap it to see what\u2019s inside!' },
-    {
-      when: function () { return !isNew() && !tour.bought; }, who: 'pigeon', at: '#btn-box-title', box: true,
-      text: 'Mystery Boxes cost 200, and you might win a hat or an outfit for one of us. Look for this button here or after a climb.'
-    },
-    {
-      when: function () { return isNew() || BAF.Storage.hasPrizesLeft(); }, who: 'kiwi', scene: 'boxes', at: '#box-luck',
-      text: 'Not every pull wins a prize. A miss gives you a clover instead, and three clovers make your next box certain to hold one!'
-    },
-    {
-      who: 'pigeon', scene: 'hats', at: function () { return tour.prize ? '#hat-grid [data-item-id="' + tour.prize + '"]' : '#hat-grid'; },
-      text: function () {
-        return tour.prize ? 'This is Lock & Co., and there\u2019s your new top hat! Tap any hat you\u2019ve won and we\u2019ll put it on.'
-          : 'This is Lock & Co., with every hat there is. Tap one you\u2019ve won and we\u2019ll put it on.';
-      }
-    },
+  // Lock & Co., and the best things in it: shown to everyone
+  var HATS = {
+    who: 'pigeon', scene: 'hats', at: function () { return tour.prize ? '#hat-grid [data-item-id="' + tour.prize + '"]' : '#hat-grid'; },
+    start: function () { BAF.Storage.tipSeen('hats'); },
+    text: function () {
+      return tour.first && tour.prize ? 'This is Lock & Co., and there\u2019s your new top hat! Tap any hat you\u2019ve won and we\u2019ll put it on.'
+        : 'This is Lock & Co., with every hat there is. Tap one you\u2019ve won and we\u2019ll put it on.';
+    }
+  };
+  var FABTASTIC = [
     {
       who: 'pigeon', scene: 'hats', at: '#hat-grid .is-fabtastic', within: '#hat-grid',
       start: function () { BAF.UI.showFabtastic('shelf'); },
@@ -29504,13 +29687,30 @@ window.BAF = window.BAF || {};
     {
       who: 'pigeon', scene: 'hats', at: '#hat-grid .is-demo', within: '#hat-grid',
       start: function () { BAF.UI.showFabtastic('fabric'); },
-      text: 'You can\u2019t win one in one go. Boxes sometimes hold a bolt of fabric for one, and it takes 5 bolts to sew it.'
+      text: 'You can\u2019t win one in one go. The Spin Machine sometimes gives a bolt of fabric for one, and it takes 5 bolts to sew it.'
     },
     {
       who: 'bear', scene: 'hats', at: '.shop-window-stage',
       start: function () { BAF.UI.showFabtastic('worn'); },
       text: 'Collect all 5 and it\u2019s yours to wear. Ooh, I do like this one!'
+    }
+  ];
+
+  function onBoard() { return BAF.Online.isIn(); }
+
+  // Everything, for anyone who asks to see it again (How to Play, in the settings)
+  var STOPS = [
+    { who: 'bear', at: '.title-stats .sb-pill:last-child', text: 'All your blueberries are kept here. Now, what to spend them on?' },
+    {
+      who: 'pigeon', at: '#btn-box-title', box: true,
+      text: 'A spin on the Spin Machine costs 200, and you might win a hat or an outfit for one of us. Look for this button here or after a climb.'
     },
+    {
+      when: function () { return BAF.Storage.hasPrizesLeft(); }, who: 'kiwi', scene: 'boxes', at: '#box-luck',
+      text: 'Not every spin wins a prize. A miss gives you a clover instead, and three clovers make your next spin certain to win one!'
+    },
+    HATS
+  ].concat(FABTASTIC, [
     {
       who: 'kiwi', scene: 'outfits', at: '#hat-grid',
       text: 'Savile Row is one tab along, and it\u2019s all outfits. Everyone has their own set, so tap our names to see them.'
@@ -29519,7 +29719,7 @@ window.BAF = window.BAF || {};
       who: 'bear', scene: 'house', at: '#house-canvas', inset: 7,
       text: function () {
         return BAF.Storage.getProgress().houseUnlocked
-          ? 'Home sweet home! Tap a room for its owner\u2019s wardrobe and furniture.'
+          ? 'Home sweet home! Tap a room for a closer look, and again for its owner\u2019s wardrobe and furniture.'
           : 'Home sweet home! Climb ' + goal() + 'm in total to open my room, and another opens every ' + goal() + 'm after that.';
       }
     },
@@ -29538,7 +29738,7 @@ window.BAF = window.BAF || {};
     },
     {
       who: 'deer', scene: 'missions', at: '#mission-list',
-      text: 'You get three missions for each climb. They earn berries, XP and stamps towards a free box!'
+      text: 'You get three missions for each climb. They earn berries, XP and stamps towards a free spin!'
     },
     {
       who: 'redpanda', scene: 'days', at: '#day-hero',
@@ -29549,46 +29749,61 @@ window.BAF = window.BAF || {};
       text: 'These gifts fill up while you\u2019re away. Tap one when it turns gold!'
     },
     {
-      who: 'deer', at: '.dock',
-      text: 'Everything else is down here, and your friends are too! To see all this again, tap How to Play in the settings.'
+      who: 'deer', scene: 'friends', at: '#friends-body',
+      text: function () {
+        return onBoard() ? 'Your friends are in here. There\u2019s a new race every week, and you can tap anyone to visit their house!'
+          : 'This is where you join your friends. There\u2019s a new race every week, and you can visit each other\u2019s houses!';
+      }
     },
+    { who: 'deer', at: '.dock', text: 'Everything is down here. To see all this again, tap How to Play in the settings.' },
     { who: 'bear', at: '#btn-play', text: 'And that\u2019s everything. See you up there!', next: 'Finish' }
-  ];
+  ]);
 
-  // A new player's tour is a short one: their first box, bought with their own berries, and off they
-  // go. There's no skipping it, with or without the lesson. Everything else waits for TIPS, below.
-  var FIRST = [
-    { who: 'bear', at: '.title-stats .sb-pill:last-child', text: 'These are your blueberries. You start with 200, and that\u2019s just enough for a Mystery Box!' },
-    { who: 'pigeon', at: '#btn-box-title', press: function () { return openFirstBox(); }, text: 'So let\u2019s open one! Tap the button.' },
-    { who: 'pigeon', at: '#btn-box-regular', chooser: true, press: function () { return buyFirstBox(); }, text: 'This one costs 200. Tap it to see what\u2019s inside!' },
-    { who: 'bear', at: '#btn-play', text: 'We\u2019ll show you everything else as you come to it. See you up there!', next: 'Finish' }
+  // A new player's tour has no Skip, and two things in it are theirs to do: a first spin, paid for
+  // with their own berries, and joining their friends. FIRST_REST is all that's left once the spin is
+  // done, which is also where the tour picks up if the game is shut halfway.
+  var FIRST_SPIN = [
+    { who: 'bear', at: '.title-stats .sb-pill:last-child', text: 'These are your blueberries. You start with 200, and that\u2019s just enough for a go on the Spin Machine!' },
+    { who: 'pigeon', at: '#btn-box-title', press: function () { return openFirstBox(); }, text: 'So let\u2019s have a spin! Tap the button.' },
+    { who: 'pigeon', at: '#btn-box-regular', chooser: true, press: function () { return buyFirstBox(); }, text: 'A spin costs 200. Tap it, then pull the lever!' }
   ];
+  var FIRST_REST = [HATS].concat(FABTASTIC, [
+    {
+      when: function () { return !onBoard(); }, who: 'deer', at: '#btn-friends-title', press: function () { return meetFriends(); },
+      text: 'One last thing: your friends are in here! Tap Friends and pick a nickname to join them.'
+    },
+    {
+      when: onBoard, later: true, who: 'deer', scene: 'friends', at: '#friends-body',
+      text: 'There you are! A new race starts every Monday, and whoever climbs highest wears the crown. Tap anyone to visit their house!'
+    },
+    { who: 'bear', at: '#btn-play', text: 'We\u2019ll show you everything else as you come to it. See you up there!', next: 'Finish' }
+  ]);
 
   // One of us says what a place is for, the first time a player goes there
   var TIPS = {
     hats: {
       who: 'pigeon', at: '#hat-grid',
-      text: 'This is Lock & Co., with every hat there is. Tap one you\u2019ve won and we\u2019ll put it on. The sparkly Fabtastic ones are sewn from 5 bolts of fabric, which turn up in boxes.'
+      text: 'This is Lock & Co., with every hat there is. Tap one you\u2019ve won and we\u2019ll put it on. The sparkly Fabtastic ones are sewn from 5 bolts of fabric, which the Spin Machine hands out.'
     },
     outfits: { who: 'kiwi', at: '#hat-grid', text: 'Savile Row is all outfits. Everyone has their own set, so tap our names to see them.' },
     house: {
       who: 'bear', at: '#house-canvas', inset: 7,
       text: function () {
         return BAF.Storage.getProgress().houseUnlocked
-          ? 'Home sweet home! Tap a room for its owner\u2019s wardrobe and furniture.'
+          ? 'Home sweet home! Tap a room for a closer look, and again for its owner\u2019s wardrobe and furniture.'
           : 'Home sweet home! Climb ' + goal() + 'm in total to open my room, and another opens every ' + goal() + 'm after that.';
       }
     },
     deco: { who: 'redpanda', at: '#deco-grid', text: 'This is the Furniture Shop. Hall and garden pieces are ready now, and ours come with our rooms. Each of ours earns us XP!' },
     levels: { who: 'deer', at: '.level-card', one: true, text: 'Fill the XP bar and we level up, and every level wins a perk for our climbs! Furniture for our rooms is what earns the XP.' },
-    missions: { who: 'deer', at: '#mission-list', text: 'You get three missions for each climb. They earn berries, XP and stamps towards a free box!' },
+    missions: { who: 'deer', at: '#mission-list', text: 'You get three missions for each climb. They earn berries, XP and stamps towards a free spin!' },
     days: { who: 'redpanda', at: '#day-hero', text: 'Climb every day to grow your flame! It goes out if you stop, but an umbrella keeps it dry if you miss a day.' },
     timers: { who: 'kiwi', at: '#timer-basket, #timer-parcel', text: 'These gifts fill up while you\u2019re away. Tap one when it turns gold! The basket gives your next climb a Golden Start, too.' }
   };
 
   function canBuyBox() { return BAF.Storage.load().totalBlueberries >= 200; }
 
-  // ---- a new player's first box: they tap the real buttons, and pay for it with the real berries ----
+  // ---- a new player's first spin: they tap the real buttons, and pay for it with the real berries ----
   function openFirstBox() {
     sound('playJump', true);
     BAF.UI.openBoxes(afterFirstBox);
@@ -29605,8 +29820,28 @@ window.BAF = window.BAF || {};
 
   function afterFirstBox() {
     if (!tour || tour.over) return;
+    tour.prize = newestHat();
+    show('tour', true);
+    goToStop(tour.i + 1);
+  }
+
+  function newestHat() {
     var hats = BAF.Storage.load().unlockedHats.bear;
-    tour.prize = hats[hats.length - 1];
+    return hats.length > 1 ? hats[hats.length - 1] : null;
+  }
+
+  // ---- joining their friends: the Friends page takes over until they're in (or can't be, just now) ----
+  function meetFriends() {
+    sound('playJump', false);
+    show('tour', false);
+    BAF.Friends.joinFirst(afterFriends);
+    return 'wait';
+  }
+
+  // The page is still open: if they're on the board the next stop is about it, and if not it's put away
+  function afterFriends() {
+    if (!tour || tour.over) return;
+    tour.scene = 'friends';
     show('tour', true);
     goToStop(tour.i + 1);
   }
@@ -29619,6 +29854,7 @@ window.BAF = window.BAF || {};
     missions: { open: function () { BAF.Pages.open('missions', null, true); }, close: function () { BAF.Pages.closeTop(); } },
     days: { open: function () { BAF.Pages.open('days', null, true); }, close: function () { BAF.Pages.closeTop(); } },
     house: { open: function () { BAF.Pages.open('house', null, true); }, close: function () { BAF.Pages.closeTop(); } },
+    friends: { open: function () { BAF.Pages.open('friends'); }, close: function () { BAF.Pages.closeTop(); } },
     deco: { open: function () { BAF.Pages.open('deco', 'redpanda', true); }, close: function () { BAF.Pages.closeTop(); } }
   };
 
@@ -29626,10 +29862,15 @@ window.BAF = window.BAF || {};
   // be skipped. tip: it's just the one card, about the place of that name.
   var tour = null;
 
-  function startTour() {
+  // `rest` is for a new player's tour that was cut short after the spin: it carries on from there
+  function startTour(rest) {
     if (tour) return;
-    var first = isNew();
-    tour = { i: -1, stops: first ? FIRST : STOPS, first: first, scene: null, since: 0, bought: false, prize: null };
+    var fresh = isNew();
+    var first = fresh || rest === true;
+    tour = {
+      i: -1, stops: !first ? STOPS : (fresh ? FIRST_SPIN.concat(FIRST_REST) : FIRST_REST), first: first,
+      scene: null, since: 0, bought: false, prize: fresh ? null : newestHat()
+    };
     lesson = null;
     climbing = false;
     // Up before the practice climb ends, so nothing else greets the title screen in between
@@ -29639,12 +29880,13 @@ window.BAF = window.BAF || {};
     BAF.Engine.endPractice();
     var dots = $('tour-dots');
     dots.innerHTML = '';
-    // (A save that somehow hasn't the berries for its first box is given it instead, once this is over)
-    if (first && !canBuyBox()) {
+    // (A save that somehow hasn't the berries for its first spin is given the prize instead, once this is over)
+    if (fresh && !canBuyBox()) {
       endTour();
       return;
     }
-    tour.dots = tour.stops.filter(isOn);
+    if (first) BAF.Storage.beginTour();
+    tour.dots = tour.stops.filter(function (s) { return isOn(s) || s.later; });     // (later: it may well be on by the time it's reached)
     tour.dots.forEach(function () { dots.appendChild(document.createElement('span')); });
     goToStop(0);
   }
@@ -29687,7 +29929,7 @@ window.BAF = window.BAF || {};
       BAF.UI.showFabtastic(null);
       if (!stop.chooser) setScene(stop.scene || null);
       if (stop.start) stop.start();
-      // The box button only shows with enough blueberries, so it's lent to the tour for a moment
+      // The Spin Machine's button only shows with enough blueberries, so it's lent to the tour for a moment
       BAF.UI.refreshBadges();
       if (stop.box) $('btn-box-title').classList.remove('is-hidden');
       BAF.Engine.refreshTitle();
@@ -29746,6 +29988,9 @@ window.BAF = window.BAF || {};
     var top = Math.max(5, r.top - all.top - pad);
     var right = Math.min(all.width - 5, r.right - all.left + pad);
     var bottom = Math.min(all.height - 5, r.bottom - all.top + pad);
+    // Right at the foot of the screen there's no room underneath for the pointing hand: it goes on top
+    var low = Boolean(stop.press) && bottom + 46 > all.height;
+    $('tour').classList.toggle('is-low', low);
     var spot = $('tour-spot').style;
     spot.left = left + 'px';
     spot.top = top + 'px';
@@ -29756,7 +30001,7 @@ window.BAF = window.BAF || {};
     var h = card.offsetHeight;
     var safe = parseFloat(window.getComputedStyle($('tour')).paddingTop) || 0;
     var y = bottom + (stop.press ? 44 : 15);           // room for the pointing hand
-    if (y + h > all.height - 12) y = top - h - 17;
+    if (y + h > all.height - 12) y = top - h - (low ? 58 : 17);
     if (y < safe + 6) y = all.height - h - 22 - (parseFloat(window.getComputedStyle($('tour')).paddingBottom) || 0);
     card.style.top = y + 'px';
   }
@@ -29782,7 +30027,7 @@ window.BAF = window.BAF || {};
     BAF.UI.setOverlay('tour', false);
   }
 
-  // Had enough. A new player's first box isn't something to have enough of, though.
+  // Had enough. A new player's tour isn't something to have enough of, though.
   function skipTour() {
     if (tour && !tour.first) endTour();
   }
@@ -29824,7 +30069,7 @@ window.BAF = window.BAF || {};
     start();                                   // first, so the title screen is gone before...
     BAF.UI.setOverlay('welcome', false);       // ...it can be greeted again
   });
-  // Skipping the lesson isn't skipping the box: that's next, and they buy it like everyone else
+  // Skipping the lesson isn't skipping the spin: that's next, and they pay for it like everyone else
   on('btn-welcome-skip', function () {
     sound('playCloudPoof');
     closeWelcome();
@@ -29855,6 +30100,7 @@ window.BAF = window.BAF || {};
     welcome: welcome,
     start: start,
     firstBox: function () { if (!greeting && !lesson && isNew()) startTour(); },
+    carryOn: function () { if (!greeting && !lesson && !isNew()) startTour(true); },
     tip: tip,
     skipTour: skipTour,
     afterClimb: afterClimb,
