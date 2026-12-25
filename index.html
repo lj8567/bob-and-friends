@@ -410,6 +410,23 @@
       border-radius: 23px;
     }
 
+    /* The basket's been collected: this climb starts with a Golden Rush */
+    .title-actions .sb-btn-play.is-golden::after {
+      content: "\2728  Golden Start";
+      margin-left: 3px;
+      padding: 4px 9px 5px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFE178 0%, #FFAE38 100%);
+      box-shadow: 0 2px 0 var(--ink);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.1;
+      text-shadow: none;
+      white-space: nowrap;
+    }
+
     /* The Mystery Box button: only there when there's enough saved up to open one */
     .title-actions .sb-btn-box {
       padding: 10px 14px 11px;
@@ -494,6 +511,23 @@
     .dock-icon { font-size: 25px; line-height: 1.18; }
     .dock-tile .tile-new { display: none; top: -16px; right: 50%; transform: translateX(50%); font-size: 9px; padding: 2px 6px; animation: none; }
     .dock-tile.is-new .tile-new { display: block; }
+    .tile-place {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      margin-left: 2px;
+      padding: 1px 6px 2px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #FFFDF5;
+      box-shadow: 0 2px 0 var(--ink);
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .tile-place.is-first { background: linear-gradient(180deg, #FFE178 0%, #FFC233 100%); }
+    .tile-place.is-hidden, .dock-tile.is-new .tile-place { display: none; }
     .dock-tile.has-dot::before { top: 1px; right: calc(50% - 21px); }
 
     /* ==================== IN-GAME HUD ==================== */
@@ -521,11 +555,26 @@
       gap: 8px;
     }
 
+    /* Height and hearts side by side: one row, so the ledges coming down from the top are in plain view.
+       (On a narrow phone with extra hearts, the hearts drop to a row of their own.) */
     .hud-left-cluster {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 38px;
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 3px;
+      flex-flow: row wrap;
+      align-items: center;
+      align-content: flex-start;
+      gap: 3px 6px;
+    }
+
+    /* Sound is in the pause menu: one button fewer to hit by mistake, and room for the hearts */
+    #btn-mute-hud { display: none; }
+
+    /* A Golden Rush drains across the berry count */
+    .hud-berry-pill.is-rush {
+      background: linear-gradient(90deg, #FFD24A var(--rush, 0%), #FFF7DB var(--rush, 0%));
+      box-shadow: 0 3px 0 var(--ink), 0 0 0 3px rgba(255, 210, 74, 0.5);
     }
 
     .hud-altitude-pill {
@@ -584,7 +633,7 @@
       gap: 5px;
       height: 25px;
       padding: 0 7px 0 9px;
-      min-width: 173px;
+      min-width: 150px;
       max-width: 100%;
       background: rgba(255, 253, 245, 0.92);
       border: 2px solid var(--ink);
@@ -779,10 +828,11 @@
       position: absolute;
       inset: 0;
       z-index: 44;
-      pointer-events: auto;
-      cursor: pointer;
+      pointer-events: none;      /* a thumb that's down stays down, and one that lands is steering */
       background: transparent;
     }
+
+    #transform-cutscene.is-quick #transform-skill-card { display: none; }
 
     #transform-skill-card {
       position: absolute;
@@ -875,7 +925,7 @@
     /* ==================== A MISSION DONE, MID-CLIMB ==================== */
     #mission-pill {
       position: absolute;
-      top: calc(max(var(--safe-top), 6px) + 154px);
+      bottom: calc(var(--safe-bottom) + 86px);     /* above the paws, below where anyone is looking */
       left: 50%;
       display: flex;
       align-items: center;
@@ -890,7 +940,7 @@
       text-align: left;
       opacity: 0;
       visibility: hidden;
-      transform: translate(-50%, -18px) scale(0.8);
+      transform: translate(-50%, 18px) scale(0.8);
       transition: opacity 160ms ease, transform 260ms cubic-bezier(.22, 1.5, .36, 1), visibility 0s 260ms;
       z-index: 14;
     }
@@ -1255,6 +1305,9 @@
     @keyframes recapPaid { from { transform: scale(1.4); background: #FFE066; } }
     #recap-prompt { padding: 5px 20px 7px; border: 3px solid transparent; border-radius: 999px; color: #C9D4FF; font-size: 13px; font-weight: 800; line-height: 1.3; }
     #recap-prompt.is-ready { border-color: var(--ink); background: linear-gradient(180deg, #FFF1B8 0%, #FFCF5A 100%); box-shadow: 0 3px 0 #131B40; color: var(--ink); font-size: 16px; font-weight: 900; line-height: 1.06; animation: recapTag 380ms cubic-bezier(.2, 1.9, .4, 1) backwards, bafPulseSoft 1.4s 380ms ease-in-out infinite; }
+
+    #recap-again { margin-top: 3px; padding: 10px 30px 11px; border-radius: 19px; font-size: 20px; animation: recapTag 380ms cubic-bezier(.2, 1.9, .4, 1) 120ms backwards; }
+    #recap-again.is-hidden { display: none; }
 
     #recap-paw { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; font-size: 30px; line-height: 40px; text-align: center; visibility: hidden; pointer-events: none; }
     #recap-paw.is-off { visibility: visible; animation: recapPaw 360ms cubic-bezier(.4, 0, .7, 1) both; }
@@ -2830,6 +2883,12 @@
     #friends-page .page-card { background: linear-gradient(180deg, #FFFDF5 0%, #DDEFFF 100%); }
     #friends-body { margin-right: -8px; padding: 1px 8px 4px 1px; }
 
+    .friend-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: 9px; border: 2.5px solid var(--ink); border-radius: 999px; background: #F3E7CC; overflow: hidden; }
+    .friend-tab { padding: 7px 4px 8px; border: 0; background: none; color: var(--ink-soft); font-family: var(--font-storybook); font-size: 14px; font-weight: 900; line-height: 1.1; cursor: pointer; touch-action: manipulation; }
+    .friend-tab.is-on { background: linear-gradient(180deg, #FFE48F 0%, #FFCB52 100%); color: var(--ink); }
+    .friend-tab + .friend-tab { border-left: 2.5px solid var(--ink); }
+    .friend-crown { margin: 0 0 9px; font-size: 13px; font-weight: 800; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+
     .friend-list { display: flex; flex-direction: column; gap: 7px; }
 
     .friend-row {
@@ -2875,7 +2934,11 @@
     .friend-who b { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
     .friend-who i { flex: 0 0 auto; padding: 1px 7px 2px; border-radius: 999px; background: var(--ink); color: #FFF6DE; font-size: 10.5px; font-style: normal; line-height: 1.2; }
     .friend-who small { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 700; line-height: 1.2; color: var(--ink-soft); }
+    .friend-who em { flex: 0 0 auto; font-style: normal; font-size: 15px; line-height: 1; }
+    .friend-flame { flex: 0 0 auto; width: 19px; height: 22px; margin: -4px 0 -2px; }
+    .friend-who .friend-when { font-size: 10.5px; opacity: 0.85; }
     .friend-best { flex: 0 0 auto; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .friend-best.is-none { max-width: 58px; font-size: 11px; font-weight: 800; line-height: 1.15; text-align: right; color: var(--ink-soft); }
 
     @media (max-width: 350px) {
       .friend-row { gap: 6px; padding-left: 6px; padding-right: 9px; }
@@ -4015,7 +4078,7 @@ if ('serviceWorker' in navigator) {
             <button type="button" class="dock-tile" id="btn-house-title"><span class="dock-icon" aria-hidden="true">🏠</span>House<span class="new-badge tile-new">OPEN!</span></button>
             <button type="button" class="dock-tile" id="btn-levels-title"><span class="dock-icon" aria-hidden="true">⭐</span>Levels</button>
             <button type="button" class="dock-tile" id="btn-missions-title"><span class="dock-icon" aria-hidden="true">🎯</span>Missions<span class="new-badge tile-new">NEW!</span></button>
-            <button type="button" class="dock-tile" id="btn-friends-title"><span class="dock-icon" aria-hidden="true">🏆</span>Friends<span class="new-badge tile-new">NEW!</span></button>
+            <button type="button" class="dock-tile" id="btn-friends-title"><span class="dock-icon" aria-hidden="true">🏆</span>Friends<span class="new-badge tile-new">NEW!</span><span class="tile-place is-hidden" id="friends-place"></span></button>
           </nav>
         </div>
       </div>
@@ -4251,6 +4314,7 @@ if ('serviceWorker' in navigator) {
           <div class="recap-foot">
             <div class="recap-wallet" id="recap-wallet"><span id="recap-berries">0</span> 🫐</div>
             <div id="recap-prompt">Tap to skip</div>
+            <button type="button" class="sb-btn sb-btn-play is-hidden" id="recap-again">Play Again!</button>
           </div>
         </div>
         <div id="recap-paw" aria-hidden="true">🐾</div>
@@ -4648,7 +4712,7 @@ if ('serviceWorker' in navigator) {
         <div class="sb-card modal-card">
           <canvas id="welcome-animals" aria-hidden="true"></canvas>
           <h2 class="modal-title">Welcome!</h2>
-          <p class="modal-subtitle">New here? Bob can show you how to climb, introduce everyone and help you open your first Mystery Box.</p>
+          <p class="modal-subtitle">New here? Bob can show you how to climb before you open your first Mystery Box.</p>
           <div class="modal-actions">
             <button type="button" class="sb-btn sb-btn-play" id="btn-welcome-tutorial">Tutorial</button>
             <button type="button" class="sb-btn" id="btn-welcome-skip">Skip</button>
@@ -17123,7 +17187,7 @@ if ('serviceWorker' in navigator) {
   // being away, and none of them ever stands in the way of a climb.
   var TIMERS = [
     { id: 'basket', icon: '\uD83E\uDDFA', name: 'Basket', every: 15 * MIN,
-      about: 'Bob\u2019s berry basket fills up every 15 minutes' },
+      about: 'Bob\u2019s berry basket fills up every 15 minutes, and gives your next climb a Golden Start' },
     { id: 'parcel', icon: '\uD83D\uDCE6', name: 'Parcel', every: 480 * MIN, waits: true,
       about: 'Pigeozzle brings a free Mystery Box every 8 hours' }
   ];
@@ -17276,7 +17340,7 @@ if ('serviceWorker' in navigator) {
       text: function (m) { return 'Hop on ' + m.n + ' platforms'; }
     },
     dodge: {
-      icon: '\uD83D\uDC1D', pay: 20, from: 5000,
+      icon: '\uD83D\uDC1D', pay: 20, from: 12000,      // (the baddies start at 10,000m)
       target: function () { return Math.round(between(3, 8)); },
       text: function (m) { return 'Dodge ' + m.n + ' baddies'; }
     },
@@ -17681,8 +17745,18 @@ if ('serviceWorker' in navigator) {
       look.gear[f] = [save.equippedHats[f], save.equippedOutfits[f]];
       look.levels[f] = S.getLevel(f).level;
     });
-    return { best: clip(save.highScore, 1e7), distance: clip(save.stats.distance, 1e9), look: look };
+    // Whole numbers only: [which week, best climb in it], the same for the week before, and
+    // [days in a row, the day that was true of]
+    var week = S.getWeek();
+    look.wk = [week.id, clip(week.best, 1e7)];
+    look.pw = week.last ? [week.id - 1, clip(week.last, 1e7)] : [0, 0];
+    look.streak = [clip(save.streak, 1e5), save.lastDay ? Math.round(Date.parse(save.lastDay) / 864e5) : 0];
+    // (developer mode's climbs aren't for the board, so it's the best one without it)
+    return { best: clip(save.fairBest, 1e7), distance: clip(save.stats.distance, 1e9), look: look };
   }
+
+  function pair(v) { return Array.isArray(v) ? [clip(v[0], 1e7), clip(v[1], 1e7)] : [0, 0]; }
+  function dayNumber(date) { return Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 864e5); }
 
   // Blueberries come and go all the time, so on their own they aren't news
   function news(p) {
@@ -17701,7 +17775,9 @@ if ('serviceWorker' in navigator) {
       id: String(row.id), name: row.nickname.slice(0, 14),
       best: clip(row.best, 1e7), distance: clip(row.distance, 1e9),
       gear: {}, levels: {}, placed: {}, night: Boolean(look.night), berries: clip(look.berries, 1e9),
-      rank: clip(look.rank, 1e6) || BAF.Loops.oldRank(row.distance)     // or a version from before they sent it
+      rank: clip(look.rank, 1e6) || BAF.Loops.oldRank(row.distance),    // or a version from before they sent it
+      wk: pair(look.wk), pw: pair(look.pw), days: pair(look.streak),
+      at: (typeof row.updated_at === 'string' && Date.parse(row.updated_at)) || 0     // when they last sent news
     };
     FORMS.forEach(function (f) {
       var worn = Array.isArray(gear[f]) ? gear[f] : [];
@@ -17734,7 +17810,7 @@ if ('serviceWorker' in navigator) {
   }
 
   function getList() {
-    return asMe('GET', '/rest/v1/players?select=id,nickname,best,distance,look&order=best.desc,joined_at.asc&limit=' + MOST_PLAYERS).then(function (rows) {
+    return asMe('GET', '/rest/v1/players?select=id,nickname,best,distance,look,updated_at&order=best.desc,joined_at.asc&limit=' + MOST_PLAYERS).then(function (rows) {
       if (!Array.isArray(rows)) throw fail('offline');
       me.list = rows;
       me.listAt = Date.now();
@@ -17790,7 +17866,41 @@ if ('serviceWorker' in navigator) {
     }
     out.sort(function (a, b) { return b.best - a.best || (a.me ? 1 : 0) - (b.me ? 1 : 0); });
     out.forEach(function (p, i) { p.place = i && out[i - 1].best === p.best ? out[i - 1].place : i + 1; });
+
+    // This week's race, last week's winner, and whose flame is alight
+    var now = BAF.Storage.getWeek().id;
+    var today = dayNumber(new Date());
+    var won = 0;
+    out.forEach(function (p) {
+      p.week = p.wk[0] === now ? p.wk[1] : 0;
+      p.lastWeek = p.wk[0] === now - 1 ? p.wk[1] : (p.pw[0] === now - 1 ? p.pw[1] : 0);
+      p.flame = today - p.days[1] <= 1 ? p.days[0] : 0;      // lit today or yesterday, so it's still going
+      won = Math.max(won, p.lastWeek);
+    });
+    var race = out.filter(function (p) { return p.week > 0; }).sort(function (a, b) { return b.week - a.week; });
+    out.forEach(function (p) {
+      p.crown = out.length > 1 && won > 0 && p.lastWeek === won;
+      p.weekPlace = 0;
+    });
+    race.forEach(function (p, i) { p.weekPlace = i && race[i - 1].week === p.week ? race[i - 1].weekPlace : i + 1; });
     return out;
+  }
+
+  // Whoever is next above this player, this week or of all time: {q: how close, 0 to 1, text}
+  function rival() {
+    if (!isIn()) return null;
+    var all = everyone();
+    var mine = all.filter(function (p) { return p.me; })[0];
+    var near = null;
+    all.forEach(function (p) {
+      if (p.me) return;
+      [['week', ' this week'], ['best', '']].forEach(function (k) {
+        var theirs = p[k[0]];
+        var q = mine[k[0]] / theirs;
+        if (theirs > mine[k[0]] && (!near || q > near.q)) near = { q: q, text: '\uD83C\uDFC6 Beat ' + p.name + k[1] + ': ' + BAF.UI.formatNum(theirs + 1) + 'm' };
+      });
+    });
+    return near;
   }
 
   BAF.Online = {
@@ -17803,6 +17913,7 @@ if ('serviceWorker' in navigator) {
     },
 
     isIn: isIn,
+    rival: rival,
     name: function () { return me.name || ''; },
     listAt: function () { return me.listAt || 0; },
     everyone: everyone,
@@ -18018,6 +18129,9 @@ window.BAF = window.BAF || {};
   var DEV_BERRIES = 999999;
   var WELCOME_HAT = 'bear_hat_8';   // Sherlock Top Hat
   var STARTING_BERRIES = BOX_COST;  // enough for a new player's first Mystery Box
+  var STREAK_BORN = '2026-12-25';   // the first day there was a day streak to have
+  // The places a new player is shown round the first time they go there (see tutorial.js)
+  var TIP_NAMES = ['hats', 'outfits', 'house', 'deco', 'levels', 'missions', 'days', 'timers'];
 
   // ---- animal levels ----
   // Furniture for an animal's own room earns it XP, 1 for every 10 blueberries the piece costs.
@@ -18309,8 +18423,21 @@ window.BAF = window.BAF || {};
     save.luck = whole(o.luck, BAF.Missions.LUCKY_AFTER);     // boxes in a row with no prize
     save.days = whole(o.days);                                // climbing days, ever: missing one never resets it
     save.lastDay = /^\d{4}-\d\d-\d\d$/.test(o.lastDay) ? o.lastDay : '';
-    save.streak = o.streak === undefined ? save.days : whole(o.streak);     // days in a row, as of lastDay
-    save.bestStreak = Math.max(save.streak, whole(o.bestStreak));
+    if (o.streakFix === true) {
+      save.streak = whole(o.streak);                          // days in a row, as of lastDay
+      save.bestStreak = Math.max(save.streak, whole(o.bestStreak));
+      save.dayShift = whole(o.dayShift, BAF.Missions.DAYS.length - 1);
+    } else {
+      // For its first few hours the day streak handed every save its climbing days ever, as if they had
+      // all been in a row. Nobody can have more days in a row than there have been since it arrived.
+      // The week's prizes used to go by climbing days ever, so dayShift keeps everyone's place in those.
+      var had = o.streak === undefined ? save.days : whole(o.streak);
+      var most = save.lastDay >= STREAK_BORN ? Math.round((Date.parse(save.lastDay) - Date.parse(STREAK_BORN)) / 864e5) + 1 : 0;
+      save.streak = Math.min(had, most);
+      save.bestStreak = Math.max(save.streak, Math.min(most, whole(o.bestStreak)));
+      save.dayShift = (had - save.streak) % BAF.Missions.DAYS.length;
+    }
+    save.streakFix = true;
     save.umbrellas = o.umbrellas === undefined ? 1 : whole(o.umbrellas, BAF.Missions.UMBRELLAS);
     save.seenMissions = o.seenMissions === true;
 
@@ -18331,9 +18458,21 @@ window.BAF = window.BAF || {};
     save.news = o.news === true;                                // a mission finished
     save.seenAfford = whole(o.seenAfford, 999);                 // how much furniture they could buy
     save.seenLevelSum = whole(o.seenLevelSum, 999);             // all the animals' levels, added up
+
+    // ---- for the Friends board: this week's best climb, and last week's ----
+    save.week = weekEntry(o.week);
+    save.lastWeek = weekEntry(o.lastWeek);
+    // The best climb that developer mode had no hand in: the only one the board is told about
+    save.fairBest = o.fairBest === undefined ? save.highScore : Math.min(save.highScore, whole(o.fairBest));
+    save.boost = o.boost ? 1 : 0;                               // a Golden Start, waiting for the next climb
+    // Anyone who was playing before there were tips has found their own way round already
+    var knows = o.tips === undefined && (o.introDone === true || save.highScore > 0);
+    save.tips = TIP_NAMES.filter(function (t) { return knows || (Array.isArray(o.tips) && o.tips.indexOf(t) !== -1); });
     save.totalBlueberries += gone * BOX_COST;
     return save;
   }
+
+  function weekEntry(w) { return { id: whole(w && w.id, 1e6), best: whole(w && w.best, 1e7) }; }
 
   function sanitizeCore(obj) {
     var unlockedHats = sanitizePerFormUnlocked('hat', obj && obj.unlockedHats);
@@ -18401,6 +18540,13 @@ window.BAF = window.BAF || {};
     out.lastDay = s.lastDay;
     out.streak = s.streak;
     out.bestStreak = s.bestStreak;
+    out.dayShift = s.dayShift;
+    out.streakFix = s.streakFix;
+    out.week = { id: s.week.id, best: s.week.best };
+    out.lastWeek = { id: s.lastWeek.id, best: s.lastWeek.best };
+    out.fairBest = s.fairBest;
+    out.boost = s.boost;
+    out.tips = s.tips.slice();
     out.umbrellas = s.umbrellas;
     out.seenMissions = s.seenMissions;
     out.rank = s.rank;
@@ -18853,6 +18999,23 @@ window.BAF = window.BAF || {};
     return date.getFullYear() + '-' + two(date.getMonth() + 1) + '-' + two(date.getDate());
   }
 
+  // Weeks run from Monday to Sunday by the phone's own clock, and are numbered from 1970
+  function weekOf(date) {
+    return Math.floor(((date.getTime() - date.getTimezoneOffset() * 60000) / 864e5 + 3) / 7);
+  }
+
+  // This week's best climb so far. When a new week begins, the old one is put by as last week's.
+  function thisWeek(date) {
+    var s = memorySave;
+    var id = weekOf(date || new Date());
+    if (s.week.id !== id) {
+      if (s.week.id === id - 1) s.lastWeek = s.week;
+      s.week = { id: id, best: 0 };
+      persist(false);
+    }
+    return s.week;
+  }
+
   var Storage = {
     BOX_COST: BOX_COST,
     SURE_BOX_COST: SURE_BOX_COST,
@@ -18896,8 +19059,20 @@ window.BAF = window.BAF || {};
       var m = Math.max(0, Math.floor(Number(meters) || 0));
       var isNewBest = m > memorySave.highScore;
       if (isNewBest) memorySave.highScore = m;
+      // Developer mode is for trying things out, so its climbs stay off the Friends board
+      if (!memorySave.dev) {
+        if (m > memorySave.fairBest) memorySave.fairBest = m;
+        var week = thisWeek();
+        if (m > week.best) week.best = m;
+      }
       persist(true);
       return { highScore: memorySave.highScore, isNewBest: isNewBest };
+    },
+
+    // {id, best, last: last week's best, or 0 if there wasn't a climb in it}
+    getWeek: function (date) {
+      var w = thisWeek(date);
+      return { id: w.id, best: w.best, last: memorySave.lastWeek.id === w.id - 1 ? memorySave.lastWeek.best : 0 };
     },
 
     // O(1) straight from memory
@@ -19235,8 +19410,29 @@ window.BAF = window.BAF || {};
       var out = { berries: BAF.Loops.basket() };
       s.totalBlueberries += out.berries;
       s.stats.berries += out.berries;
+      s.boost = 1;
       persist(true);
       return out;
+    },
+
+    // A basket collected at home makes the next climb start golden. True if one was waiting: it's used now.
+    takeBoost: function () {
+      if (!memorySave.boost) return false;
+      memorySave.boost = 0;
+      persist(false);
+      return true;
+    },
+
+    // ---- being shown round, a place at a time ----
+    // Not until their first box is out of the way: there's enough going on before that
+    tipDue: function (name) {
+      return memorySave.welcome !== 1 && TIP_NAMES.indexOf(name) !== -1 && memorySave.tips.indexOf(name) === -1;
+    },
+
+    tipSeen: function (name) {
+      if (TIP_NAMES.indexOf(name) === -1 || memorySave.tips.indexOf(name) !== -1) return;
+      memorySave.tips.push(name);
+      persist(true);
     },
 
     // ---- red dots ----
@@ -19272,10 +19468,11 @@ window.BAF = window.BAF || {};
       var out = missed > s.umbrellas;
       var lit = done ? Math.max(1, s.streak) : (out || !s.lastDay ? 0 : s.streak);
       var day = done ? lit : lit + 1;
-      var slot = (day - 1) % BAF.Missions.DAYS.length;
+      var fresh = out || !s.lastDay;       // a new flame starts the week's prizes again, too
+      var slot = (day - 1 + (fresh ? 0 : s.dayShift)) % BAF.Missions.DAYS.length;
       var now = date || new Date();
       return {
-        day: day, slot: slot, pay: BAF.Missions.DAYS[slot], done: done, streak: lit, lost: out ? s.streak : 0,
+        day: day, slot: slot, pay: BAF.Missions.DAYS[slot], done: done, streak: lit, lost: out ? s.streak : 0, fresh: fresh,
         saves: out ? 0 : missed, umbrellas: s.umbrellas, best: Math.max(s.bestStreak, lit),
         left: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now
       };
@@ -19301,10 +19498,11 @@ window.BAF = window.BAF || {};
         s.days++;
         s.lastDay = today;
         s.streak = out.day.day;
+        if (out.day.fresh) s.dayShift = 0;
         s.umbrellas -= out.day.saves;
         out.day.record = s.streak > s.bestStreak && s.bestStreak > 1;
         s.bestStreak = Math.max(s.bestStreak, s.streak);
-        out.day.umbrella = s.streak % BAF.Missions.DAYS.length === 0 && s.umbrellas < BAF.Missions.UMBRELLAS;
+        out.day.umbrella = (s.streak + s.dayShift) % BAF.Missions.DAYS.length === 0 && s.umbrellas < BAF.Missions.UMBRELLAS;
         if (out.day.umbrella) s.umbrellas++;
         if (out.day.pay === 'box') s.freeBoxes++;
         else give(out.day.pay);
@@ -20799,6 +20997,7 @@ window.BAF = window.BAF || {};
       el.btnHouseTitle.querySelector('.tile-new').textContent = save.seenHouse ? 'NEW!' : 'OPEN!';
     }
     if (el.btnMissionsTitle) el.btnMissionsTitle.classList.toggle('is-new', !save.seenMissions);
+    if (el.btnPlay) el.btnPlay.classList.toggle('is-golden', save.boost > 0);
     showTimers();
     showDots();
     if (BAF.Friends) BAF.Friends.showTitle();
@@ -20897,7 +21096,8 @@ window.BAF = window.BAF || {};
     var r = el.timers[id].getBoundingClientRect();
     burst(r.left + r.width / 2, r.top, '+' + got.berries + ' \uD83E\uDED0', 14);
     flyBerries(el.timers[id], el.titleBerries, Math.min(13, got.berries), memorySave.totalBlueberries - got.berries, got.berries);
-    if (got.berries >= 50) { Audio.playJackpot(true); toast('What a basketful!', 2200); }
+    if (got.berries >= 50) Audio.playJackpot(true);
+    toast((got.berries >= 50 ? 'What a basketful! ' : '') + '\u2728 Golden Start: your next climb begins with a Golden Rush!', 3400);
     refreshTitleAndBadges();
     el.titleBerries.textContent = formatNum(memorySave.totalBlueberries - got.berries);
   }
@@ -21024,9 +21224,15 @@ window.BAF = window.BAF || {};
     if (day.done && day.slot === M.DAYS.length - 2) add(0.9, '\uD83D\uDD25 Climb tomorrow for a free box!');
     var mark = (Math.floor(Math.max(meters, s.highScore) / 5000) + 1) * 5000;
     if (isNewBest) add(meters / mark * 0.8, '\u26F0\uFE0F Next stop: ' + formatNum(mark) + 'm');
+    // Whoever is next above them on the Friends board. Within reach, that beats most things.
+    var rival = BAF.Online && BAF.Online.rival ? BAF.Online.rival() : null;
+    if (rival) {
+      add(rival.q, rival.text);
+      goals[goals.length - 1].rival = rival.q >= 0.6;
+    }
 
     // A little chance, or a slow-moving one would sit there climb after climb
-    goals.forEach(function (g) { g.rank = g.q + Math.random() * 0.16 + (g.best && g.q >= 0.9 ? 1 : 0); });
+    goals.forEach(function (g) { g.rank = g.q + Math.random() * 0.16 + (g.best && g.q >= 0.9 ? 1 : 0) + (g.rival ? 0.25 : 0); });
     return goals.sort(function (a, b) { return b.rank - a.rank; })[0];
   }
 
@@ -21562,6 +21768,11 @@ window.BAF = window.BAF || {};
     el.boxModal.classList.remove('is-hidden');
   }
 
+  // The first time somewhere, one of the gang says what it's for (tutorial.js decides whether it's due)
+  function tip(name) {
+    if (BAF.Tutorial && typeof BAF.Tutorial.tip === 'function') BAF.Tutorial.tip(name);
+  }
+
   var boxesDone = null;    // who to tell once they're put away (the tour)
   function openBoxes(done) {
     if (boxesOpen || machine.phase !== 'idle') return;
@@ -21582,7 +21793,7 @@ window.BAF = window.BAF || {};
   // Whichever comes first: a free box that's waiting, or the card to buy one from
   function boxButton() {
     if (memorySave.freeBoxes) straightToMachine('free');
-    else openBoxes(null);
+    else openBoxes(null);       // (the chooser says what clovers are for by itself)
   }
 
   function closeBoxes() {
@@ -22040,7 +22251,10 @@ window.BAF = window.BAF || {};
           refreshTitleAndBadges();
           BAF.Tutorial.welcome();
         } else if (Storage.welcomeBoxDue()) {
-          mmPresent();
+          // Their first box is still to be bought, and nothing else happens until it is. (Only a save
+          // that somehow hasn't the berries for it is given it as a present.)
+          if (BAF.Tutorial && memorySave.totalBlueberries >= BOX_COST) BAF.Tutorial.firstBox();
+          else mmPresent();
         } else {
           var retired = Storage.takeRetiredNote();
           var back = retired ? 0 : Storage.takeRefundNote();   // one at a time: that one can wait
@@ -22052,6 +22266,7 @@ window.BAF = window.BAF || {};
             refreshTitleAndBadges();
             toast('Animal levels have replaced the Power Up shop, so here are the ' + formatNum(back) + ' \uD83E\uDED0 you spent there!', 6500);
           }
+          if (!retired && !back && el.timerRow && !el.timerRow.classList.contains('is-hidden')) tip('timers');
         }
       });
     }, 420);
@@ -22494,7 +22709,7 @@ window.BAF = window.BAF || {};
         initialized = true;
 
         [
-          el.pauseModal, el.goModal, el.shopModal, el.slModal, el.transformCutscene, el.mmOverlay, el.boxModal,
+          el.pauseModal, el.goModal, el.shopModal, el.slModal, el.mmOverlay, el.boxModal,
           el.btnPause, el.btnMuteHud, el.btnPlay, el.btnShopTitle, el.btnBoxTitle,
           el.btnHouseTitle, el.btnLevelsTitle, el.btnMissionsTitle,
           el.btnSettings, el.settingsModal
@@ -22513,14 +22728,7 @@ window.BAF = window.BAF || {};
         ignoreEarlyTaps(el.goModal);
         ignoreEarlyTaps(el.slModal);
 
-        if (el.btnPlayAgain) {
-          el.btnPlayAgain.addEventListener('click', function () {
-            Audio.unlock();
-            Audio.playJump(true);
-            UI.setMode('playing');
-            if (typeof callbacks.onRestartGame === 'function') callbacks.onRestartGame();
-          });
-        }
+        if (el.btnPlayAgain) el.btnPlayAgain.addEventListener('click', UI.playAgain);
 
         if (el.btnRestartPause) {
           el.btnRestartPause.addEventListener('click', function () {
@@ -22624,6 +22832,7 @@ window.BAF = window.BAF || {};
             shopSlot = 'hat';
             previewHatOverride = null;
             updateShopUI();
+            if (shopMode === 'shop') tip('hats');
           });
         }
 
@@ -22633,6 +22842,7 @@ window.BAF = window.BAF || {};
             shopSlot = 'outfit';
             previewOutfitOverride = null;
             updateShopUI();
+            if (shopMode === 'shop') tip('outfits');
           });
         }
 
@@ -22725,17 +22935,6 @@ window.BAF = window.BAF || {};
           });
         }
 
-        if (el.transformCutscene) {
-          el.transformCutscene.addEventListener('click', function () {
-            Audio.unlock();
-            if (typeof callbacks.onSkipTransform === 'function') {
-              callbacks.onSkipTransform();
-            } else if (BAF.game && typeof BAF.game.skipTransformFreeze === 'function') {
-              BAF.game.skipTransformFreeze();
-            }
-          });
-        }
-
         if (el.btnSlRevive) {
           el.btnSlRevive.addEventListener('click', function () {
             Audio.unlock();
@@ -22808,6 +23007,14 @@ window.BAF = window.BAF || {};
       }
       setText(el.hudRunBerries, 'runB', formatNum(state.runBerries));
       setText(el.hudTotalBerries, 'totalB', '(' + formatNum(state.totalBerries) + ')');
+      // A Golden Rush drains across the berry count, a twentieth at a time
+      var rush = state.rush > 0 ? Math.ceil(state.rush * 20) * 5 : 0;
+      if (hudLast.rush !== rush && el.hudRunBerries) {
+        hudLast.rush = rush;
+        var pill = el.hudRunBerries.parentElement;
+        pill.classList.toggle('is-rush', rush > 0);
+        pill.style.setProperty('--rush', rush + '%');
+      }
 
       // Life hearts, up to five (dirty-checked)
       if (state.lives != null && el.lifeHearts && el.lifeHearts.length) {
@@ -22878,7 +23085,8 @@ window.BAF = window.BAF || {};
     },
 
     // Compact subtitle plaque (skillTitle ONLY) directly under the Activated ribbon
-    showTransformCutscene: function (formId) {
+    // quick: they've met this friend before, so it's over in a flash and there's no card to read
+    showTransformCutscene: function (formId, quick) {
       if (!initialized) cacheElements();
       var forms = getForms();
       var meta = forms[formId];
@@ -22888,6 +23096,7 @@ window.BAF = window.BAF || {};
 
       if (el.transformCutscene) {
         el.transformCutscene.setAttribute('data-form', formId);
+        el.transformCutscene.classList.toggle('is-quick', Boolean(quick));
         el.transformCutscene.classList.remove('is-hidden');
       }
       if (el.transformSkillTitle) {
@@ -23015,14 +23224,28 @@ window.BAF = window.BAF || {};
       stopCounting();
       el.goConfetti.innerHTML = '';
       el.goModal.classList.add('is-hidden');
-      el.goModal.classList.toggle('is-tutorial', Boolean(BAF.Tutorial && BAF.Tutorial.isClimbing()));
-      BAF.Recap.show(recap, function () {
+      var teaching = Boolean(BAF.Tutorial && BAF.Tutorial.isClimbing());
+      el.goModal.classList.toggle('is-tutorial', teaching);
+      var card = function () {
         if (uiMode !== 'gameover') return;
         cardAt = Date.now();
         el.goModal.classList.remove('is-hidden');
         if (runBerries) countUp(el.goRunBerries, 0, runBerries, Math.min(13, runBerries), 60);
         if (isNewBest) mmConfettiRain(40, el.goConfetti);
-      });
+      };
+      // With nothing won there's nothing to show off, so it's straight to the card and its Play Again
+      var earned = recap.xpWon || recap.day || recap.rooms.length || recap.extras.length || recap.ups.length
+        || recap.missions.some(function (m) { return m.done; });
+      if (earned) BAF.Recap.show(recap, card, teaching ? null : UI.playAgain);
+      else card();
+    },
+
+    // Straight back up: from the card, or from the recap before it
+    playAgain: function () {
+      Audio.unlock();
+      Audio.playJump(true);
+      UI.setMode('playing');
+      if (typeof callbacks.onRestartGame === 'function') callbacks.onRestartGame();
     },
 
     openShop: function (slot, formId, mode) {
@@ -23045,6 +23268,7 @@ window.BAF = window.BAF || {};
         previewRaf = window.requestAnimationFrame(drawPreviewFrame);
       }
       setOverlay('shop', true);
+      if (shopMode === 'shop') tip(shopSlot === 'outfit' ? 'outfits' : 'hats');
     },
 
     openWardrobe: function (formId) {
@@ -23486,14 +23710,16 @@ window.BAF = window.BAF || {};
 
   // data: {missions, fresh: the new mission for each slot, or null if its old one stays, stamps: how many there were before, xp: all of it so far, xpWon: how much this
   // climb's missions earned, ups: [{rank, pay}], rooms: [{name, goal}] it opened, extras: [{text, pay}], berries: how many there are now}
-  function show(data, done) {
+  // again: what Play Again does, if there's to be one here (it skips the card that `done` would show)
+  function show(data, done, again) {
     if (run) close();
     var paid = 0;
     data.missions.forEach(function (m) { if (m.done) paid += m.pay; });
     data.ups.forEach(function (u) { if (u.pay !== 'box') paid += u.pay; });
     data.extras.forEach(function (x) { paid += x.pay || 0; });
 
-    run = { steps: [], at: -1, done: done, since: Date.now(), over: false, timers: [], frame: 0, berries: 0, stamps: data.stamps, won: 0 };
+    run = { steps: [], at: -1, done: done, again: again || null, since: Date.now(), over: false, timers: [], frame: 0, berries: 0, stamps: data.stamps, won: 0 };
+    $('recap-again').classList.add('is-hidden');
     run.fresh = data.fresh;
     run.end = { berries: data.berries, stamps: data.stampsNow };
     addBerries(data.berries - paid, true);
@@ -23577,7 +23803,17 @@ window.BAF = window.BAF || {};
       run.since = Date.now();     // a tap meant for the skip doesn't close it
       $('recap-prompt').textContent = 'Tap to carry on';
       $('recap-prompt').classList.add('is-ready');
+      $('recap-again').classList.toggle('is-hidden', !run.again);
     });
+  }
+
+  function playAgain(ev) {
+    ev.stopPropagation();
+    if (!run || !run.over || !run.again || Date.now() - run.since < TAPS_FROM) return;
+    var again = run.again;
+    run.done = null;
+    close();
+    again();
   }
 
   function settle() {
@@ -23615,6 +23851,7 @@ window.BAF = window.BAF || {};
   }
 
   $('recap').addEventListener('click', tap);
+  $('recap-again').addEventListener('click', playAgain);
   window.addEventListener('keydown', function (ev) {
     if (!run || ev.repeat || (ev.code !== 'Space' && ev.code !== 'Enter')) return;
     ev.preventDefault();
@@ -23895,7 +24132,8 @@ window.BAF = window.BAF || {};
     render: function () {
       var S = BAF.Storage;
       var H = BAF.House;
-      var items = H.itemsFor(deco.room);
+      // Cheapest first, so there's always a next thing within reach (pieces at one price stay as they were)
+      var items = H.itemsFor(deco.room).slice().sort(function (a, b) { return a.price - b.price; });
       var pills = document.querySelectorAll('#deco-pills .form-pill');
       deco.shut = deco.peek ? {} : shutRooms();
       for (var p = 0; p < pills.length; p++) {
@@ -24407,7 +24645,9 @@ window.BAF = window.BAF || {};
       M.DAYS.forEach(function (pay, d) {
         var done = d < day.slot || (d === day.slot && day.done);
         var cell = make('div', 'day' + (done ? ' is-done' : (d === day.slot ? ' is-next' : '')));
-        cell.appendChild(make('small', '', 'Day ' + (day.day - day.slot + d)));
+        // (a week carried over from before there were streaks began some days back: those are just ticked)
+        var nth = day.day - day.slot + d;
+        cell.appendChild(make('small', '', nth > 0 ? 'Day ' + nth : '\u2713'));
         var art = make('div', 'day-art', done ? '' : (pay === 'box' ? '\uD83C\uDF81' : '\uD83E\uDED0'));
         if (done) art.innerHTML = M.flameArt(Math.max(1, day.streak), '');
         cell.appendChild(art);
@@ -24548,6 +24788,7 @@ window.BAF = window.BAF || {};
     showBerries();
     page.enter(arg, peek);
     BAF.UI.setOverlay(name, true);
+    if (!peek && BAF.Tutorial) BAF.Tutorial.tip(name);
     if (!raf) {
       lastTs = 0;
       raf = window.requestAnimationFrame(loop);
@@ -24754,6 +24995,7 @@ window.BAF = window.BAF || {};
     faces: [],
     asking: '',       // 'name' or 'leave' while one of those is being dealt with
     signal: true,
+    view: 'week',     // or 'all': which board is showing
 
     enter: function () {
       O.markSeen();
@@ -24783,7 +25025,7 @@ window.BAF = window.BAF || {};
       body.innerHTML = '';
       friends.faces = [];
       $('friends-sub').textContent = !isIn ? 'Climb together, wherever you are'
-        : (friends.signal ? 'Everyone\u2019s best climb. Tap a friend to visit!'
+        : (friends.signal ? (friends.view === 'week' ? 'This week\u2019s best climbs. A new race starts every Monday!' : 'Everyone\u2019s best climb. Tap a friend to visit!')
           : 'No signal, so this is from ' + ago(Date.now() - O.listAt()));
       if (!isIn) friends.invite(body);
       else if (friends.asking === 'name') friends.nameForm(body, 'A new nickname', 'Save', O.name(), O.rename);
@@ -24885,25 +25127,63 @@ window.BAF = window.BAF || {};
     // ---- the board ----
     board: function (body) {
       var everyone = O.everyone();
+      var week = friends.view === 'week';
+
+      var tabs = make('div', 'friend-tabs');
+      [['week', 'This week'], ['all', 'All time']].forEach(function (t) {
+        var tab = make('button', 'friend-tab' + (friends.view === t[0] ? ' is-on' : ''), t[1]);
+        tab.type = 'button';
+        tab.setAttribute('aria-pressed', String(friends.view === t[0]));
+        tab.addEventListener('click', function () {
+          if (friends.view === t[0]) return;
+          BAF.Audio.unlock();
+          K.sound('playJump', false);
+          friends.view = t[0];
+          friends.render();
+          $('friends-body').scrollTop = 0;
+        });
+        tabs.appendChild(tab);
+      });
+      body.appendChild(tabs);
+
+      // Whoever climbed highest last week wears the crown all this week
+      var kings = everyone.filter(function (p) { return p.crown; });
+      if (kings.length) {
+        var names = kings.map(function (p) { return p.me ? 'You' : p.name; });
+        body.appendChild(make('p', 'friend-crown', '\uD83D\uDC51 ' + names.join(' and ') + ' won last week with ' + num(kings[0].lastWeek) + 'm!'));
+      }
+
+      if (week) everyone = everyone.slice().sort(function (a, b) { return b.week - a.week || a.place - b.place; });
       var list = make('div', 'friend-list');
       everyone.forEach(function (p) {
-        var row = make('button', 'friend-row' + (p.me ? ' is-me' : '') + (p.place <= 3 && p.best ? ' is-top' + p.place : ''));
+        var place = week ? p.weekPlace : p.place;
+        var best = week ? p.week : p.best;
+        var row = make('button', 'friend-row' + (p.me ? ' is-me' : '') + (place && place <= 3 && best ? ' is-top' + place : ''));
         row.type = 'button';
-        row.appendChild(make('span', 'friend-place', p.place));
+        row.appendChild(make('span', 'friend-place', place || '\u2013'));
         var face = document.createElement('canvas');
         face.setAttribute('aria-hidden', 'true');
         row.appendChild(face);
         friends.faces.push({ canvas: face, form: 'bear', gear: p.gear.bear, scale: 0.55 });
         var who = make('span', 'friend-who');
         var name = make('b', '', p.name);
+        if (p.crown) name.appendChild(make('em', '', '\uD83D\uDC51'));
         if (p.me) name.appendChild(make('i', '', 'You'));
+        if (p.flame > 1) {
+          var flame = make('span', 'friend-flame');
+          flame.innerHTML = BAF.Missions.flameArt(p.flame);
+          name.appendChild(flame);
+        }
         who.appendChild(name);
         var small = make('small', '', 'Rank ' + p.rank);
         small.appendChild(make('span', '', ': ' + BAF.Loops.rankName(p.rank)));
         who.appendChild(small);
+        if (!p.me && p.at) who.appendChild(make('small', 'friend-when', 'Played ' + ago(Math.max(0, Date.now() - p.at))));
         row.appendChild(who);
-        row.appendChild(make('span', 'friend-best', num(p.best) + 'm'));
-        row.setAttribute('aria-label', ordinal(p.place) + ', ' + (p.me ? 'you' : p.name) + ', ' + num(p.best) + ' metres. Visit');
+        row.appendChild(make('span', 'friend-best' + (best ? '' : ' is-none'), best ? num(best) + 'm' : 'No climb yet'));
+        row.setAttribute('aria-label', (place ? ordinal(place) + ', ' : '') + (p.me ? 'you' : p.name) + ', '
+          + (best ? num(best) + ' metres' : 'no climb yet') + (week ? ' this week' : '')
+          + (p.crown ? ', last week\u2019s winner' : '') + (p.flame > 1 ? ', ' + p.flame + ' days in a row' : '') + '. Visit');
         row.addEventListener('click', function () {
           BAF.Audio.unlock();
           K.sound('playJump', true);
@@ -25054,6 +25334,14 @@ window.BAF = window.BAF || {};
   function showTitle() {
     var strip = $('btn-friends-title');
     strip.classList.toggle('is-new', !O.isIn() && !O.hasSeen());
+    // Their place in this week's race, once they've a climb in it and somebody to race
+    var all = O.isIn() ? O.everyone() : [];
+    var mine = all.filter(function (p) { return p.me; })[0];
+    var place = mine && all.length > 1 ? mine.weekPlace : 0;
+    var badge = $('friends-place');
+    badge.textContent = place ? ordinal(place) : '';
+    badge.classList.toggle('is-hidden', !place);
+    badge.classList.toggle('is-first', place === 1);
   }
 
   O.onChange(function () {
@@ -25127,12 +25415,23 @@ window.BAF = window.BAF || {};
   const TRANSFORM_FREEZE_DURATION = 2.0;
   const TRANSFORM_SKIP_MIN_ELAPSED = 0.9;
   const TRANSFORM_MORPH_AT = 0.75;
+  // Once a friend has had a turn, their arrival is only a flash: nobody wants to wait for it every time
+  const TRANSFORM_QUICK_DURATION = 0.7;
+  const TRANSFORM_QUICK_MORPH_AT = 0.24;
   const SECOND_LIFE_COST = 200;
   const DEATH_ANIM_DURATION = 0.95;
   const DEATH_WORDS = { fall: 'WAAAH!', bee: 'PFFFFT!', owl: 'BONK!', storm: 'BZZZT!' };
 
   // Every so often, out of nowhere, all the berries turn gold and are worth one more each
   const RUSH_SECONDS = 7;
+  const BOOST_SECONDS = 20;        // the Golden Start that a full basket buys the next climb
+  // Berries grabbed in a quick row: ten pays a bonus, twenty sets off a Golden Rush, and every twenty after pays more
+  const ROW_PAY = 5;
+  const ROW_PAY_LONG = 10;
+  const ROW_RUSH_AT = 20;
+  // Coming back from a pause: 3, 2, 1, and off
+  const RESUME_COUNT = 3;
+  const RESUME_STEP = 0.5;
   const COMBO_MOST = 16;
   const SECOND_LIFE_NEAR = 0.6;    // a Second Chance is only offered this close to the best climb, or past it
   const BEST_LINE_FROM = 500;      // metres: any lower and the line would only be in the way
@@ -25143,6 +25442,11 @@ window.BAF = window.BAF || {};
   const ENEMY_START_METERS = 10000;    // bees...
   const STORM_START_METERS = 14000;    // ...then rainclouds as well...
   const OWL_START_METERS = 22000;      // ...and really high up, owls
+  // Anyone who has been well past the bees meets a few of them sooner, so the start of a climb is never
+  // just a formality. Rainclouds and owls stay where they are.
+  const EARLY_BEES_BEST = 16000;       // a best climb past this brings them down...
+  const EARLY_BEES_PER_M = 0.3;        // ...by this much for each metre past it...
+  const EARLY_BEES_LOWEST = 4000;      // ...but never below here
 
   const CLOUD_CLEAR = 62;              // how far a raincloud keeps from the way up, middle to middle
   const OWL_PAD = 46;                  // an owl starts and finishes this far outside the screen
@@ -25312,13 +25616,19 @@ window.BAF = window.BAF || {};
   let transformTargetForm = 'bear';
   let transformPrevForm = 'bear';
   let transformMorphed = false;
+  let transformSpan = TRANSFORM_FREEZE_DURATION;   // how long this one lasts...
+  let transformMorphAt = TRANSFORM_MORPH_AT;       // ...and when the friend appears
+  const friendsMet = {};                           // who has had a turn before, on any climb
 
   let berryCombo = 0;
   let berryComboTimer = 0;
   let hopStreak = 0;       // hops upwards one after another, for the notes
   let hopFrom = 0;
   let rushLeft = 0;
+  let rushSpan = RUSH_SECONDS;   // how long the one that's on was to begin with
   let rushAt = 0;          // metres the next Golden Rush starts at
+  let enemyStart = ENEMY_START_METERS;   // where the bees begin on this climb
+  let resumeLeft = 0;      // seconds of countdown before a paused climb moves again
   let steerActiveTime = 0;
   let pawHintsHiddenForRun = false;
   let hitstopTimer = 0;
@@ -25388,6 +25698,7 @@ window.BAF = window.BAF || {};
       FORM_IDS_ALL.forEach((id) => {
         formLevels[id] = safeStorage().getLevel(id).level;
         perks[id] = safeStorage().getPerks(id);
+        friendsMet[id] = Boolean(data.stats && data.stats['form_' + id] > 0);
       });
     } catch (_) {}
     refreshGearCache();
@@ -25678,6 +25989,7 @@ window.BAF = window.BAF || {};
   // Bees and rainclouds only: owls turn up on top of these (see launchOwl), so there's more room
   // between the others once they do
   function getEnemySpacingForAltitude(mAlt) {
+    if (mAlt < ENEMY_START_METERS) return rand(780, 1000);     // the early ones are few and far between
     if (mAlt < STORM_START_METERS) return rand(620, 800);
     if (mAlt < 19000) return rand(440, 580);
     if (mAlt < OWL_START_METERS) return rand(320, 450);
@@ -25914,9 +26226,9 @@ window.BAF = window.BAF || {};
 
       createPlatform(targetX, newY, w, type, mAlt, false);
 
-      // Bees and rainclouds ONLY spawn at 10,000m+
+      // Bees and rainclouds only from where they begin on this climb (10,000m, or lower for old hands)
       let foe = null;
-      if (mAlt >= ENEMY_START_METERS && newY <= nextHazardY) {
+      if (mAlt >= enemyStart && newY <= nextHazardY) {
         foe = spawnHazard(highestLoadbearingX, highestLoadbearingY, targetX, newY, mAlt);
         nextHazardY = newY - getEnemySpacingForAltitude(mAlt);
       }
@@ -25983,6 +26295,9 @@ window.BAF = window.BAF || {};
     heartLost = false;
     berryRow = 0;
     bestAt = practice ? 0 : highScore;
+    enemyStart = practice ? ENEMY_START_METERS
+      : Math.round(clamp(ENEMY_START_METERS - (highScore - EARLY_BEES_BEST) * EARLY_BEES_PER_M, EARLY_BEES_LOWEST, ENEMY_START_METERS) / 100) * 100;
+    resumeLeft = 0;
     bestPassed = false;
     friendLines = practice ? [] : getFriendLines();
     friendNext = 0;
@@ -25998,6 +26313,7 @@ window.BAF = window.BAF || {};
     hopStreak = 0;
     hopFrom = 0;
     rushLeft = 0;
+    rushSpan = RUSH_SECONDS;
     rushAt = rand(2500, 7000);
     nextOwlAt = OWL_START_METERS + rand(0, 400);
   }
@@ -26073,7 +26389,7 @@ window.BAF = window.BAF || {};
       highestLoadbearingY = startY - 372;
       highestLoadbearingX = ledgeBeforeX = W * 0.62;
       nextOrbY = firstOrbY - rand(1000, 1400) * perks.bear.bubbles;
-      nextHazardY = startY - (ENEMY_START_METERS / METERS_PER_PX);
+      nextHazardY = startY - (enemyStart / METERS_PER_PX);
     }
 
     populateUpTo(cameraY - H * 0.75);
@@ -26102,7 +26418,11 @@ window.BAF = window.BAF || {};
     // "Restart" from the pause menu: keep what the abandoned climb earned
     if (mode === 'paused') {
       bankRun();
-      safeStorage().recordScore(meters);
+      const st = safeStorage();
+      st.recordScore(meters);
+      const end = typeof st.endClimb === 'function' ? st.endClimb(meters) : null;
+      const ui = safeUI();
+      if (end && (end.day || end.found) && ui && typeof ui.toastClimbEnd === 'function') ui.toastClimbEnd(end);
     }
     loadPersistentState();
     activePointers.clear();
@@ -26124,6 +26444,10 @@ window.BAF = window.BAF || {};
     if (banner) banner.classList.remove('show', 'visible', 'is-visible');
 
     resetRun();
+
+    // A basket that was collected at home: this climb starts golden
+    const st = safeStorage();
+    if (typeof st.takeBoost === 'function' && st.takeBoost()) startRush(BOOST_SECONDS, 'GOLDEN START!');
   }
 
   // ---- practice climb ----
@@ -26149,7 +26473,7 @@ window.BAF = window.BAF || {};
     orbs = [];
     hazards = [];
     nextOrbY = Math.min(highestLoadbearingY, player.y) - rand(300, 450);
-    nextHazardY = startY - (ENEMY_START_METERS / METERS_PER_PX);
+    nextHazardY = startY - (enemyStart / METERS_PER_PX);
     player.invincibleTimer = Math.max(player.invincibleTimer, 1.2);
     beginCounting();
     syncHUD(true);
@@ -26210,6 +26534,8 @@ window.BAF = window.BAF || {};
       return true;
     } else if (mode === 'paused') {
       mode = 'playing';
+      resumeLeft = RESUME_COUNT * RESUME_STEP;
+      resumeBeep(RESUME_COUNT);
       lastTs = performance.now();
       setUIMode('playing');
       const modal = document.getElementById('pause-modal');
@@ -26217,6 +26543,28 @@ window.BAF = window.BAF || {};
       return false;
     }
     return false;
+  }
+
+  function resumeBeep(n) {
+    const audio = safeAudio();
+    if (!audio) return;
+    if (n > 0 && typeof audio.playTap === 'function') audio.playTap((RESUME_COUNT - n) * 3);
+    else if (n <= 0 && typeof audio.playJump === 'function') audio.playJump(true);
+  }
+
+  // Everything holds still while the numbers count down. A thumb put down now is steering by the end of it.
+  function updateResuming(dt) {
+    const was = Math.ceil(resumeLeft / RESUME_STEP);
+    resumeLeft = Math.max(0, resumeLeft - dt);
+    const now = Math.ceil(resumeLeft / RESUME_STEP);
+    if (now !== was) resumeBeep(now);
+  }
+
+  // The app has gone out of sight, or something has come up over it: nobody should lose a climb to that
+  function stepAway() {
+    if (practice) return;
+    if (mode === 'transforming') skipTransformFreeze();
+    if (mode === 'playing') togglePause();
   }
 
   // Leave the climb (from pause or game over) and return to the title screen
@@ -26245,10 +26593,13 @@ window.BAF = window.BAF || {};
   function beginTransformCutscene(targetId) {
     transformPrevForm = formId;
     transformTargetForm = targetId;
-    transformFreezeLeft = TRANSFORM_FREEZE_DURATION;
+    const quick = !practice && friendsMet[targetId];
+    transformSpan = quick ? TRANSFORM_QUICK_DURATION : TRANSFORM_FREEZE_DURATION;
+    transformMorphAt = quick ? TRANSFORM_QUICK_MORPH_AT : TRANSFORM_MORPH_AT;
+    transformFreezeLeft = transformSpan;
     transformMorphed = false;
     mode = 'transforming';
-    activePointers.clear();
+    // (a thumb that's held down stays down: it's still steering when the climb moves again)
     lastBanner = getFormInfo(targetId).banner;
 
     // Clear existing orbs immediately so none linger underneath the cutscene
@@ -26264,7 +26615,7 @@ window.BAF = window.BAF || {};
     const ui = safeUI();
     if (ui) {
       if (typeof ui.showTransformCutscene === 'function') {
-        ui.showTransformCutscene(targetId);
+        ui.showTransformCutscene(targetId, quick);
       } else if (typeof ui.showActivationBanner === 'function') {
         ui.showActivationBanner(targetId);
       }
@@ -26280,6 +26631,7 @@ window.BAF = window.BAF || {};
     formDuration = (info.duration || 10.0) + perks[id].time + (practice ? 5 : 0);
     formTimeLeft = formDuration;
     addStat('form_' + id);
+    if (!practice) friendsMet[id] = true;
     tallyHeight();
     tally('friends', 1);
     tally('friend_' + id, 1);
@@ -26445,9 +26797,20 @@ window.BAF = window.BAF || {};
       if (isFull()) spawnSparkleRing(player.x, player.y - 34, '#FFE066', 60);
     }
 
-    if (berryRow === 10 || berryRow === 20 || (berryRow >= 40 && berryRow % 20 === 0)) {
-      spawnPopup(b.x, b.y - 34, berryRow + ' in a row!', '#FFE066', 1.15);
+    if (berryRow === 10 || berryRow === ROW_RUSH_AT || (berryRow >= 40 && berryRow % 20 === 0)) {
+      // Ten pays a few extra, twenty turns everything gold, and every twenty after that pays again
+      const rush = berryRow === ROW_RUSH_AT && !practice;
+      const bonus = rush || practice ? 0 : (berryRow === 10 ? ROW_PAY : ROW_PAY_LONG);
+      if (bonus) {
+        runBerries += bonus;
+        const paid = safeStorage().addBlueberries(bonus);
+        totalBerries = typeof paid === 'number' && !Number.isNaN(paid) ? paid : totalBerries + bonus;
+        tally('berries', runBerries, true);
+        tally('pick', bonus);
+      }
+      spawnPopup(clamp(b.x, 116, W - 116), b.y - 34, berryRow + ' in a row!' + (bonus ? ' +' + bonus : ''), '#FFE066', 1.15);
       spawnSparkleRing(b.x, b.y, '#FFE066', 40);
+      if (rush) startRush(RUSH_SECONDS);
     }
 
     // The longer the row, the bigger the splash
@@ -26468,10 +26831,12 @@ window.BAF = window.BAF || {};
     }
   }
 
-  function startRush() {
-    rushLeft = RUSH_SECONDS;
-    rushAt = meters + rand(12000, 24000);
-    spawnPopup(player.x, player.y - 92, 'GOLDEN RUSH!', '#FFE066', 1.5);
+  // With no seconds given it's the one that turns up by itself, and the next of those is a long way off
+  function startRush(secs, label) {
+    if (!secs) rushAt = meters + rand(12000, 24000);
+    // (one that's already on and has longer to go carries on as it was)
+    if ((secs || RUSH_SECONDS) > rushLeft) rushLeft = rushSpan = secs || RUSH_SECONDS;
+    spawnPopup(clamp(player.x, 116, W - 116), player.y - 92, label || 'GOLDEN RUSH!', '#FFE066', 1.5);
     spawnSparkleRing(player.x, player.y - 26, '#FFE066', 70);
     berries.forEach((b) => {
       if (b.y > cameraY && b.y < cameraY + H) spawnParticles(b.x, b.y, 3, { colors: ['#FFE066', '#FFF8D6'], shape: 'star', lifeMax: 0.5 });
@@ -26551,6 +26916,35 @@ window.BAF = window.BAF || {};
     spawnSparkleRing(px, py, '#A5F0FF', 36);
   }
 
+  // Bob again, and the next bubble. Bubbles go on ledges as they're made, a screen or so above the top of the
+  // view, so that's the soonest one can turn up by itself. Bob's perk brings it nearer: it goes on a
+  // ledge that's already there, still out of sight.
+  function bubbleAfterFriend() {
+    const far = highestLoadbearingY - 220;
+    nextOrbY = far;
+    const sooner = perks.bear.bubbles;
+    if (practice || !(sooner < 1)) return;
+    const want = player.y - (player.y - far) * sooner;
+    let spot = null;
+    for (let i = 0; i < platforms.length; i++) {
+      const p = platforms[i];
+      if (p.type === 'vanishing' || p.type === 'breakable' || p.y > cameraY - 70) continue;
+      if (!spot || Math.abs(p.y - want) < Math.abs(spot.y - want)) spot = p;
+    }
+    if (!spot) return;
+    orbs.push({
+      id: entityIdSeq++,
+      x: clamp(spot.x + rand(-34, 34), 48, W - 48),
+      y: spot.y - 54,
+      baseY: spot.y - 54,
+      r: TRANSFORM_ORB_RADIUS,
+      formId: nextOrbForm(),
+      phase: rand(0, Math.PI * 2),
+      collected: false
+    });
+    nextOrbY = spot.y - rand(960, 1420) * sooner;
+  }
+
   function revertFormSafely(grantInvincibility, showPopupText, invulnSec) {
     const prevForm = formId;
     formId = 'bear';
@@ -26558,7 +26952,7 @@ window.BAF = window.BAF || {};
     formDuration = 0;
     puff = 0;
     saves = 0;
-    nextOrbY = Math.min(player.y - rand(650, 980) * perks.bear.bubbles, highestLoadbearingY - 220);
+    bubbleAfterFriend();
 
     for (let i = 0; i < berries.length; i++) {
       berries[i].golden = false;
@@ -26904,9 +27298,9 @@ window.BAF = window.BAF || {};
 
   function updateTransforming(dt) {
     transformFreezeLeft = Math.max(0, transformFreezeLeft - dt);
-    const elapsed = TRANSFORM_FREEZE_DURATION - transformFreezeLeft;
+    const elapsed = transformSpan - transformFreezeLeft;
 
-    if (!transformMorphed && elapsed >= TRANSFORM_MORPH_AT) {
+    if (!transformMorphed && elapsed >= transformMorphAt) {
       transformMorphed = true;
       const auraColors = {
         redpanda: '#FF9E6B',
@@ -27472,6 +27866,7 @@ window.BAF = window.BAF || {};
       lives,
       maxLives,
       pastBest: bestPassed,
+      rush: rushLeft > 0 ? rushLeft / rushSpan : 0,
       practice: !!practice
     });
   }
@@ -27961,16 +28356,16 @@ window.BAF = window.BAF || {};
   }
 
   function drawTransformSpotlight() {
-    const elapsed = TRANSFORM_FREEZE_DURATION - transformFreezeLeft;
+    const elapsed = transformSpan - transformFreezeLeft;
     const screenX = player.x;
     const screenY = player.y - cameraY - 28;
 
     // Dimmed cozy spotlight backdrop over full canvas
     ctx.save();
-    ctx.fillStyle = 'rgba(30, 18, 12, 0.58)';
+    ctx.fillStyle = transformSpan < 1 ? 'rgba(30, 18, 12, 0.34)' : 'rgba(30, 18, 12, 0.58)';
     ctx.fillRect(-offsetX - 10, -offsetY - 10, logicalW + 20, logicalH + 20);
 
-    const glowR = elapsed < TRANSFORM_MORPH_AT ? lerp(65, 118, elapsed / TRANSFORM_MORPH_AT) : 112 + Math.sin(time * 8) * 6;
+    const glowR = elapsed < transformMorphAt ? lerp(65, 118, elapsed / transformMorphAt) : 112 + Math.sin(time * 8) * 6;
     const grad = ctx.createRadialGradient(screenX, screenY, 16, screenX, screenY, glowR);
     grad.addColorStop(0, 'rgba(255, 248, 200, 0.92)');
     grad.addColorStop(0.55, 'rgba(255, 224, 125, 0.35)');
@@ -27983,16 +28378,16 @@ window.BAF = window.BAF || {};
     // Animated morphing character
     ctx.save();
     ctx.translate(screenX, player.y - cameraY);
-    if (elapsed < TRANSFORM_MORPH_AT) {
+    if (elapsed < transformMorphAt) {
       const spin = Math.cos(elapsed * 20);
       const scaleX = Math.sign(spin || 1) * Math.max(0.28, Math.abs(spin));
-      const pop = 1 + (elapsed / TRANSFORM_MORPH_AT) * 0.25;
+      const pop = 1 + (elapsed / transformMorphAt) * 0.25;
       ctx.scale(scaleX * pop, pop);
       drawCharacterWithGear(0, 0, transformPrevForm, {
         vx: 0, vy: -120, squash: 0.08 * Math.sin(elapsed * 18), facing: 1, time, scale: 1.25
       });
     } else {
-      const tPost = clamp((elapsed - TRANSFORM_MORPH_AT) / 0.32, 0, 1);
+      const tPost = clamp((elapsed - transformMorphAt) / 0.32, 0, 1);
       const heroScale = lerp(0.55, 1.38, Math.sin(tPost * Math.PI * 0.5));
       const bob = Math.sin(elapsed * 6) * 5;
       ctx.translate(0, bob);
@@ -28313,6 +28708,28 @@ window.BAF = window.BAF || {};
       ctx.restore();
     }
 
+    // Back from a pause: 3, 2, 1, each one landing with a bounce
+    if (mode === 'playing' && resumeLeft > 0) {
+      const n = Math.ceil(resumeLeft / RESUME_STEP);
+      const into = 1 - (resumeLeft - (n - 1) * RESUME_STEP) / RESUME_STEP;
+      const size = 1.5 - 0.5 * Math.min(1, into * 4);
+      ctx.save();
+      ctx.fillStyle = 'rgba(30, 18, 12, 0.26)';
+      ctx.fillRect(-offsetX - 10, -offsetY - 10, logicalW + 20, logicalH + 20);
+      ctx.translate(W * 0.5, H * 0.4);
+      ctx.scale(size, size);
+      ctx.font = POPUP_FONT.replace(/\d+px/, '132px');
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 16;
+      ctx.strokeStyle = INK;
+      ctx.strokeText(String(n), 0, 0);
+      ctx.fillStyle = '#FFE066';
+      ctx.fillText(String(n), 0, 0);
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -28400,6 +28817,7 @@ window.BAF = window.BAF || {};
       if (mode === 'title') updateTitle(dt);
       else if (mode === 'transforming') updateTransforming(dt);
       else if (mode === 'dying') updateDying(dt);
+      else if (mode === 'playing' && resumeLeft > 0) updateResuming(dt);
       else if (mode === 'playing') updatePlaying(dt);
       else if (mode === 'gameover') updateParticlesAndPopups(dt);
     }
@@ -28425,17 +28843,15 @@ window.BAF = window.BAF || {};
     const audio = safeAudio();
     if (audio && typeof audio.unlock === 'function') audio.unlock();
 
-    // Tap to skip transform freeze early after 0.9s
+    // A tap skips a friend's first, longer arrival once it's had 0.9s. Either way the thumb counts
+    // as down, so it's steering the moment the climb moves again.
     if (mode === 'transforming') {
-      const elapsed = TRANSFORM_FREEZE_DURATION - transformFreezeLeft;
-      if (elapsed >= TRANSFORM_SKIP_MIN_ELAPSED) {
-        skipTransformFreeze();
-      }
-      return;
+      const elapsed = transformSpan - transformFreezeLeft;
+      if (elapsed >= TRANSFORM_SKIP_MIN_ELAPSED) skipTransformFreeze();
     }
 
     if (mode === 'title') pokeTitle(e);
-    if (mode !== 'playing' || shopOpen) return;
+    if ((mode !== 'playing' && mode !== 'transforming') || shopOpen) return;
     if (isInteractiveTarget(e.target)) return;
 
     const side = getPointerSide(e.clientX);
@@ -28447,7 +28863,7 @@ window.BAF = window.BAF || {};
 
   function onPointerMove(e) {
     if (!activePointers.has(e.pointerId)) return;
-    if (mode !== 'playing' || shopOpen) return;
+    if ((mode !== 'playing' && mode !== 'transforming') || shopOpen) return;
     const info = activePointers.get(e.pointerId);
     const nextSide = getPointerSide(e.clientX);
     if (info.side !== nextSide) {
@@ -28473,7 +28889,7 @@ window.BAF = window.BAF || {};
     }
 
     if (mode === 'transforming' && (code === 'Space' || code === 'Enter')) {
-      const elapsed = TRANSFORM_FREEZE_DURATION - transformFreezeLeft;
+      const elapsed = transformSpan - transformFreezeLeft;
       if (elapsed >= TRANSFORM_SKIP_MIN_ELAPSED) skipTransformFreeze();
       return;
     }
@@ -28546,9 +28962,9 @@ window.BAF = window.BAF || {};
     maxClimbPx = targetClimbPx;
     meters = Math.floor(targetClimbPx * METERS_PER_PX);
 
-    if (targetM < ENEMY_START_METERS) {
+    if (targetM < enemyStart) {
       hazards = [];
-      nextHazardY = startY - (ENEMY_START_METERS / METERS_PER_PX);
+      nextHazardY = startY - (enemyStart / METERS_PER_PX);
     } else {
       hazards = [];
       nextHazardY = player.y - 40;
@@ -28560,7 +28976,7 @@ window.BAF = window.BAF || {};
       platforms[i].biomeIdx = getBiomeIndexForMeters(yToMeters(platforms[i].y));
     }
     populateUpTo(cameraY - H * 0.75);
-    if (targetM >= ENEMY_START_METERS && hazards.length === 0) {
+    if (targetM >= enemyStart && hazards.length === 0) {
       spawnHazard(player.x, player.y, W * 0.5, player.y - 120, targetM);
     }
     syncHUD(true);
@@ -28642,9 +29058,13 @@ window.BAF = window.BAF || {};
 
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 80));
-    window.addEventListener('blur', clearInputs);
+    window.addEventListener('blur', () => {
+      clearInputs();
+      stepAway();
+    });
     const leaving = () => {
       clearInputs();
+      stepAway();      // (pausing banks the climb so far)
       if (mode === 'playing' || mode === 'transforming') bankRun();
       safeStorage().flush();
     };
@@ -28699,7 +29119,8 @@ window.BAF = window.BAF || {};
     getState
   };
 
-  window.BAF.game = {
+  // For testing, and only on a developer's own machine: the game that friends play has no such thing
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname)) window.BAF.game = {
     start,
     triggerTransform,
     skipTransformFreeze,
@@ -29134,6 +29555,39 @@ window.BAF = window.BAF || {};
     { who: 'bear', at: '#btn-play', text: 'And that\u2019s everything. See you up there!', next: 'Finish' }
   ];
 
+  // A new player's tour is a short one: their first box, bought with their own berries, and off they
+  // go. There's no skipping it, with or without the lesson. Everything else waits for TIPS, below.
+  var FIRST = [
+    { who: 'bear', at: '.title-stats .sb-pill:last-child', text: 'These are your blueberries. You start with 200, and that\u2019s just enough for a Mystery Box!' },
+    { who: 'pigeon', at: '#btn-box-title', press: function () { return openFirstBox(); }, text: 'So let\u2019s open one! Tap the button.' },
+    { who: 'pigeon', at: '#btn-box-regular', chooser: true, press: function () { return buyFirstBox(); }, text: 'This one costs 200. Tap it to see what\u2019s inside!' },
+    { who: 'bear', at: '#btn-play', text: 'We\u2019ll show you everything else as you come to it. See you up there!', next: 'Finish' }
+  ];
+
+  // One of us says what a place is for, the first time a player goes there
+  var TIPS = {
+    hats: {
+      who: 'pigeon', at: '#hat-grid',
+      text: 'This is Lock & Co., with every hat there is. Tap one you\u2019ve won and we\u2019ll put it on. The sparkly Fabtastic ones are sewn from 5 bolts of fabric, which turn up in boxes.'
+    },
+    outfits: { who: 'kiwi', at: '#hat-grid', text: 'Savile Row is all outfits. Everyone has their own set, so tap our names to see them.' },
+    house: {
+      who: 'bear', at: '#house-canvas', inset: 7,
+      text: function () {
+        return BAF.Storage.getProgress().houseUnlocked
+          ? 'Home sweet home! Tap a room for its owner\u2019s wardrobe and furniture.'
+          : 'Home sweet home! Climb ' + goal() + 'm in total to open my room, and another opens every ' + goal() + 'm after that.';
+      }
+    },
+    deco: { who: 'redpanda', at: '#deco-grid', text: 'This is the Furniture Shop. Hall and garden pieces are ready now, and ours come with our rooms. Each of ours earns us XP!' },
+    levels: { who: 'deer', at: '.level-card', one: true, text: 'Fill the XP bar and we level up, and every level wins a perk for our climbs! Furniture for our rooms is what earns the XP.' },
+    missions: { who: 'deer', at: '#mission-list', text: 'You get three missions for each climb. They earn berries, XP and stamps towards a free box!' },
+    days: { who: 'redpanda', at: '#day-hero', text: 'Climb every day to grow your flame! It goes out if you stop, but an umbrella keeps it dry if you miss a day.' },
+    timers: { who: 'kiwi', at: '#timer-basket, #timer-parcel', text: 'These gifts fill up while you\u2019re away. Tap one when it turns gold! The basket gives your next climb a Golden Start, too.' }
+  };
+
+  function canBuyBox() { return BAF.Storage.load().totalBlueberries >= 200; }
+
   // ---- a new player's first box: they tap the real buttons, and pay for it with the real berries ----
   function openFirstBox() {
     sound('playJump', true);
@@ -29168,11 +29622,14 @@ window.BAF = window.BAF || {};
     deco: { open: function () { BAF.Pages.open('deco', 'redpanda', true); }, close: function () { BAF.Pages.closeTop(); } }
   };
 
-  var tour = null;     // {i, scene, since, bought, prize} while the tour is on
+  // {i, stops, scene, since, bought, prize} while the tour is on. first: it's a new player's, and can't
+  // be skipped. tip: it's just the one card, about the place of that name.
+  var tour = null;
 
   function startTour() {
     if (tour) return;
-    tour = { i: -1, scene: null, since: 0, bought: false, prize: null };
+    var first = isNew();
+    tour = { i: -1, stops: first ? FIRST : STOPS, first: first, scene: null, since: 0, bought: false, prize: null };
     lesson = null;
     climbing = false;
     // Up before the practice climb ends, so nothing else greets the title screen in between
@@ -29182,8 +29639,27 @@ window.BAF = window.BAF || {};
     BAF.Engine.endPractice();
     var dots = $('tour-dots');
     dots.innerHTML = '';
-    tour.dots = STOPS.filter(isOn);
+    // (A save that somehow hasn't the berries for its first box is given it instead, once this is over)
+    if (first && !canBuyBox()) {
+      endTour();
+      return;
+    }
+    tour.dots = tour.stops.filter(isOn);
     tour.dots.forEach(function () { dots.appendChild(document.createElement('span')); });
+    goToStop(0);
+  }
+
+  // The first time somewhere: one card about it, over the place itself
+  function tip(name) {
+    var stop = TIPS[name];
+    if (!stop || tour || lesson || greeting || !BAF.Storage.tipDue(name)) return;
+    if ((stop.when && !stop.when()) || !lookAt(stop)) return;     // nothing to point at just now: another time
+    BAF.Storage.tipSeen(name);
+    tour = { i: -1, stops: [stop], tip: name, scene: null, since: 0, dots: [] };
+    $('tour-dots').innerHTML = '';
+    show('tour', true);
+    BAF.UI.setOverlay('tour', true);
+    sound('playCloudPoof');
     goToStop(0);
   }
 
@@ -29197,8 +29673,9 @@ window.BAF = window.BAF || {};
   }
 
   function goToStop(i) {
-    while (STOPS[i] && !isOn(STOPS[i])) i++;
-    var stop = STOPS[i];
+    var stops = tour.stops;
+    while (stops[i] && !isOn(stops[i])) i++;
+    var stop = stops[i];
     if (!stop) {
       endTour();
       return;
@@ -29206,19 +29683,21 @@ window.BAF = window.BAF || {};
     window.clearTimeout(tour.settle);
     tour.i = i;
     tour.since = Date.now();
-    BAF.UI.showFabtastic(null);
-    if (!stop.chooser) setScene(stop.scene || null);
-    if (stop.start) stop.start();
-    // The box button only shows with enough blueberries, so it's lent to the tour for a moment
-    BAF.UI.refreshBadges();
-    if (stop.box) $('btn-box-title').classList.remove('is-hidden');
-    BAF.Engine.refreshTitle();
+    if (!tour.tip) {       // (a tip leaves the place it's about just as it found it)
+      BAF.UI.showFabtastic(null);
+      if (!stop.chooser) setScene(stop.scene || null);
+      if (stop.start) stop.start();
+      // The box button only shows with enough blueberries, so it's lent to the tour for a moment
+      BAF.UI.refreshBadges();
+      if (stop.box) $('btn-box-title').classList.remove('is-hidden');
+      BAF.Engine.refreshTitle();
+    }
 
     BAF.UI.drawFace($('tour-face'), stop.who, 54);
     $('tour-text').textContent = typeof stop.text === 'function' ? stop.text() : stop.text;
-    $('btn-tour-next').textContent = stop.next || 'Next';
+    $('btn-tour-next').textContent = stop.next || (tour.tip ? 'Got it!' : 'Next');
     $('btn-tour-next').style.display = stop.press ? 'none' : '';
-    $('btn-tour-skip').style.visibility = i === STOPS.length - 1 ? 'hidden' : '';
+    $('btn-tour-skip').style.visibility = tour.first || tour.tip || i === stops.length - 1 ? 'hidden' : '';
     $('tour').classList.toggle('is-press', Boolean(stop.press));
     var spot = $('tour-spot');
     spot.tabIndex = stop.press ? 0 : -1;
@@ -29243,6 +29722,7 @@ window.BAF = window.BAF || {};
       if (!b.width) continue;
       r = r ? { left: Math.min(r.left, b.left), top: Math.min(r.top, b.top), right: Math.max(r.right, b.right), bottom: Math.max(r.bottom, b.bottom) }
         : { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+      if (stop.one) break;
     }
     var frame = stop.within && document.querySelector(stop.within);
     if (r && frame) {
@@ -29257,7 +29737,7 @@ window.BAF = window.BAF || {};
   // Puts the spotlight on its target, and the card on whichever side of it has room
   function place() {
     if (!tour || tour.i < 0) return;
-    var stop = STOPS[tour.i];
+    var stop = tour.stops[tour.i];
     var all = $('tour').getBoundingClientRect();
     var r = lookAt(stop);
     if (!r || !all.width) return;
@@ -29281,32 +29761,42 @@ window.BAF = window.BAF || {};
     card.style.top = y + 'px';
   }
 
-  // Finished, or had enough: a new player's present comes straight after this
+  // Finished, or had enough
   function endTour() {
     if (!tour) return;
     window.clearTimeout(tour.settle);
-    BAF.UI.showFabtastic(null);
-    setScene(null);
-    tour.over = true;
-    BAF.UI.putBoxesAway();
+    var wasTip = Boolean(tour.tip);
+    if (!wasTip) {
+      BAF.UI.showFabtastic(null);
+      setScene(null);
+      tour.over = true;
+      BAF.UI.putBoxesAway();
+    }
     tour = null;
-    BAF.Storage.finishIntro();
+    if (!wasTip) BAF.Storage.finishIntro();
     show('tour', false);
-    BAF.UI.refreshBadges();
-    BAF.Engine.refreshTitle();
+    if (!wasTip) {
+      BAF.UI.refreshBadges();
+      BAF.Engine.refreshTitle();
+    }
     BAF.UI.setOverlay('tour', false);
-    BAF.UI.givePresent();
+  }
+
+  // Had enough. A new player's first box isn't something to have enough of, though.
+  function skipTour() {
+    if (tour && !tour.first) endTour();
   }
 
   function next() {
-    if (!tour || Date.now() - tour.since < 260 || STOPS[tour.i].press) return;
+    // (a tip turns up as its page opens, so a tap that was on its way to something else doesn't count)
+    if (!tour || Date.now() - tour.since < (tour.tip ? 650 : 260) || tour.stops[tour.i].press) return;
     sound('playJump', false);
     goToStop(tour.i + 1);
   }
 
   // A tap on the spotlight: whatever it's pointing at, if that's for the player to do
   function tapSpot() {
-    var press = tour && STOPS[tour.i].press;
+    var press = tour && tour.stops[tour.i].press;
     if (!press) {
       next();
       return;
@@ -29334,12 +29824,12 @@ window.BAF = window.BAF || {};
     start();                                   // first, so the title screen is gone before...
     BAF.UI.setOverlay('welcome', false);       // ...it can be greeted again
   });
+  // Skipping the lesson isn't skipping the box: that's next, and they buy it like everyone else
   on('btn-welcome-skip', function () {
     sound('playCloudPoof');
-    BAF.Storage.finishIntro();
     closeWelcome();
+    startTour();                               // at once, or a second tap would land on the home screen's buttons
     BAF.UI.setOverlay('welcome', false);
-    BAF.UI.givePresent();       // at once, or a second tap would land on the home screen's buttons
   });
   on('btn-coach-skip', function () {
     sound('playCloudPoof');
@@ -29354,6 +29844,7 @@ window.BAF = window.BAF || {};
     tapSpot();
   });
   on('btn-tour-skip', function () {
+    if (!tour || tour.first) return;
     sound('playCloudPoof');
     endTour();
   });
@@ -29363,10 +29854,12 @@ window.BAF = window.BAF || {};
   BAF.Tutorial = {
     welcome: welcome,
     start: start,
-    skipTour: endTour,
+    firstBox: function () { if (!greeting && !lesson && isNew()) startTour(); },
+    tip: tip,
+    skipTour: skipTour,
     afterClimb: afterClimb,
     isClimbing: function () { return climbing; },
-    stage: function () { return tour ? 'tour ' + tour.i : (lesson ? 'lesson ' + lesson.i : (climbing ? 'climb' : (greeting ? 'welcome' : null))); }
+    stage: function () { return tour ? (tour.tip ? 'tip ' + tour.tip : (tour.first ? 'first ' : 'tour ') + tour.i) : (lesson ? 'lesson ' + lesson.i : (climbing ? 'climb' : (greeting ? 'welcome' : null))); }
   };
 })();
 
