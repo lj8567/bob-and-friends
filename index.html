@@ -399,14 +399,14 @@
       max-width: 326px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 12px;
       align-items: stretch;
       pointer-events: auto;
     }
 
     .title-actions .sb-btn-play {
-      font-size: 22px;
-      padding: 14px 24px;
+      font-size: 25px;
+      padding: 16px 24px;
       border-radius: 23px;
     }
 
@@ -418,19 +418,6 @@
       background: linear-gradient(180deg, #FFE882 0%, #FFB53D 100%);
       box-shadow: 0 4.5px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.6);
       animation: bafPulseSoft 1.3s ease-in-out infinite;
-    }
-
-    .title-boutique-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-
-    .title-boutique-row .sb-btn {
-      font-size: 14px;
-      padding: 11px 10px;
-      border-radius: 18px;
-      white-space: nowrap;
     }
 
     .title-tile-row {
@@ -471,105 +458,43 @@
       line-height: 1.18;
     }
 
-    .tile-house { background: linear-gradient(180deg, #D8F1FF 0%, #9FD8F5 100%); }
-    .tile-deco  { background: linear-gradient(180deg, #FFE0DA 0%, #F9AE9C 100%); }
-    .tile-levels { background: linear-gradient(180deg, #FFEFB0 0%, #FFCF5A 100%); }
-
-    .tile-lock,
-    .tile-new {
-      display: none;
+    /* Everywhere there is to go, in one bar */
+    .dock {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 3px;
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      background: linear-gradient(180deg, #FFFDF5 0%, #FBF0D6 100%);
+      box-shadow: 0 4px 0 var(--ink);
     }
 
-    .title-tile.is-locked { background: linear-gradient(180deg, #F3EBDB 0%, #DDD0B8 100%); color: var(--ink-soft); }
-    .title-tile.is-locked .tile-icon { opacity: 0.5; }
-
-    .title-tile.is-locked .tile-lock {
-      display: block;
-      position: absolute;
-      top: -8px;
-      right: -5px;
-      width: 24px;
-      height: 24px;
-      border: 2px solid var(--ink);
-      border-radius: 50%;
-      background: #FFE48A;
-      font-size: 11.5px;
-      line-height: 19px;
-      text-align: center;
-    }
-
-    .title-tile.is-new .tile-new {
-      display: block;
-      font-size: 9px;
-      right: -5px;
-      padding: 2px 6px;
-    }
-
-    /* Missions and Friends, side by side */
-    .title-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-
-    .title-today {
+    .dock-tile {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      padding: 5px 6px 6px;
-      border: 2.5px solid var(--ink);
-      border-radius: 17px;
-      background: linear-gradient(180deg, #FFFDF5 0%, #FFF0C4 100%);
-      box-shadow: 0 3px 0 var(--ink);
+      gap: 1px;
+      padding: 5px 0 7px;
+      border: 0;
+      border-radius: 16px;
+      background: none;
       color: var(--ink);
       font-family: var(--font-storybook);
-      font-size: 15px;
+      font-size: 11.5px;
       font-weight: 900;
-      line-height: 1.2;
+      line-height: 1.1;
       white-space: nowrap;
       cursor: pointer;
       touch-action: manipulation;
-      transition: transform 90ms ease, box-shadow 90ms ease;
+      transition: transform 90ms ease, background 90ms ease;
     }
 
-    .today-more { font-size: 11.5px; color: var(--ink-soft); }
-    .title-today:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-    .title-today .tile-new { display: none; right: -5px; top: -13px; font-size: 9px; padding: 2px 6px; animation: none; transform: rotate(8deg); }
-    .title-today.is-new .tile-new { display: block; }
-    .today-part { display: inline-flex; align-items: center; gap: 5px; }
-    .today-pips { display: inline-flex; gap: 3px; margin-left: 2px; }
-
-    .today-pips i {
-      display: block;
-      width: 19px;
-      height: 10px;
-      border: 2px solid var(--ink);
-      border-radius: 999px;
-      background: #EFE3CB;
-      overflow: hidden;
-    }
-
-    .today-pips i b { display: block; height: 100%; background: var(--meadow); transform-origin: 0 50%; }
-
-    .title-howto {
-      position: relative;
-      align-self: center;
-      padding: 4px 14px 5px;
-      border: 2px solid rgba(74, 46, 27, 0.4);
-      border-radius: 999px;
-      background: rgba(255, 253, 245, 0.82);
-      color: var(--ink);
-      font-family: var(--font-storybook);
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    /* A finger needs more room than the words do */
-    .title-howto::after {
-      content: "";
-      position: absolute;
-      inset: -8px -18px;
-    }
+    .dock-tile:active { transform: translateY(2px); background: #FFE9A8; }
+    .dock-icon { font-size: 25px; line-height: 1.18; }
+    .dock-tile .tile-new { display: none; top: -16px; right: 50%; transform: translateX(50%); font-size: 9px; padding: 2px 6px; animation: none; }
+    .dock-tile.is-new .tile-new { display: block; }
+    .dock-tile.has-dot::before { top: 1px; right: calc(50% - 21px); }
 
     /* ==================== IN-GAME HUD ==================== */
     #hud {
@@ -1099,12 +1024,8 @@
       border-radius: 16px;
     }
 
-    .modal-row-toggles {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 6px;
-    }
+    .pause-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .pause-head .modal-title { margin: 0; }
 
     /* Game Over & Second Chance stats */
     .go-best-ribbon {
@@ -1389,7 +1310,7 @@
     }
 
     /* ==================== TIMERS, RED DOTS AND LITTLE BURSTS ==================== */
-    .timer-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .timer-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.55fr); gap: 7px; }
     .timer-row.is-hidden { display: none; }
 
     .timer {
@@ -1398,7 +1319,7 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      height: 29px;
+      height: 38px;
       padding: 0 3px;
       border: 2.3px solid var(--ink);
       border-radius: 13px;
@@ -1484,13 +1405,11 @@
     @media (max-width: 350px) { .go-sum.is-long .go-stat-val { font-size: 15px; letter-spacing: -0.02em; } }
 
     @media (max-height: 640px) {
-      .title-actions { gap: 6px; }
+      .title-actions { gap: 10px; }
       .title-emblem { padding: 7px 22px 8px; }
       .title-window-spacer { min-height: 78px; }
       .title-actions .sb-btn-play { padding: 9px 24px 10px; }
       .title-actions .sb-btn-box { padding: 7px 14px 8px; }
-      .title-boutique-row .sb-btn { padding: 8px 10px 9px; }
-      .title-tile { padding: 3px 2px 5px; }
       .go-card { gap: 6px; padding: 9px 12px 10px; }
       .go-card .modal-title { font-size: 21px; }
       .go-card .go-best-ribbon { padding: 1px 12px 2px; font-size: 12px; box-shadow: 0 2px 0 var(--ink); }
@@ -1501,7 +1420,7 @@
       .go-word canvas { width: 38px; height: 38px; }
       .go-missions { gap: 4px; }
       .go-mission { min-height: 24px; padding-top: 2px; padding-bottom: 2px; }
-      .timer { height: 27px; }
+      .timer { height: 35px; }
       .timer b { font-size: 13px; }
       .go-tiles .tile-icon { font-size: 16px; line-height: 1.1; }
     }
@@ -2103,7 +2022,6 @@
     .box-clovers { flex: 0 0 auto; display: flex; gap: 2px; font-size: 19px; line-height: 1; }
     .box-clovers i { font-style: normal; }
     .box-clovers i.is-off { filter: grayscale(1); opacity: 0.32; }
-    .box-choice.is-free .box-price { background: #6FD16A; animation: bafPulseSoft 1.3s ease-in-out infinite; }
 
     .box-price {
       margin-top: 9px;
@@ -2795,7 +2713,6 @@
     /* ==================== PAGES: HOUSE, FURNITURE, LEVELS, STATS ==================== */
     .page { z-index: 56; }
     #deco-page { z-index: 57; }
-    #locked-page { z-index: 58; }
 
     .page-scroll {
       overflow-y: auto;
@@ -2836,18 +2753,6 @@
 
     .goal-line.is-won .goal-label { color: #2C6B24; font-size: 14px; line-height: 1.4; white-space: pre-line; }
     .goal-line.is-won .goal-track { display: none; }
-
-    .lock-badge {
-      width: 62px;
-      height: 62px;
-      margin: -2px auto 9px;
-      border-radius: 50%;
-      border: 3px solid var(--ink);
-      background: linear-gradient(180deg, #FFE8A3 0%, #FFBE4F 100%);
-      box-shadow: 0 4px 0 var(--ink);
-      font-size: 29px;
-      line-height: 56px;
-    }
 
     /* ---- House ---- */
     #house-page, #visit-page {
@@ -2921,7 +2826,6 @@
     }
 
     /* ---- Friends, and visiting them ---- */
-    .title-friends { background: linear-gradient(180deg, #FFFDF5 0%, #D6EBFF 100%); }
 
     #friends-page .page-card { background: linear-gradient(180deg, #FFFDF5 0%, #DDEFFF 100%); }
     #friends-body { margin-right: -8px; padding: 1px 8px 4px 1px; }
@@ -3312,6 +3216,9 @@
 
     .mission-text { font-size: 14.5px; font-weight: 900; line-height: 1.15; }
     .mission-pay { font-size: 14px; font-weight: 900; white-space: nowrap; }
+    .mission-pay { text-align: right; line-height: 1.15; }
+    .mission-pay small { display: block; font-size: 12px; color: #A35A00; }
+    #recap-gain.is-none { color: var(--ink-soft); font-size: 12px; }
     .mission-bar { position: relative; flex: 1 1 auto; height: 17px; border: 2px solid var(--ink); border-radius: 999px; background: #EFE3CB; overflow: hidden; }
     @media (max-width: 350px) { .mission-bar b { display: none; } }
     .mission-bar div { height: 100%; background: #9ADE86; transform-origin: 0 50%; }
@@ -3382,22 +3289,133 @@
     .stamp.is-bob { background: #FFCF5A; }
     .stamp.is-gift { font-size: 20px; line-height: 33px; }
 
-    .day-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    /* ---- the day streak ---- */
+    .flame { display: block; width: 100%; height: 100%; overflow: visible; font-family: var(--font-storybook); text-shadow: none; }
+    .flame-lick { transform-origin: 50% 100%; transform-box: fill-box; animation: flameLick 1.1s ease-in-out infinite; }
+    .flame-mid { transform-origin: 50% 100%; transform-box: fill-box; animation: flameLick 0.7s ease-in-out infinite reverse; }
+    .flame.is-out .flame-lick, .flame.is-out .flame-mid { animation: none; }
+    .flame.is-rainbow .flame-lick { animation: flameLick 1.1s ease-in-out infinite, flameHue 4s linear infinite; }
+    @keyframes flameLick { 0%, 100% { transform: scale(1, 1) skewX(0); } 25% { transform: scale(0.97, 1.05) skewX(-3deg); } 55% { transform: scale(1.03, 0.97) skewX(2deg); } 80% { transform: scale(0.98, 1.03) skewX(3deg); } }
+    @keyframes flameHue { to { filter: hue-rotate(360deg); } }
+
+    #days-body { margin-right: -8px; padding: 1px 8px 4px 1px; }
+    .day-hero {
+      position: relative;
+      padding: 10px 12px 12px;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 44%, #FF9D4A 0%, #C2417A 46%, #3A2164 100%);
+      color: #FFFDF5;
+      text-align: center;
+      overflow: hidden;
+    }
+    .day-hero > * { position: relative; }
+    .day-hero .day-rays {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: 640px;
+      height: 640px;
+      margin: -320px 0 0 -320px;
+      background: repeating-conic-gradient(rgba(255, 224, 130, 0.2) 0deg 12deg, transparent 12deg 24deg);
+      -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 52%);
+      mask-image: radial-gradient(circle, #000 10%, transparent 52%);
+      animation: dayRays 26s linear infinite;
+    }
+    @keyframes dayRays { to { transform: rotate(360deg); } }
+    .day-flame { width: 137px; height: 158px; margin: -8px auto 2px; filter: drop-shadow(0 0 16px rgba(255, 205, 90, 0.75)); }
+    .day-hero h3 { margin: 0; font-size: 25px; font-weight: 900; line-height: 1.1; text-shadow: 0 3px 0 rgba(42, 20, 70, 0.8); }
+    .day-hero p { margin: 4px 0 0; font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+    .day-play { width: 100%; margin-top: 10px; }
+    .day-play.is-hidden, .day-next.is-hidden { display: none; }
+
+    .day-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
 
     .day {
       padding: 4px 0 5px;
-      border: 2px solid rgba(74, 46, 27, 0.4);
+      border: 2px solid rgba(74, 46, 27, 0.35);
       border-radius: 11px;
       background: #FFFDF7;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 900;
       line-height: 1.2;
+      text-align: center;
       font-variant-numeric: tabular-nums;
     }
 
-    .day small { display: block; font-size: 9.5px; font-weight: 800; color: var(--ink-soft); }
-    .day.is-done { border-color: var(--ink); background: #A9E398; }
-    .day.is-next { border-color: var(--ink); background: linear-gradient(180deg, #FFF0A8 0%, #FFC94D 100%); }
+    .day small { display: block; font-size: 9px; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+    .day b { display: block; }
+    .day-art { width: 26px; height: 29px; margin: 1px auto; font-size: 18px; line-height: 27px; }
+    .day.is-done { border-color: var(--ink); background: linear-gradient(180deg, #FFE9B0 0%, #FFB56B 100%); }
+    .day.is-next { border: 2.5px solid var(--ink); background: linear-gradient(180deg, #FFF6CC 0%, #FFD466 100%); animation: dayNext 1.2s ease-in-out infinite; }
+    @keyframes dayNext { 50% { transform: translateY(-3px); } }
+
+    .day-next { display: flex; align-items: center; gap: 9px; margin-top: 10px; padding: 7px 11px 8px 8px; border: 2.5px solid var(--ink); border-radius: 17px; background: #FFF8E7; }
+    .day-next-art { flex: 0 0 auto; width: 40px; height: 46px; }
+    .day-next-body { flex: 1 1 auto; min-width: 0; }
+    .day-next-line { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 900; white-space: nowrap; }
+    #day-next-left { color: var(--ink-soft); }
+    .day-next-bar { height: 13px; margin-top: 4px; border: 2px solid var(--ink); border-radius: 999px; background: #EFE3CB; overflow: hidden; }
+    #day-next-fill { height: 100%; background: linear-gradient(90deg, #FFC94D, #FF6B35); transform-origin: 0 50%; }
+
+    .day-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 900; text-align: center; }
+    .day-facts span { padding: 6px 4px 7px; border: 2px solid rgba(74, 46, 27, 0.35); border-radius: 13px; background: #FFF8E7; }
+    .day-small { margin: 7px 4px 0; font-size: 11.5px; font-weight: 700; line-height: 1.3; color: var(--ink-soft); text-align: center; }
+
+    @media (max-width: 350px) { .day { font-size: 10.5px; letter-spacing: -0.3px; } .day small { font-size: 8px; } .day-next-line { font-size: 12px; letter-spacing: -0.2px; } }
+    @media (max-height: 640px) { .day-flame { width: 100px; height: 115px; } }
+
+    /* Its button on the home page */
+    #title-day { justify-content: flex-start; gap: 2px; padding-left: 41px; background: linear-gradient(180deg, #FFF1B8 0%, #FFC04D 100%); text-align: left; }
+    #title-day .flame { position: absolute; left: -1px; bottom: 0; width: 46px; height: 53px; }
+    #title-day span { font-size: 14px; line-height: 1.05; }
+    #title-day small { display: block; font-size: 10.5px; font-weight: 900; color: #8A4A12; }
+    #title-day.is-lit { background: linear-gradient(180deg, #FF9D4A 0%, #F0573F 100%); color: #FFFDF5; text-shadow: 0 1.5px 0 rgba(74, 46, 27, 0.75); }
+    #title-day.is-lit small { color: #FFF3C4; }
+    #title-day.is-late { animation: dayLate 0.9s ease-in-out infinite; }
+    #title-day.is-late small { color: #C0261C; }
+    @keyframes dayLate { 0%, 70%, 100% { transform: none; } 76%, 88% { transform: rotate(-1.6deg); } 82%, 94% { transform: rotate(1.6deg); } }
+
+    /* The first climb of the day lights it, at the end of the recap */
+    #recap-streak {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      padding: 0 18px 5%;
+      background: radial-gradient(circle at 50% 44%, #B93C62 0%, #4A2168 48%, #1B1440 100%);
+      color: #FFFDF5;
+      text-align: center;
+      overflow: hidden;
+      visibility: hidden;
+    }
+    #recap-streak.is-on { visibility: visible; animation: recapIn 140ms ease-out; }
+    #recap-streak > * { position: relative; }
+    #recap-streak > .recap-moment-rays { position: absolute; top: 45%; background: repeating-conic-gradient(rgba(255, 190, 90, 0.34) 0deg 12deg, transparent 12deg 24deg); animation-duration: 12s; opacity: 0; transition: opacity 200ms; }
+    #recap-streak.is-lit > .recap-moment-rays { opacity: 1; }
+    #streak-title { font-size: clamp(31px, 10vw, 42px); font-weight: 900; line-height: 1.02; color: #FFE066; text-shadow: 0 4px 0 #1B1440; }
+    #streak-flame { width: 196px; height: 225px; margin-top: -14px; transform-origin: 50% 90%; filter: drop-shadow(0 0 10px rgba(255, 205, 90, 0.4)); }
+    .is-on #streak-flame { animation: streakGather 650ms cubic-bezier(.5, 0, .9, .6) both; }
+    .is-on.is-lit #streak-flame { animation: streakFlare 620ms cubic-bezier(.2, 1.7, .4, 1) both; filter: drop-shadow(0 0 26px rgba(255, 205, 90, 0.95)); }
+    @keyframes streakGather { from { transform: scale(0.6); } 70% { transform: scale(0.72) rotate(-3deg); } to { transform: scale(0.5, 0.42); } }
+    @keyframes streakFlare { from { transform: scale(0.5, 0.42); } 45% { transform: scale(1.22, 1.3); } to { transform: none; } }
+    #streak-note { font-size: 19px; font-weight: 900; line-height: 1.15; }
+    #streak-week { display: grid; grid-template-columns: repeat(7, 34px); gap: 6px; }
+    .streak-pip { height: 38px; padding: 3px 4px; border: 2.5px solid rgba(255, 253, 245, 0.4); border-radius: 11px; background: rgba(255, 253, 245, 0.12); font-size: 17px; line-height: 27px; }
+    .streak-pip.is-on { border-color: #FFE066; background: rgba(255, 224, 102, 0.28); }
+    .streak-pip.is-new { animation: bafStarPop 560ms cubic-bezier(.2, 1.8, .4, 1) both; }
+    #streak-title, #streak-note, #streak-pay { opacity: 0; }
+    .is-lit #streak-title { opacity: 1; animation: recapStamp 260ms cubic-bezier(.3, 0, .7, 1) both; }
+    .is-lit #streak-note { opacity: 1; animation: recapTag 420ms cubic-bezier(.2, 1.9, .4, 1) 300ms backwards; }
+    .is-lit #streak-pay { opacity: 1; animation: recapTag 420ms cubic-bezier(.2, 1.9, .4, 1) 480ms backwards; }
+    #streak-pay { padding: 5px 20px 8px; border: 3px solid var(--ink); border-radius: 999px; background: linear-gradient(180deg, #FFF1B8 0%, #FFCF5A 100%); color: var(--ink); font-size: 21px; font-weight: 900; line-height: 1.15; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flame-lick, .flame-mid, .flame.is-rainbow .flame-lick, .day-rays, .day.is-next, #title-day.is-late, #recap-streak * { animation: none !important; }
+    }
 
     .stat-tiles {
       display: grid;
@@ -3578,7 +3596,6 @@
 
     #dev-grid .rarity-pill { text-transform: uppercase; }
     #btn-dev.is-hidden { display: none; }
-    #btn-dev .setting-icon { font-size: 21px; line-height: 26px; text-align: center; }
 
     /* ==================== SETTINGS ==================== */
     #settings-modal { z-index: 64; }
@@ -3592,6 +3609,7 @@
       align-items: center;
       gap: 11px;
       width: 100%;
+      min-height: 55px;
       padding: 10px 12px;
       border: 2.5px solid var(--ink);
       border-radius: 18px;
@@ -3606,7 +3624,18 @@
     }
 
     .setting-icon, .setting-icon svg { width: 26px; height: 26px; display: block; }
+    .setting-icon { font-size: 21px; line-height: 26px; text-align: center; }
     .setting-name { flex: 1 1 auto; }
+
+    .setting-go {
+      width: 9px;
+      height: 9px;
+      margin-right: 5px;
+      border: solid var(--ink);
+      border-width: 3px 3px 0 0;
+      border-radius: 1px;
+      transform: rotate(45deg);
+    }
 
     .setting-switch {
       position: relative;
@@ -3959,26 +3988,13 @@ if ('serviceWorker' in navigator) {
           <div class="title-emblem">
             <h1 class="title-wordmark">Bob and Friends</h1>
           </div>
+
         </div>
 
         <div class="title-window-spacer"></div>
 
         <div class="title-actions">
           <button type="button" class="sb-btn sb-btn-box is-hidden" id="btn-box-title">🎁 Open a Mystery Box!</button>
-
-          <div class="title-pair">
-          <button type="button" class="title-today" id="btn-missions-title">
-            <span class="today-part"><span aria-hidden="true">🎯</span> Missions</span>
-            <span class="today-part today-more"><span id="title-rank"></span><span class="today-pips" id="title-pips" aria-hidden="true"></span></span>
-            <span class="new-badge tile-new">NEW!</span>
-          </button>
-
-          <button type="button" class="title-today title-friends" id="btn-friends-title">
-            <span class="today-part"><span aria-hidden="true">🏆</span> Friends</span>
-            <span class="today-part today-more"><span id="title-friends"></span></span>
-            <span class="new-badge tile-new">NEW!</span>
-          </button>
-          </div>
 
           <!-- Treats on timers, and today's climb -->
           <div class="timer-row" id="timer-row">
@@ -3994,35 +4010,13 @@ if ('serviceWorker' in navigator) {
             Play!
           </button>
 
-          <div class="title-boutique-row">
-            <button type="button" class="sb-btn sb-btn-lock" id="btn-shop-title">
-              <span aria-hidden="true">🎩</span>
-              Lock &amp; Co.
-            </button>
-            <button type="button" class="sb-btn sb-btn-tailor" id="btn-tailor-title">
-              <span aria-hidden="true">🧥</span>
-              Tailors
-            </button>
-          </div>
-
-          <div class="title-tile-row">
-            <button type="button" class="title-tile tile-house" id="btn-house-title">
-              <span class="tile-icon" aria-hidden="true">🏠</span>House
-              <span class="new-badge tile-new">OPEN!</span>
-            </button>
-            <button type="button" class="title-tile tile-deco" id="btn-deco-title">
-              <span class="tile-icon" aria-hidden="true">🛋️</span>Furniture
-              <span class="tile-lock" aria-hidden="true">🔒</span>
-            </button>
-            <button type="button" class="title-tile tile-levels" id="btn-levels-title">
-              <span class="tile-icon" aria-hidden="true">⭐</span>Levels
-            </button>
-            <button type="button" class="title-tile tile-stats" id="btn-stats-title">
-              <span class="tile-icon" aria-hidden="true">📖</span>Stats
-            </button>
-          </div>
-
-          <button type="button" class="title-howto" id="btn-howto">How to play</button>
+          <nav class="dock" aria-label="Places to go">
+            <button type="button" class="dock-tile" id="btn-shop-title"><span class="dock-icon" aria-hidden="true">🎩</span>Shops</button>
+            <button type="button" class="dock-tile" id="btn-house-title"><span class="dock-icon" aria-hidden="true">🏠</span>House<span class="new-badge tile-new">OPEN!</span></button>
+            <button type="button" class="dock-tile" id="btn-levels-title"><span class="dock-icon" aria-hidden="true">⭐</span>Levels</button>
+            <button type="button" class="dock-tile" id="btn-missions-title"><span class="dock-icon" aria-hidden="true">🎯</span>Missions<span class="new-badge tile-new">NEW!</span></button>
+            <button type="button" class="dock-tile" id="btn-friends-title"><span class="dock-icon" aria-hidden="true">🏆</span>Friends<span class="new-badge tile-new">NEW!</span></button>
+          </nav>
         </div>
       </div>
 
@@ -4141,12 +4135,7 @@ if ('serviceWorker' in navigator) {
       <!-- ==================== PAUSE MODAL ==================== -->
       <div id="pause-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Paused">
         <div class="sb-card modal-card">
-          <h2 class="modal-title">Cozy Break</h2>
-          <div class="go-missions" id="pause-missions" role="group" aria-label="Missions"></div>
-          <div class="modal-actions">
-            <button type="button" class="sb-btn sb-btn-play" id="btn-resume">▶ Resume Climb</button>
-          </div>
-          <div class="modal-row-toggles">
+          <div class="pause-head">
             <button type="button" class="sb-icon-btn" id="btn-music-pause" aria-label="Toggle music" title="Music">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 18V6l11-2v12"/>
@@ -4154,6 +4143,7 @@ if ('serviceWorker' in navigator) {
                 <circle cx="17.5" cy="16" r="2.8" fill="#FFD466"/>
               </svg>
             </button>
+            <h2 class="modal-title">Cozy Break</h2>
             <button type="button" class="sb-icon-btn" id="btn-mute-pause" aria-label="Toggle sound" title="Sound">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M11 5L6 9H3v6h3l5 4V5z" fill="#FFE6A8"/>
@@ -4162,13 +4152,15 @@ if ('serviceWorker' in navigator) {
               </svg>
             </button>
           </div>
+          <div class="go-missions" id="pause-missions" role="group" aria-label="Missions"></div>
+          <div class="modal-actions">
+            <button type="button" class="sb-btn sb-btn-play" id="btn-resume">▶ Resume Climb</button>
+          </div>
           <div class="modal-actions">
             <div class="modal-boutique-row">
-              <button type="button" class="sb-btn sb-btn-lock" id="btn-shop-pause">🎩 Lock &amp; Co.</button>
-              <button type="button" class="sb-btn sb-btn-tailor" id="btn-tailor-pause">🧥 Tailors</button>
+              <button type="button" class="sb-btn sb-btn-honey" id="btn-restart-pause">🔄 Restart</button>
+              <button type="button" class="sb-btn" id="btn-home-pause">🏠 Home</button>
             </div>
-            <button type="button" class="sb-btn sb-btn-honey" id="btn-restart-pause">Restart Climb</button>
-            <button type="button" class="sb-btn" id="btn-home-pause">🏠 Home</button>
           </div>
         </div>
       </div>
@@ -4262,6 +4254,14 @@ if ('serviceWorker' in navigator) {
           </div>
         </div>
         <div id="recap-paw" aria-hidden="true">🐾</div>
+        <div id="recap-streak" role="status" aria-live="polite">
+          <div class="recap-moment-rays" aria-hidden="true"></div>
+          <div id="streak-title"></div>
+          <div id="streak-flame" aria-hidden="true"></div>
+          <div id="streak-note"></div>
+          <div id="streak-week" aria-hidden="true"></div>
+          <div id="streak-pay"></div>
+        </div>
         <div id="recap-moment" role="status" aria-live="polite">
           <div class="recap-moment-rays" aria-hidden="true"></div>
           <div id="recap-moment-title"></div>
@@ -4458,22 +4458,6 @@ if ('serviceWorker' in navigator) {
         </div>
       </div>
 
-      <!-- ==================== NOT UNLOCKED YET ==================== -->
-      <div id="locked-page" class="modal-backdrop page is-hidden" role="dialog" aria-modal="true" aria-label="Locked">
-        <div class="sb-card modal-card">
-          <div class="lock-badge" aria-hidden="true">🔒</div>
-          <h2 class="modal-title" id="locked-title"></h2>
-          <p class="modal-subtitle" id="locked-text"></p>
-          <div class="goal-line">
-            <div class="goal-track"><div class="goal-fill" id="locked-fill"></div></div>
-            <div class="goal-label" id="locked-count" style="margin-top:5px"></div>
-          </div>
-          <div class="modal-actions">
-            <button type="button" class="sb-btn sb-btn-play" data-close-page>Keep Climbing!</button>
-          </div>
-        </div>
-      </div>
-
       <!-- ==================== WHICH BOX? ==================== -->
       <div id="box-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Mystery Boxes">
         <div class="sb-card modal-card box-card">
@@ -4547,13 +4531,27 @@ if ('serviceWorker' in navigator) {
       <div id="days-page" class="modal-backdrop page is-hidden" role="dialog" aria-modal="true" aria-label="Day Streak">
         <div class="sb-card page-card">
           <div class="page-head">
-            <div class="page-head-text"><h2>Day Streak</h2><p>A treat for every day you climb!</p></div>
+            <div class="page-head-text"><h2>Day Streak</h2><p>Climb every day to grow your flame!</p></div>
             <button type="button" class="sb-icon-btn" data-close-page aria-label="Close day streak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
-          <div class="day-card">
+          <div class="page-scroll" id="days-body">
+          <div class="day-hero" id="day-hero">
+            <div class="day-rays" aria-hidden="true"></div>
+            <div class="day-flame" id="day-flame"></div>
             <h3 id="day-title"></h3>
-            <div class="day-row" id="day-row"></div>
-            <p>Climb once a day for the next one. Miss a day and nothing&rsquo;s lost: it waits for you.</p>
+            <p id="day-note"></p>
+          </div>
+          <button type="button" class="sb-btn sb-btn-play day-play" id="day-play">Keep It Burning!</button>
+          <div class="day-row" id="day-row"></div>
+          <div class="day-next" id="day-next">
+            <div class="day-next-art" id="day-next-art"></div>
+            <div class="day-next-body">
+              <div class="day-next-line"><span id="day-next-name"></span><span id="day-next-left"></span></div>
+              <div class="day-next-bar"><div id="day-next-fill"></div></div>
+            </div>
+          </div>
+          <div class="day-facts"><span id="day-best"></span><span id="day-umbrellas"></span></div>
+          <p class="day-small">An umbrella keeps your flame dry if you miss a day. Each full week wins another, up to two.</p>
           </div>
         </div>
       </div>
@@ -4630,7 +4628,9 @@ if ('serviceWorker' in navigator) {
           <div class="settings-list">
             <button type="button" class="setting" id="btn-sound-set" role="switch" aria-checked="true"><span class="setting-icon" aria-hidden="true"></span><span class="setting-name">Sound</span><span class="setting-switch" aria-hidden="true"></span></button>
             <button type="button" class="setting" id="btn-music-set" role="switch" aria-checked="true"><span class="setting-icon" aria-hidden="true"></span><span class="setting-name">Music</span><span class="setting-switch" aria-hidden="true"></span></button>
-            <button type="button" class="setting is-hidden" id="btn-dev"><span class="setting-icon" aria-hidden="true">🛠️</span><span class="setting-name">Developer Tools</span></button>
+            <button type="button" class="setting" id="btn-stats-title"><span class="setting-icon" aria-hidden="true">📖</span><span class="setting-name">Stats</span><span class="setting-go" aria-hidden="true"></span></button>
+            <button type="button" class="setting" id="btn-howto"><span class="setting-icon" aria-hidden="true">🐾</span><span class="setting-name">How to Play</span><span class="setting-go" aria-hidden="true"></span></button>
+            <button type="button" class="setting is-hidden" id="btn-dev"><span class="setting-icon" aria-hidden="true">🛠️</span><span class="setting-name">Developer Tools</span><span class="setting-go" aria-hidden="true"></span></button>
             <button type="button" class="setting-reset" id="btn-reset">Reset Game</button>
           </div>
           <div class="settings-ask">
@@ -17133,8 +17133,17 @@ if ('serviceWorker' in navigator) {
     'Comet Rider', 'Sky Captain', 'Forest Legend'];
   var RANKS_EACH = 3;    // how many ranks share a name
 
-  // Metres from one rank to the next: quick at first, then steady for ever
-  function rankSize(rank) { return Math.min(75000, 9000 + 3000 * (rank - 1)); }
+  // XP from one rank to the next: two missions' worth at first, then more, then steady for ever
+  function rankSize(rank) { return Math.min(1000, 200 + 50 * (rank - 1)); }
+  // Ranks used to come from metres climbed, and this is how many each one took
+  function oldRankSize(rank) { return Math.min(75000, 9000 + 3000 * (rank - 1)); }
+
+  function rankOf(points, size) {
+    var left = Math.max(0, Math.floor(Number(points) || 0));
+    var rank = 1;
+    while (left >= size(rank)) left -= size(rank++);
+    return { rank: rank, name: rankName(rank), into: left, need: size(rank), q: left / size(rank) };
+  }
 
   function rankName(rank) {
     var i = Math.floor((rank - 1) / RANKS_EACH);
@@ -17145,12 +17154,17 @@ if ('serviceWorker' in navigator) {
   BAF.Loops = {
     TIMERS: TIMERS,
 
-    // Every metre ever climbed counts: {rank, name, into, need, q: how far to the next}
-    rank: function (metres) {
-      var left = Math.max(0, Math.floor(Number(metres) || 0));
-      var rank = 1;
-      while (left >= rankSize(rank)) left -= rankSize(rank++);
-      return { rank: rank, name: rankName(rank), into: left, need: rankSize(rank), q: left / rankSize(rank) };
+    // From the XP that missions earn: {rank, name, into, need, q: how far to the next}
+    rank: function (xp) { return rankOf(xp, rankSize); },
+    rankName: rankName,
+
+    // For anyone who got their rank by climbing: the same rank, just as far along
+    oldRank: function (metres) { return rankOf(metres, oldRankSize).rank; },
+    xpFromMetres: function (metres) {
+      var was = rankOf(metres, oldRankSize);
+      var xp = 0;
+      for (var r = 1; r < was.rank; r++) xp += rankSize(r);
+      return xp + Math.floor(was.q * rankSize(was.rank));
     },
 
     rankPay: function (rank) { return rank % 5 === 0 ? 'box' : 20; },
@@ -17345,7 +17359,42 @@ if ('serviceWorker' in navigator) {
     return out;
   }
 
+  // ---- the day streak: days in a row with a climb in them ----
+  // The flame it burns with, from this many days: [days, name, outside, middle, heart]
+  var FLAMES = [
+    [1, 'Spark', '#FF9A3D', '#FFC94D', '#FFF6C4'],
+    [3, 'Flame', '#FF6B35', '#FFA63D', '#FFEFA0'],
+    [7, 'Blaze', '#EB3434', '#FF8437', '#FFE788'],
+    [14, 'Wildfire', '#B638D8', '#FF6FB5', '#FFE3F4'],
+    [30, 'Blue Blaze', '#2F5FEA', '#4FC3FF', '#E6F9FF'],
+    [100, 'Rainbow Fire', '#F0374F', '#FFB52E', '#FFF6C4']
+  ];
+
+  // {at, name, next: {at, name} or null, q: how far from this flame to the next}
+  function flame(days) {
+    var i = 0;
+    while (i + 1 < FLAMES.length && days >= FLAMES[i + 1][0]) i++;
+    var up = days < 1 ? FLAMES[0] : FLAMES[i + 1];
+    var from = days < 1 ? 0 : FLAMES[i][0];
+    return { at: FLAMES[i][0], name: FLAMES[i][1], next: up ? { at: up[0], name: up[1] } : null, q: up ? (days - from) / (up[0] - from) : 1 };
+  }
+
+  // The flame as SVG, with the number in its heart. No days yet, and it's still to be lit.
+  function flameArt(days, words) {
+    var f = FLAMES.filter(function (x) { return days >= x[0]; }).pop() || [0, '', '#D9CDB8', '#EADFCB', '#FFFDF5'];
+    var n = words === undefined ? String(days) : words;
+    var size = [40, 40, 34, 26, 21][Math.min(4, n.length)];
+    return '<svg class="flame' + (f[0] === 100 ? ' is-rainbow' : '') + (days ? '' : ' is-out') + '" viewBox="-10 -14 120 138" aria-hidden="true"><g class="flame-lick">'
+      + '<path d="M52 3C57 25 90 40 90 76c0 26-18 41-40 41S10 102 10 76c0-18 10-28 16-41 3 10 7 15 13 17-3-18 3-36 13-49z" fill="' + f[2] + '" stroke="#4A2E1B" stroke-width="6" stroke-linejoin="round"/>'
+      + '<path class="flame-mid" d="M53 36c4 14 25 24 25 46 0 18-13 29-28 29S22 100 22 83c0-12 8-19 12-28 3 6 6 9 11 10-2-11 2-21 8-29z" fill="' + f[3] + '"/></g>'
+      + '<ellipse cx="50" cy="86" rx="25" ry="23" fill="' + f[4] + '"/>'
+      + '<text x="50" y="' + (86 + size * 0.36) + '" text-anchor="middle" font-size="' + size + '" font-weight="900" fill="#4A2E1B">' + n + '</text></svg>';
+  }
+
   BAF.Missions = {
+    flame: flame,
+    flameArt: flameArt,
+    UMBRELLAS: 2,        // the most that can be put by; each keeps the flame dry for one missed day
     SLOTS: SLOTS,
     SWAP_COST: 10,
     CARD: 20,            // stamps to a card...
@@ -17359,6 +17408,8 @@ if ('serviceWorker' in navigator) {
     icon: function (m) { return KINDS[m.k].icon; },
     text: function (m) { return KINDS[m.k].text(m); },
     once: function (m) { return Boolean(KINDS[m.k].once); },
+    // Towards the next rank: the harder ones are worth more
+    xp: function (m) { return KINDS[m.k].pay * 5; },
     // What a climb has to call it, to move it along
     key: keyOf,
     left: function (m) { return num(m.n - m.p) + (KINDS[m.k].unit || ''); },
@@ -17625,7 +17676,7 @@ if ('serviceWorker' in navigator) {
   function myProfile() {
     var S = BAF.Storage;
     var save = S.load();
-    var look = { gear: {}, levels: {}, decor: save.decorPlaced.slice().sort(), night: save.night ? 1 : 0, berries: clip(save.totalBlueberries, 1e9) };
+    var look = { gear: {}, levels: {}, decor: save.decorPlaced.slice().sort(), night: save.night ? 1 : 0, berries: clip(save.totalBlueberries, 1e9), rank: S.getRank().rank };
     FORMS.forEach(function (f) {
       look.gear[f] = [save.equippedHats[f], save.equippedOutfits[f]];
       look.levels[f] = S.getLevel(f).level;
@@ -17649,7 +17700,8 @@ if ('serviceWorker' in navigator) {
     var out = {
       id: String(row.id), name: row.nickname.slice(0, 14),
       best: clip(row.best, 1e7), distance: clip(row.distance, 1e9),
-      gear: {}, levels: {}, placed: {}, night: Boolean(look.night), berries: clip(look.berries, 1e9)
+      gear: {}, levels: {}, placed: {}, night: Boolean(look.night), berries: clip(look.berries, 1e9),
+      rank: clip(look.rank, 1e6) || BAF.Loops.oldRank(row.distance)     // or a version from before they sent it
     };
     FORMS.forEach(function (f) {
       var worn = Array.isArray(gear[f]) ? gear[f] : [];
@@ -18257,11 +18309,15 @@ window.BAF = window.BAF || {};
     save.luck = whole(o.luck, BAF.Missions.LUCKY_AFTER);     // boxes in a row with no prize
     save.days = whole(o.days);                                // climbing days, ever: missing one never resets it
     save.lastDay = /^\d{4}-\d\d-\d\d$/.test(o.lastDay) ? o.lastDay : '';
+    save.streak = o.streak === undefined ? save.days : whole(o.streak);     // days in a row, as of lastDay
+    save.bestStreak = Math.max(save.streak, whole(o.bestStreak));
+    save.umbrellas = o.umbrellas === undefined ? 1 : whole(o.umbrellas, BAF.Missions.UMBRELLAS);
     save.seenMissions = o.seenMissions === true;
 
     // ---- the climber's rank and the timers ----
     var L = BAF.Loops;
-    var rankNow = L.rank(save.stats.distance).rank;
+    save.xp = o.xp === undefined ? L.xpFromMetres(save.stats.distance) : whole(o.xp, 1e7);
+    var rankNow = L.rank(save.xp).rank;
     save.rank = Math.min(rankNow, whole(o.rank) || rankNow);   // the last one rewarded
     save.timers = {};                                           // when each is next full, or 0
     L.TIMERS.forEach(function (t) { save.timers[t.id] = whole(o.timers && o.timers[t.id], 1e14); });
@@ -18343,8 +18399,12 @@ window.BAF = window.BAF || {};
     out.luck = s.luck;
     out.days = s.days;
     out.lastDay = s.lastDay;
+    out.streak = s.streak;
+    out.bestStreak = s.bestStreak;
+    out.umbrellas = s.umbrellas;
     out.seenMissions = s.seenMissions;
     out.rank = s.rank;
+    out.xp = s.xp;
     out.timers = {};
     for (var tid in s.timers) out.timers[tid] = s.timers[tid];
     out.fresh = s.fresh.slice();
@@ -18697,6 +18757,8 @@ window.BAF = window.BAF || {};
 
   var climbFrom = [];  // how far along the three were when it began
   var climbFromStamps = 0;
+  var climbXp = 0;     // the XP they earned...
+  var climbUps = [];   // ...and any ranks that won, as [{rank, pay}]
 
   // Fills any empty slots
   function fillMissions() {
@@ -18728,6 +18790,20 @@ window.BAF = window.BAF || {};
     return function (p) { return BAF.Missions.progress({ k: m.k, f: m.f, n: m.n, p: p }); };
   }
 
+  // Missions are the only way up the ranks. Each new rank pays out there and then.
+  function earnXp(n) {
+    var s = memorySave;
+    s.xp += n;
+    climbXp += n;
+    var now = BAF.Loops.rank(s.xp).rank;
+    while (s.rank < now) {
+      var prize = BAF.Loops.rankPay(++s.rank);
+      climbUps.push({ rank: s.rank, pay: prize });
+      if (prize === 'box') s.freeBoxes++;
+      else give(prize);
+    }
+  }
+
   // Pays a finished mission and stamps the card. A full card is a free box, and a fresh card.
   function finishMission(m, slot) {
     var s = memorySave;
@@ -18742,6 +18818,7 @@ window.BAF = window.BAF || {};
       s.freeBoxes++;
     }
     s.news = true;
+    earnXp(BAF.Missions.xp(m));
     persist(false);
     var won = { slot: slot, text: BAF.Missions.text(m), icon: BAF.Missions.icon(m), pay: m.pay, full: full };
     climbWon.push(won);
@@ -18754,7 +18831,7 @@ window.BAF = window.BAF || {};
     memorySave.stats.berries += berries;
   }
 
-  // Every piece of furniture still to buy, for the rooms that are open
+  // Every piece of furniture still to buy: the house's own from the start, and each open room's
   function forSale() {
     var open = {};
     Storage.getProgress().rooms.forEach(function (r) { open[r.key] = r.open; });
@@ -18763,7 +18840,7 @@ window.BAF = window.BAF || {};
 
   // How many pieces of furniture there are the berries for
   function affordable() {
-    if (!BAF.House || !Storage.getProgress().houseUnlocked) return 0;
+    if (!BAF.House) return 0;
     return forSale().filter(function (c) { return c.price <= memorySave.totalBlueberries; }).length;
   }
 
@@ -18895,9 +18972,8 @@ window.BAF = window.BAF || {};
     },
 
     roomOpen: function (key) {
-      var p = Storage.getProgress();
-      var room = p.rooms.filter(function (r) { return r.key === key; })[0];
-      return room ? room.open : key === 'store' || p.houseUnlocked;
+      var room = Storage.getProgress().rooms.filter(function (r) { return r.key === key; })[0];
+      return !room || room.open;      // the house itself, its hall and the store always are
     },
 
     xpOf: xpOf,
@@ -19077,6 +19153,8 @@ window.BAF = window.BAF || {};
       dropFinished();
       climbFrom = fillMissions().map(function (m) { return m.p; });
       climbFromStamps = memorySave.stamps;
+      climbXp = 0;
+      climbUps = [];
       climb = {};
       persist(false);
     },
@@ -19124,9 +19202,10 @@ window.BAF = window.BAF || {};
     },
 
     climbStamps: function () { return climbFromStamps; },
+    climbXp: function () { return climbXp; },
 
     // ---- the climber's rank ----
-    getRank: function () { return BAF.Loops.rank(memorySave.stats.distance); },
+    getRank: function () { return BAF.Loops.rank(memorySave.xp); },
 
     // ---- treats on timers ----
     // [{id, icon, name, about, ready, left: ms, q: how full}]
@@ -19181,34 +19260,39 @@ window.BAF = window.BAF || {};
       return true;
     },
 
-    // ---- climbing days ----
-    // {day, slot, pay, done}: which climbing day today is, what it pays and whether it's been paid
+    // ---- the day streak ----
+    // {day: how many in a row today is or would be, slot, pay, done: whether it's been climbed,
+    // streak: how many are lit, lost: the streak that's just gone out, saves: umbrellas it would take
+    // to keep it going, umbrellas, best, left: ms of today to go}
     getDay: function (date) {
       var s = memorySave;
       var today = dayOf(date || new Date());
       var done = s.lastDay >= today;
-      var day = done ? Math.max(1, s.days) : s.days + 1;
+      var missed = done || !s.lastDay ? 0 : Math.max(0, Math.round((Date.parse(today) - Date.parse(s.lastDay)) / 864e5) - 1);
+      var out = missed > s.umbrellas;
+      var lit = done ? Math.max(1, s.streak) : (out || !s.lastDay ? 0 : s.streak);
+      var day = done ? lit : lit + 1;
       var slot = (day - 1) % BAF.Missions.DAYS.length;
-      return { day: day, slot: slot, pay: BAF.Missions.DAYS[slot], done: done };
+      var now = date || new Date();
+      return {
+        day: day, slot: slot, pay: BAF.Missions.DAYS[slot], done: done, streak: lit, lost: out ? s.streak : 0,
+        saves: out ? 0 : missed, umbrellas: s.umbrellas, best: Math.max(s.bestStreak, lit),
+        left: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now
+      };
     },
 
     // The end of a climb, once its metres have been added to the stats. The first one each day is a
-    // climbing day; days off don't lose anything. Every so often one of the gang has found a few
-    // berries, too. {day, found, rank: {rank, name, q, wasQ, ups}}
+    // climbing day, and one more on the streak. An umbrella covers a missed day, and there's another
+    // for every full week. Every so often one of the gang has found a few
+    // berries, too. {day, found, rank: {rank, name, q, ups: ranks its missions won}}
     endClimb: function (meters, date) {
       var s = memorySave;
       var today = dayOf(date || new Date());
       var out = { day: null, found: 0 };
       climb = null;
-      out.rank = BAF.Loops.rank(s.stats.distance);
-      out.rank.wasQ = BAF.Loops.rank(s.stats.distance - Math.max(0, meters || 0)).q;
-      out.rank.ups = [];
-      while (s.rank < out.rank.rank) {
-        var prize = BAF.Loops.rankPay(++s.rank);
-        out.rank.ups.push({ rank: s.rank, pay: prize });
-        if (prize === 'box') s.freeBoxes++;
-        else give(prize);
-      }
+      out.rank = BAF.Loops.rank(s.xp);
+      out.rank.ups = climbUps;
+      climbUps = [];
       if (!(meters >= 300)) return out;
       // A clock that was once set far ahead would otherwise put a stop to this until it caught up
       if (s.lastDay > dayOf(new Date((date || new Date()).getTime() + 36 * 3600 * 1000))) s.lastDay = today;
@@ -19216,6 +19300,12 @@ window.BAF = window.BAF || {};
         out.day = Storage.getDay(date);
         s.days++;
         s.lastDay = today;
+        s.streak = out.day.day;
+        s.umbrellas -= out.day.saves;
+        out.day.record = s.streak > s.bestStreak && s.bestStreak > 1;
+        s.bestStreak = Math.max(s.bestStreak, s.streak);
+        out.day.umbrella = s.streak % BAF.Missions.DAYS.length === 0 && s.umbrellas < BAF.Missions.UMBRELLAS;
+        if (out.day.umbrella) s.umbrellas++;
         if (out.day.pay === 'box') s.freeBoxes++;
         else give(out.day.pay);
       } else if (Math.random() < 0.16) {
@@ -19336,8 +19426,8 @@ window.BAF = window.BAF || {};
     },
 
     // Opens a box: any animal, hat or outfit. Never one that's already owned. The 'sure' box always
-    // holds a prize, and so does a regular one with three clovers. Free boxes are the sure kind;
-    // a parcel is a regular one that costs nothing.
+    // holds a prize, and so does a regular one with three clovers. A free box and a parcel are both
+    // regular ones that cost nothing.
     rollMysteryBox: function (kind) {
       var parcel = kind === 'parcel';
       if (parcel) {
@@ -19348,29 +19438,22 @@ window.BAF = window.BAF || {};
       }
       var sure = kind === 'sure';
       var s = memorySave;
-      var free = sure && s.freeBoxes > 0;
+      var free = kind === 'free';
+      if (free && !s.freeBoxes) return { ok: false, reason: 'none' };
       var cost = free || parcel ? 0 : (sure ? SURE_BOX_COST : BOX_COST);
       if (s.totalBlueberries < cost) {
         return { ok: false, reason: 'insufficient', totalBlueberries: s.totalBlueberries };
       }
+      if (free) s.freeBoxes--;
       if (!sure && s.welcome === 1) {
         s.totalBlueberries -= cost;
         s.stats.spent += cost;
         return Storage.openWelcomeBox();
       }
-      if (sure && !Storage.hasPrizesLeft()) {
-        if (!free) return { ok: false, reason: 'complete', totalBlueberries: s.totalBlueberries };
-        // Nothing left to win, so a free box holds what it's worth
-        s.freeBoxes--;
-        s.stats.boxes++;
-        s.totalBlueberries += SURE_BOX_COST;
-        persist(true);
-        return { ok: true, kind: 'sure', free: true, outcome: 'berries', amount: SURE_BOX_COST, totalBlueberries: s.totalBlueberries };
-      }
+      if (sure && !Storage.hasPrizesLeft()) return { ok: false, reason: 'complete', totalBlueberries: s.totalBlueberries };
 
       var lucky = !sure && s.luck >= BAF.Missions.LUCKY_AFTER && Storage.hasPrizesLeft();
       sure = sure || lucky;
-      if (free) s.freeBoxes--;
       s.totalBlueberries -= cost;
       s.stats.boxes++;
       s.stats.spent += cost;
@@ -20361,9 +20444,7 @@ window.BAF = window.BAF || {};
     el.titleBerries = document.getElementById('title-berries');
     el.btnPlay = document.getElementById('btn-play');
     el.btnShopTitle = document.getElementById('btn-shop-title');
-    el.btnTailorTitle = document.getElementById('btn-tailor-title');
     el.btnHouseTitle = document.getElementById('btn-house-title');
-    el.btnDecoTitle = document.getElementById('btn-deco-title');
     el.btnLevelsTitle = document.getElementById('btn-levels-title');
     el.btnStatsTitle = document.getElementById('btn-stats-title');
     el.btnBoxTitle = document.getElementById('btn-box-title');
@@ -20406,8 +20487,6 @@ window.BAF = window.BAF || {};
 
     el.pauseModal = document.getElementById('pause-modal');
     el.btnResume = document.getElementById('btn-resume');
-    el.btnShopPause = document.getElementById('btn-shop-pause');
-    el.btnTailorPause = document.getElementById('btn-tailor-pause');
     el.btnRestartPause = document.getElementById('btn-restart-pause');
     el.btnHomePause = document.getElementById('btn-home-pause');
     el.btnMutePause = document.getElementById('btn-mute-pause');
@@ -20423,7 +20502,6 @@ window.BAF = window.BAF || {};
     el.missionPillNote = document.getElementById('mission-pill-note');
     el.missionPillPay = document.getElementById('mission-pill-pay');
     el.btnMissionsTitle = document.getElementById('btn-missions-title');
-    el.titleRank = document.getElementById('title-rank');
     el.timerRow = document.getElementById('timer-row');
     el.timers = {};
     BAF.Loops.TIMERS.forEach(function (t) { el.timers[t.id] = document.getElementById('timer-' + t.id); });
@@ -20437,7 +20515,6 @@ window.BAF = window.BAF || {};
     el.juice.id = 'juice';
     el.juice.setAttribute('aria-hidden', 'true');
     document.body.appendChild(el.juice);
-    el.titlePips = document.getElementById('title-pips');
     el.titleDay = document.getElementById('title-day');
     el.btnSlRevive = document.getElementById('btn-secondlife-revive');
     el.btnSlDecline = document.getElementById('btn-secondlife-decline');
@@ -20719,23 +20796,9 @@ window.BAF = window.BAF || {};
     if (el.btnHouseTitle) {
       if (prog.open < save.seenRooms) save.seenRooms = prog.open;
       el.btnHouseTitle.classList.toggle('is-new', prog.open > save.seenRooms || (prog.houseUnlocked && !save.seenHouse));
-      el.btnHouseTitle.querySelector('.tile-new').textContent = save.seenHouse ? 'NEW ROOM!' : 'OPEN!';
+      el.btnHouseTitle.querySelector('.tile-new').textContent = save.seenHouse ? 'NEW!' : 'OPEN!';
     }
-    if (el.btnDecoTitle) el.btnDecoTitle.classList.toggle('is-locked', !prog.houseUnlocked);
-
-    if (el.titlePips) {
-      el.titlePips.innerHTML = '';
-      Storage.getMissions().forEach(function (m) {
-        var pip = document.createElement('i');
-        var fill = document.createElement('b');
-        fill.style.transform = 'scaleX(' + (m.p / m.n).toFixed(3) + ')';
-        pip.appendChild(fill);
-        el.titlePips.appendChild(pip);
-      });
-      var rank = Storage.getRank();
-      el.titleRank.textContent = 'Rank ' + rank.rank;
-      el.btnMissionsTitle.classList.toggle('is-new', !save.seenMissions);
-    }
+    if (el.btnMissionsTitle) el.btnMissionsTitle.classList.toggle('is-new', !save.seenMissions);
     showTimers();
     showDots();
     if (BAF.Friends) BAF.Friends.showTitle();
@@ -20752,9 +20815,11 @@ window.BAF = window.BAF || {};
   function showDots() {
     var d = Storage.getDots();
     setDot(el.btnMissionsTitle, d.missions && memorySave.seenMissions);
-    [el.btnShopTitle, el.btnShopGo].forEach(function (b) { setDot(b, d.hat); });
-    [el.btnTailorTitle, el.btnTailorGo].forEach(function (b) { setDot(b, d.outfit); });
-    setDot(el.btnDecoTitle, d.deco);
+    setDot(el.btnShopTitle, d.hat || d.outfit);
+    setDot(el.btnShopGo, d.hat);
+    setDot(el.btnTailorGo, d.outfit);
+    setDot(el.btnHouseTitle, d.deco && !el.btnHouseTitle.classList.contains('is-new'));
+    setDot(document.getElementById('btn-house-deco'), d.deco);
     setDot(el.btnLevelsTitle, d.levels);
   }
 
@@ -20780,13 +20845,32 @@ window.BAF = window.BAF || {};
       chip(el.timers[t.id], t.icon, t.ready ? 'Ready!' : shortClock(t.left), t.ready, t.q,
         t.name + (t.ready ? ', ready' : ', ready in ' + BAF.Loops.clock(t.left)));
     });
-    var day = Storage.getDay();
-    var now = new Date();
-    var left = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
-    chip(el.titleDay, '\uD83D\uDCC5', day.done ? shortClock(left) : (day.pay === 'box' ? 'Box!' : '+' + day.pay), !day.done, 1 - left / 864e5,
-      'Climbing day ' + day.day + (day.done ? ' done' : ': climb today'));
+    showStreak();
   }
 
+  // The streak's own button: its flame, and what it needs today
+  function showStreak() {
+    var day = Storage.getDay();
+    var late = !day.done && day.streak > 0 && day.left < LATE_MS;
+    var words = day.done ? 'Lit today!' : (late ? shortClock(day.left) + ' left!' : (day.streak ? 'Climb today!' : 'Light it!'));
+    var key = [day.streak, day.done, words].join();
+    var node = el.titleDay;
+    if (node.getAttribute('data-key') === key) return;
+    node.setAttribute('data-key', key);
+    node.innerHTML = BAF.Missions.flameArt(day.streak, day.streak ? undefined : '');
+    var text = document.createElement('span');
+    text.textContent = 'Streak';
+    var small = document.createElement('small');
+    small.textContent = words;
+    text.appendChild(small);
+    node.appendChild(text);
+    node.classList.toggle('is-lit', day.done);
+    node.classList.toggle('is-late', late);
+    setDot(node, !day.done);
+    node.setAttribute('aria-label', 'Day streak: ' + day.streak + '. ' + words);
+  }
+
+  var LATE_MS = 5 * 3600 * 1000;    // this little of the day left, and the streak button counts it down
   function shortClock(ms) { return BAF.Loops.clock(ms).replace(' ', '').replace(/m$/, ''); }
 
   function chip(node, icon, words, ready, q, label) {
@@ -20805,10 +20889,7 @@ window.BAF = window.BAF || {};
     var t = Storage.getTimers().filter(function (x) { return x.id === id; })[0];
     if (!t.ready) return toast(t.icon + ' ' + t.about + '. Next one in ' + BAF.Loops.clock(t.left) + '.', 3600);
     if (id === 'parcel') {
-      if (boxesOpen || machine.phase !== 'idle') return;
-      openBoxes();
-      choicesAt = 0;
-      mmStart('parcel');
+      straightToMachine('parcel');
       return;
     }
     var got = Storage.claimTimer(id);
@@ -20890,7 +20971,7 @@ window.BAF = window.BAF || {};
   }
 
   function dayText(day) {
-    return '\uD83D\uDCC5 Climbing day ' + day.day + ': ' + (day.pay === 'box' ? 'a free box!' : '+' + day.pay + ' \uD83E\uDED0');
+    return '\uD83D\uDD25 ' + (day.day === 1 ? 'Streak started' : day.day + ' days in a row') + ': ' + (day.pay === 'box' ? 'a free box!' : '+' + day.pay + ' \uD83E\uDED0');
   }
 
   function dayPay(pay) { return pay === 'box' ? 'free \uD83C\uDF81' : '+' + pay + ' \uD83E\uDED0'; }
@@ -20925,7 +21006,7 @@ window.BAF = window.BAF || {};
       var away = prog.next.goal - prog.distance;
       add(Math.max(0, 1 - away / ROOM_STEP_M), '\uD83D\uDD11 ' + formatNum(away) + 'm to open ' + prog.next.name);
     }
-    if (prog.houseUnlocked && BAF.House) {
+    if (BAF.House) {
       var dear = forSale().filter(function (c) { return c.price > s.totalBlueberries; })
         .sort(function (a, b) { return a.price - b.price; })[0];
       if (dear) add(s.totalBlueberries / dear.price, '\uD83D\uDECB\uFE0F ' + formatNum(dear.price - s.totalBlueberries) + B + ' more for ' + (/^Bob/.test(dear.name) ? '' : 'the ') + dear.name);
@@ -20940,7 +21021,7 @@ window.BAF = window.BAF || {};
       }
     });
     var day = Storage.getDay();
-    if (day.done && day.slot === M.DAYS.length - 2) add(0.9, '\uD83D\uDCC5 Climb tomorrow for a free box!');
+    if (day.done && day.slot === M.DAYS.length - 2) add(0.9, '\uD83D\uDD25 Climb tomorrow for a free box!');
     var mark = (Math.floor(Math.max(meters, s.highScore) / 5000) + 1) * 5000;
     if (isNewBest) add(meters / mark * 0.8, '\u26F0\uFE0F Next stop: ' + formatNum(mark) + 'm');
 
@@ -20970,7 +21051,6 @@ window.BAF = window.BAF || {};
   // rooms is every room a climb has just opened, as [{key, name}]
   function roomNews(rooms) {
     if (rooms.length > 1) return '\uD83D\uDD11 ' + rooms.length + ' new rooms are open at the house!';
-    if (rooms[0].key === ROOM_ORDER[0]) return '\uD83C\uDFE0 The house is open! Go and see ' + rooms[0].name + '.';
     var name = rooms[0].name;
     return '\uD83D\uDD11 ' + name.charAt(0).toUpperCase() + name.slice(1) + ' is open!';
   }
@@ -20979,12 +21059,12 @@ window.BAF = window.BAF || {};
   function recapOf(s) {
     var rank = s.rank || { ups: [] };
     var extras = [];
-    if (s.day) extras.push({ text: '\uD83D\uDCC5 Climbing day ' + s.day.day + ': ' + dayPay(s.day.pay), pay: s.day.pay === 'box' ? 0 : s.day.pay });
+    if (s.day) extras.push({ text: '\uD83D\uDD25 Day ' + s.day.day + ': ' + dayPay(s.day.pay), pay: s.day.pay === 'box' ? 0 : s.day.pay });
     var missions = Storage.climbMissions();      // before the finished ones go
     return {
       missions: missions, fresh: Storage.renewMissions(), stamps: Storage.climbStamps(), stampsNow: memorySave.stamps,
-      meters: Math.max(0, Math.floor(s.meters || 0)), distance: memorySave.stats.distance, ups: rank.ups || [],
-      extras: extras, berries: memorySave.totalBlueberries, rooms: s.rooms || []
+      xp: memorySave.xp, xpWon: Storage.climbXp(), ups: rank.ups || [],
+      extras: extras, day: s.day, berries: memorySave.totalBlueberries, rooms: s.rooms || []
     };
   }
 
@@ -21465,11 +21545,9 @@ window.BAF = window.BAF || {};
     var left = Storage.hasPrizesLeft();
     if (el.boxBerries) el.boxBerries.textContent = formatNum(berries);
     el.btnBoxRegular.disabled = berries < BOX_COST;
-    var free = memorySave.freeBoxes;
-    el.btnBoxSure.disabled = !free && (berries < SURE_BOX_COST || !left);
-    el.btnBoxSure.classList.toggle('is-free', free > 0);
-    el.boxSureNote.textContent = left ? 'Always a prize!' : (free ? 'Full of berries!' : 'You\u2019ve won everything!');
-    el.boxSurePrice.textContent = free ? (free > 1 ? 'FREE \u00D7' + free : 'FREE') : SURE_BOX_COST + ' \uD83E\uDED0';
+    el.btnBoxSure.disabled = berries < SURE_BOX_COST || !left;
+    el.boxSureNote.textContent = left ? 'Always a prize!' : 'You\u2019ve won everything!';
+    el.boxSurePrice.textContent = SURE_BOX_COST + ' \uD83E\uDED0';
 
     // Clovers: one for each miss, and with all three the next is sure to have a prize
     var luck = Storage.getLuck();
@@ -21491,6 +21569,20 @@ window.BAF = window.BAF || {};
     boxesDone = typeof done === 'function' ? done : null;
     showBoxChoices();
     setOverlay('boxes', true);
+  }
+
+  // Nothing to choose with one that's already been won: no card, just the machine
+  function straightToMachine(kind) {
+    if (boxesOpen || machine.phase !== 'idle') return;
+    openBoxes(null);
+    choicesAt = 0;
+    mmStart(kind);
+  }
+
+  // Whichever comes first: a free box that's waiting, or the card to buy one from
+  function boxButton() {
+    if (memorySave.freeBoxes) straightToMachine('free');
+    else openBoxes(null);
   }
 
   function closeBoxes() {
@@ -21859,7 +21951,7 @@ window.BAF = window.BAF || {};
     machine.formId = res.formId || 'bear';
     machine.near = false;
 
-    if (el.mmSign) el.mmSign.textContent = kind === 'sure' ? 'Guaranteed Prize!' : (res.lucky ? 'Lucky Mystery Box!' : 'Mystery Box Machine');
+    if (el.mmSign) el.mmSign.textContent = kind === 'sure' ? 'Guaranteed Prize!' : (res.lucky ? 'Lucky Mystery Box!' : (kind === 'free' ? 'Free Mystery Box!' : 'Mystery Box Machine'));
     if (el.mmWallet) el.mmWallet.textContent = formatNum(memorySave.totalBlueberries - (res.outcome === 'berries' ? res.amount : 0));
     if (el.boxModal) el.boxModal.classList.add('is-hidden');
     var drop = function () {
@@ -22177,7 +22269,10 @@ window.BAF = window.BAF || {};
   function mmAnother() {
     if (machine.phase !== 'revealed' || machine.held || !canOpenBox()) return;
     mmReset();
-    showBoxChoices();
+    if (memorySave.freeBoxes) {
+      choicesAt = 0;
+      mmStart('free');
+    } else showBoxChoices();
   }
 
   function drawPreviewSparkles(ctx) {
@@ -22400,8 +22495,8 @@ window.BAF = window.BAF || {};
 
         [
           el.pauseModal, el.goModal, el.shopModal, el.slModal, el.transformCutscene, el.mmOverlay, el.boxModal,
-          el.btnPause, el.btnMuteHud, el.btnPlay, el.btnShopTitle, el.btnTailorTitle, el.btnBoxTitle,
-          el.btnHouseTitle, el.btnDecoTitle, el.btnLevelsTitle, el.btnStatsTitle, el.btnHowto, el.btnMissionsTitle,
+          el.btnPause, el.btnMuteHud, el.btnPlay, el.btnShopTitle, el.btnBoxTitle,
+          el.btnHouseTitle, el.btnLevelsTitle, el.btnMissionsTitle,
           el.btnSettings, el.settingsModal
         ].forEach(stopEventsPropagation);
 
@@ -22485,6 +22580,7 @@ window.BAF = window.BAF || {};
             closeSettings();
             BAF.Pages.open('dev');
           });
+          [el.btnStatsTitle, el.btnHowto].forEach(function (btn) { btn.addEventListener('click', closeSettings); });
           el.btnReset.addEventListener('click', function () { el.settingsModal.classList.add('is-asking'); });
           el.btnResetNo.addEventListener('click', function () { el.settingsModal.classList.remove('is-asking'); });
           el.btnResetYes.addEventListener('click', resetGame);
@@ -22498,7 +22594,13 @@ window.BAF = window.BAF || {};
         el.mmOverlay.addEventListener('pointerdown', function () {
           if (machine.phase === 'spinning' && machine.hurry) machine.hurry();
         });
-        [el.btnShopTitle, el.btnShopPause, el.btnShopGo].forEach(function (btn) {
+        // One way in to both shops from home: hats first, unless it's only the tailors with something new
+        el.btnShopTitle.addEventListener('click', function () {
+          var d = Storage.getDots();
+          Audio.unlock();
+          UI.openShop(d.outfit && !d.hat ? 'outfit' : 'hat', previewFormId);
+        });
+        [el.btnShopGo].forEach(function (btn) {
           if (btn) {
             btn.addEventListener('click', function () {
               Audio.unlock();
@@ -22507,7 +22609,7 @@ window.BAF = window.BAF || {};
           }
         });
 
-        [el.btnTailorTitle, el.btnTailorPause, el.btnTailorGo].forEach(function (btn) {
+        [el.btnTailorGo].forEach(function (btn) {
           if (btn) {
             btn.addEventListener('click', function () {
               Audio.unlock();
@@ -22578,7 +22680,7 @@ window.BAF = window.BAF || {};
             btn.addEventListener('click', function () {
               Audio.unlock();
               Audio.playJump(true);
-              openBoxes(null);
+              boxButton();
             });
           }
         });
@@ -22989,6 +23091,7 @@ window.BAF = window.BAF || {};
     },
 
     openBoxes: openBoxes,
+    openFreeBox: function () { straightToMachine('free'); },
     startBox: mmStart,
     // Leaving the tour with the boxes still out: away they go, unless a prize is on its way
     putBoxesAway: function () { if (boxesOpen && machine.phase === 'idle') closeBoxes(); },
@@ -23014,7 +23117,7 @@ window.BAF = window.BAF || {};
  * Bob and Friends - The recap
  * What plays between the end of a climb and its card. The three missions fill from where they were to
  * where they are now, and any that are finished get stamped, paid and added to the stamp card. Then
- * the metres climbed pour into the rank bar as XP, with a big moment for every new rank, and for any
+ * the XP from those pours into the rank bar, with a big moment for every new rank, and for any
  * room of the house they've opened. A tap skips to the end of it, and another moves on. Everything
  * here has been paid out already: this only shows it.
  * Last of all, finished missions make way for new ones. That can't be skipped, and then it stays up
@@ -23200,20 +23303,20 @@ window.BAF = window.BAF || {};
 
   function xpStep(data) {
     var rankAt = function (d) { return BAF.Loops.rank(d); };
-    var total = data.distance;
-    var start = Math.max(0, total - data.meters);
+    var total = data.xp;
+    var start = Math.max(0, total - data.xpWon);
     var gain = $('recap-gain');
     var tag = $('recap-rank-tag');
     var ups = {};
     data.ups.forEach(function (u) { ups[u.rank] = u.pay; });
-    // r is the rank whose bar is showing, and d how many metres have gone in
+    // r is the rank whose bar is showing, and d how much XP has gone in
     var set = function (r, d) {
       var into = d - (start - rankAt(start).into) - r.base;
       $('recap-rank').textContent = r.rank;
       $('recap-rank-name').textContent = r.name;       // its number is on the badge
       $('recap-rank-fill').style.transform = 'scaleX(' + Math.min(1, into / r.need).toFixed(3) + ')';
       $('recap-rank-count').textContent = num(Math.floor(into)) + ' / ' + num(r.need) + ' XP';
-      gain.textContent = '+' + num(Math.floor(d - start)) + ' XP';
+      gain.textContent = data.xpWon ? '+' + num(Math.floor(d - start)) + ' XP' : 'Missions earn XP';
     };
     // One piece for each rank it passes through: base is how far on from the first rank's start it begins
     var parts = [];
@@ -23235,11 +23338,12 @@ window.BAF = window.BAF || {};
     var finish = function () {
       set(last.r, total);
       var left = last.r.need - rankAt(total).into;
-      if (data.meters && left / last.r.need <= 1 - CLOSE) {
+      if (data.xpWon && left / last.r.need <= 1 - CLOSE) {
         tag.textContent = 'Nearly Rank ' + (last.r.rank + 1) + '! ' + num(left) + ' XP to go';
         $('recap-xp').classList.add('is-close');
       }
     };
+    gain.classList.toggle('is-none', !data.xpWon);
     set(parts[0].r, start);
     return {
       play: function (next) {
@@ -23249,9 +23353,9 @@ window.BAF = window.BAF || {};
         var go = function (i) {
           var p = parts[i];
           var steps = 0;
-          tween(p.up ? 620 : 820, function (q) {
+          tween(p.up ? 620 : (data.xpWon ? 820 : 60), function (q) {
             set(p.r, p.from + (p.to - p.from) * q);
-            if (Math.floor(q * 10) > steps && data.meters) {
+            if (Math.floor(q * 10) > steps && data.xpWon) {
               steps = Math.floor(q * 10);
               sound('playCoin', Math.min(16, note++ % 12 + i * 2));
             }
@@ -23287,11 +23391,54 @@ window.BAF = window.BAF || {};
     return {
       play: function (next) {
         sound('playLevelUp');
-        var first = room.goal === BAF.Storage.getProgress().houseGoal;
         var name = room.name.charAt(0).toUpperCase() + room.name.slice(1);
-        moment('\uD83D\uDD11', first ? 'House open!' : 'New room!', name + (first ? ' is ready' : ' is open'), '', next);
+        moment('\uD83D\uDD11', 'New room!', name + ' is open', '', next);
       },
       settle: function () {}
+    };
+  }
+
+  // The first climb of the day: the streak's flame flares up with one more in its heart
+  function streakStep(day) {
+    var M = BAF.Missions;
+    var box = $('recap-streak');
+    var f = M.flame(day.day);
+    var grown = day.day > 1 && f.at === day.day;        // a new sort of flame
+    return {
+      play: function (next) {
+        $('streak-flame').innerHTML = M.flameArt(day.day - 1, day.day === 1 ? '' : undefined);
+        $('streak-title').textContent = day.day === 1 ? 'Streak lit!' : day.day + ' days in a row!';
+        $('streak-note').textContent = grown ? 'New flame: ' + f.name + '!'
+          : (day.saves ? '\u2602\uFE0F Your umbrella saved it!' : (day.record ? 'Your best streak ever!'
+          : (day.day === 1 ? 'Climb tomorrow to keep it going' : (f.next ? (f.next.at - day.day) + (f.next.at - day.day === 1 ? ' day' : ' days') + ' to ' + f.next.name : 'Unstoppable!'))));
+        var week = $('streak-week');
+        week.innerHTML = '';
+        M.DAYS.forEach(function (pay, d) {
+          var on = d < day.slot;
+          var cell = make('streak-pip' + (on ? ' is-on' : ''), on ? '' : (pay === 'box' ? '\uD83C\uDF81' : ''));
+          if (on) cell.innerHTML = M.flameArt(day.day, '');
+          week.appendChild(cell);
+        });
+        $('streak-pay').textContent = (day.pay === 'box' ? '\uD83C\uDF81 Free box!' : '+' + day.pay + BERRY) + (day.umbrella ? '  +1 \u2602\uFE0F' : '');
+        box.classList.remove('is-lit');
+        again(box, 'is-on');
+        sound('playRush');
+        later(function () {
+          $('streak-flame').innerHTML = M.flameArt(day.day);
+          box.classList.add('is-lit');
+          var pip = week.children[day.slot];
+          pip.innerHTML = M.flameArt(day.day, '');
+          pip.className = 'streak-pip is-on is-new';
+          sound('playJackpot', grown || day.pay === 'box');
+          var r = $('recap').getBoundingClientRect();
+          BAF.UI.burst(r.left + r.width / 2, r.top + r.height * 0.42, '', grown ? 34 : 24);
+        }, 650);
+        later(function () {
+          box.classList.remove('is-on');
+          next();
+        }, grown ? 3500 : 2900);
+      },
+      settle: function () { box.classList.remove('is-on'); }
     };
   }
 
@@ -23337,8 +23484,8 @@ window.BAF = window.BAF || {};
     return card;
   }
 
-  // data: {missions, fresh: the new mission for each slot, or null if its old one stays, stamps: how many there were before, meters, distance: every metre so far, this climb
-  // included, ups: [{rank, pay}], rooms: [{name, goal}] it opened, extras: [{text, pay}], berries: how many there are now}
+  // data: {missions, fresh: the new mission for each slot, or null if its old one stays, stamps: how many there were before, xp: all of it so far, xpWon: how much this
+  // climb's missions earned, ups: [{rank, pay}], rooms: [{name, goal}] it opened, extras: [{text, pay}], berries: how many there are now}
   function show(data, done) {
     if (run) close();
     var paid = 0;
@@ -23360,6 +23507,7 @@ window.BAF = window.BAF || {};
     $('recap-rank-tag').textContent = '';
     $('recap-xp').className = 'recap-xp';
     $('recap-moment').classList.remove('is-on');
+    $('recap-streak').classList.remove('is-on');
     $('recap-paw').classList.remove('is-off');
     $('recap-prompt').textContent = 'Tap to skip';
     $('recap-prompt').classList.remove('is-ready');
@@ -23374,6 +23522,7 @@ window.BAF = window.BAF || {};
     });
     run.steps.push(xpStep(data));
     data.rooms.forEach(function (r) { run.steps.push(roomStep(r)); });
+    if (data.day) run.steps.push(streakStep(data.day));
     run.steps.push(extrasStep(data.extras));
 
     $('recap').classList.remove('is-hidden');
@@ -23440,6 +23589,7 @@ window.BAF = window.BAF || {};
     run.berries = run.end.berries;
     addBerries(0, true);
     $('recap-moment').classList.remove('is-on');
+    $('recap-streak').classList.remove('is-on');
     $('recap-paw').classList.remove('is-off');
     sound('playMission', false);
     finish();
@@ -23489,7 +23639,7 @@ window.BAF = window.BAF || {};
  * House (cut-away by day or night, tap a room for its wardrobe and furniture; the rooms open one at
  * a time, going by every metre ever climbed), Portobello Road
  * furniture shop, Animal Levels, Bob's Scrapbook (stats), Missions with the stamp card, the
- * Day Streak, the "not unlocked yet" card and the developer tools.
+ * Day Streak and the developer tools.
  * All art comes from house.js; all saving goes through BAF.Storage.
  */
 (function () {
@@ -24170,7 +24320,9 @@ window.BAF = window.BAF || {};
         var top = make('div', 'mission-line');
         var under = make('div', 'mission-line');
         top.appendChild(make('div', 'mission-text', M.text(m)));
-        top.appendChild(make('div', 'mission-pay', '+' + m.pay + BERRY));
+        var pay = make('div', 'mission-pay', '+' + m.pay + BERRY);
+        pay.appendChild(make('small', '', '+' + M.xp(m) + ' XP'));
+        top.appendChild(pay);
         var bar = make('div', 'mission-bar');
         var fill = document.createElement('div');
         fill.style.transform = 'scaleX(' + (m.p / m.n).toFixed(3) + ')';
@@ -24205,7 +24357,7 @@ window.BAF = window.BAF || {};
       $('rank-fill').style.transform = 'scaleX(' + r.q.toFixed(3) + ')';
       $('rank-count').textContent = num(r.into) + ' / ' + num(r.need) + ' XP';
       var next = L.rankPay(r.rank + 1);
-      $('rank-note').textContent = '1 XP for every metre you climb. Rank ' + (r.rank + 1) + ' wins ' + (next === 'box' ? 'a free box!' : next + BERRY);
+      $('rank-note').textContent = 'Missions earn XP. Rank ' + (r.rank + 1) + ' wins ' + (next === 'box' ? 'a free box!' : next + BERRY);
 
       var togo = M.CARD - save.stamps;
       $('stamp-title').textContent = (togo === 1 ? 'One more mission' : togo + ' more missions') + ' for a free box';
@@ -24216,7 +24368,7 @@ window.BAF = window.BAF || {};
         card.appendChild(make('div', 'stamp' + (on ? ' is-on' : '') + (n <= M.HEAD_START ? ' is-bob' : '') + (n === M.CARD ? ' is-gift' : ''),
           on ? '\uD83D\uDC3E' : (n === M.CARD ? '\uD83C\uDF81' : String(n))));
       }
-      $('stamp-note').textContent = 'Each mission earns a stamp, and a full card wins a free Guaranteed Prize box. Bob\u2019s done the first '
+      $('stamp-note').textContent = 'Each mission earns a stamp, and a full card wins a free Mystery Box. Bob\u2019s done the first '
         + (M.HEAD_START === 2 ? 'two' : M.HEAD_START) + ' for you!';
       $('btn-free-box').classList.toggle('is-hidden', !save.freeBoxes || missions.peek);
     },
@@ -24225,44 +24377,58 @@ window.BAF = window.BAF || {};
     openFree: function () {
       closeTop();
       sound('playJump', true);
-      BAF.UI.openBoxes(null);
+      BAF.UI.openFreeBox();
     }
   };
 
   // ==========================================================================
-  // The Day Streak: a treat for each day with a climb in it
+  // The Day Streak: a flame that grows with every day in a row
   // ==========================================================================
   var days = {
     el: 'days-page',
 
     enter: function () {
+      var M = BAF.Missions;
       var day = BAF.Storage.getDay();
-      $('day-title').textContent = day.done ? 'Climbing day ' + day.day + ' done!' : 'Climb today for day ' + day.day + '!';
+      var f = M.flame(day.streak);
+      var plural = function (n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); };
+      $('day-flame').innerHTML = M.flameArt(day.streak);
+      $('day-hero').classList.toggle('is-lit', day.done);
+      $('day-title').textContent = day.streak ? plural(day.streak, 'day') + ' in a row!' : (day.lost ? 'Light a new flame!' : 'Light your first flame!');
+      $('day-note').textContent = day.done ? 'Lit for today. See you tomorrow!'
+        : (day.lost ? 'Your ' + day.lost + '-day flame went out. Can you beat it?'
+        : (day.saves ? '\u2602\uFE0F Your umbrella kept it dry. Climb today!'
+        : (day.streak ? BAF.Loops.clock(day.left) + ' left to climb today' : 'Climb 300m today to start a streak')));
+      $('day-best').textContent = 'Best: ' + plural(day.best, 'day');
+      $('day-umbrellas').textContent = '\u2602\uFE0F ' + plural(day.umbrellas, 'umbrella');
+
       var week = $('day-row');
       week.innerHTML = '';
-      BAF.Missions.DAYS.forEach(function (pay, d) {
+      M.DAYS.forEach(function (pay, d) {
         var done = d < day.slot || (d === day.slot && day.done);
         var cell = make('div', 'day' + (done ? ' is-done' : (d === day.slot ? ' is-next' : '')));
-        cell.appendChild(make('small', '', done ? '\u2713' : 'Day ' + (day.day - day.slot + d)));
-        cell.appendChild(document.createTextNode(pay === 'box' ? '\uD83C\uDF81' : String(pay)));
+        cell.appendChild(make('small', '', 'Day ' + (day.day - day.slot + d)));
+        var art = make('div', 'day-art', done ? '' : (pay === 'box' ? '\uD83C\uDF81' : '\uD83E\uDED0'));
+        if (done) art.innerHTML = M.flameArt(Math.max(1, day.streak), '');
+        cell.appendChild(art);
+        cell.appendChild(make('b', '', pay === 'box' ? 'Box!' : '+' + pay));
         week.appendChild(cell);
       });
-    }
-  };
 
-  // ==========================================================================
-  // "Not unlocked yet"
-  // ==========================================================================
-  var locked = {
-    el: 'locked-page',
+      $('day-next').classList.toggle('is-hidden', !f.next);
+      if (f.next) {
+        $('day-next-art').innerHTML = M.flameArt(f.next.at);
+        $('day-next-name').textContent = 'Next flame: ' + f.next.name;
+        $('day-next-left').textContent = plural(f.next.at - day.streak, 'day') + ' to go';
+        $('day-next-fill').style.transform = 'scaleX(' + f.q.toFixed(3) + ')';
+      }
+      $('day-play').classList.toggle('is-hidden', day.done);
+      $('day-play').textContent = day.streak ? 'Keep It Burning!' : 'Light It!';
+    },
 
-    enter: function () {
-      var p = BAF.Storage.getProgress();
-      $('locked-title').textContent = 'Furniture Shop';
-      $('locked-text').textContent = 'Climb ' + num(p.houseGoal) + 'm in total, across all your climbs, to open '
-        + p.rooms[0].name + '. Every ' + num(p.houseGoal) + 'm after that opens another!';
-      $('locked-count').textContent = 'So far: ' + num(p.distance) + ' / ' + num(p.houseGoal) + 'm';
-      $('locked-fill').style.transform = 'scaleX(' + Math.min(1, p.distance / p.houseGoal).toFixed(4) + ')';
+    climb: function () {
+      closeTop();
+      $('btn-play').click();
     }
   };
 
@@ -24364,7 +24530,7 @@ window.BAF = window.BAF || {};
   // ==========================================================================
   // Opening, closing and drawing
   // ==========================================================================
-  var pages = { house: house, deco: deco, levels: levels, stats: stats, missions: missions, days: days, locked: locked, dev: dev };
+  var pages = { house: house, deco: deco, levels: levels, stats: stats, missions: missions, days: days, dev: dev };
   var stack = [];
   var raf = 0;
   var lastTs = 0;
@@ -24375,9 +24541,6 @@ window.BAF = window.BAF || {};
 
   // `peek` is for the tour: it sees everything unlocked, and leaves no trace
   function open(name, arg, peek) {
-    if (name === 'deco' && !peek && !BAF.Storage.getProgress().houseUnlocked) {
-      name = 'locked';
-    }
     var page = pages[name];
     if (stack.indexOf(name) !== -1) return;
     stack.push(name);
@@ -24447,12 +24610,12 @@ window.BAF = window.BAF || {};
   }
 
   on('btn-house-title', opener('house'));
-  on('btn-deco-title', opener('deco', 'house'));
 
   on('btn-levels-title', opener('levels'));
   on('btn-stats-title', opener('stats'));
   on('btn-missions-title', opener('missions'));
   on('title-day', opener('days'));
+  on('day-play', days.climb);
   on('btn-free-box', missions.openFree);
   on('btn-house-deco', opener('deco', 'house'));
   on('btn-house-night', house.switchNight);
@@ -24735,9 +24898,8 @@ window.BAF = window.BAF || {};
         var name = make('b', '', p.name);
         if (p.me) name.appendChild(make('i', '', 'You'));
         who.appendChild(name);
-        var rank = BAF.Loops.rank(p.distance);
-        var small = make('small', '', 'Rank ' + rank.rank);
-        small.appendChild(make('span', '', ': ' + rank.name));
+        var small = make('small', '', 'Rank ' + p.rank);
+        small.appendChild(make('span', '', ': ' + BAF.Loops.rankName(p.rank)));
         who.appendChild(small);
         row.appendChild(who);
         row.appendChild(make('span', 'friend-best', num(p.best) + 'm'));
@@ -24834,11 +24996,10 @@ window.BAF = window.BAF || {};
         lines.push(visit.wearing(room));
         lines.push(shut ? 'This room opens at ' + shut : visit.pieces(room));
       } else {
-        var rank = BAF.Loops.rank(who.distance);
         name = who.name;
         tag = ordinal(who.place);
         lines.push('Best climb ' + num(who.best) + 'm');
-        lines.push('Rank ' + rank.rank + ': ' + rank.name);
+        lines.push('Rank ' + who.rank + ': ' + BAF.Loops.rankName(who.rank));
         lines.push('Tap a room to say hello');
       }
       visit.form = form;
@@ -24888,17 +25049,10 @@ window.BAF = window.BAF || {};
   K.on('visit-canvas', visit.tap);
 
   // ==========================================================================
-  // The strip on the title screen
+  // The button on the title screen
   // ==========================================================================
   function showTitle() {
     var strip = $('btn-friends-title');
-    var words = 'Join in!';
-    if (O.isIn()) {
-      var all = O.everyone();
-      var mine = all.filter(function (p) { return p.me; })[0];
-      words = all.length === 1 ? 'Just you so far' : 'You\u2019re ' + ordinal(mine.place) + ' of ' + all.length;
-    }
-    $('title-friends').textContent = words;
     strip.classList.toggle('is-new', !O.isIn() && !O.hasSeen());
   }
 
@@ -28597,7 +28751,7 @@ window.BAF = window.BAF || {};
  * A welcome card for new players (tutorial or skip), a practice climb that teaches one thing at a
  * time with a turn as every animal, the rest of that climb for real, and then, back at the title
  * screen, a spotlight tour: a real first Mystery Box, clovers, the shops, how fabric works, the house,
- * levels and missions. "How to play" on the title screen runs it again. engine.js looks after the
+ * levels, missions and the day streak. "How to Play" in the settings runs it again. engine.js looks after the
  * practice, where nothing hurts and nothing is scored; this file decides what turns up next and when
  * to move on.
  */
@@ -28938,7 +29092,7 @@ window.BAF = window.BAF || {};
     },
     {
       who: 'kiwi', scene: 'outfits', at: '#hat-grid',
-      text: 'Savile Row is the same, but for outfits. Everyone has their own set, so tap our names to see them all.'
+      text: 'Savile Row is one tab along, and it\u2019s all outfits. Everyone has their own set, so tap our names to see them.'
     },
     {
       who: 'bear', scene: 'house', at: '#house-canvas', inset: 7,
@@ -28950,7 +29104,7 @@ window.BAF = window.BAF || {};
     },
     {
       who: 'redpanda', scene: 'deco', at: '#deco-grid',
-      text: 'Our rooms are a bit bare! Each piece you buy earns XP for whoever lives there. The dearer it is, the more XP.'
+      text: 'The Furniture Shop is inside the house. Hall and garden pieces are ready now, and ours come with our rooms. Each of ours earns us XP!'
     },
     {
       who: 'deer', scene: 'levels', at: '.level-card[data-form="redpanda"]',
@@ -28963,7 +29117,19 @@ window.BAF = window.BAF || {};
     },
     {
       who: 'deer', scene: 'missions', at: '#mission-list',
-      text: 'You get three missions for each climb. Every one you finish earns berries and a stamp, and a full card wins a free box!'
+      text: 'You get three missions for each climb. They earn berries, XP and stamps towards a free box!'
+    },
+    {
+      who: 'redpanda', scene: 'days', at: '#day-hero',
+      text: 'Climb every day to grow your flame! It goes out if you stop, but an umbrella keeps it dry if you miss a day.'
+    },
+    {
+      when: function () { return !$('timer-row').classList.contains('is-hidden'); }, who: 'kiwi', at: '#timer-basket, #timer-parcel',
+      text: 'These gifts fill up while you\u2019re away. Tap one when it turns gold!'
+    },
+    {
+      who: 'deer', at: '.dock',
+      text: 'Everything else is down here, and your friends are too! To see all this again, tap How to Play in the settings.'
     },
     { who: 'bear', at: '#btn-play', text: 'And that\u2019s everything. See you up there!', next: 'Finish' }
   ];
@@ -28997,6 +29163,7 @@ window.BAF = window.BAF || {};
     outfits: { open: function () { BAF.UI.openShop('outfit', 'bear'); }, close: function () { BAF.UI.closeHatShop(); } },
     levels: { open: function () { BAF.Pages.open('levels', null, true); }, close: function () { BAF.Pages.closeTop(); } },
     missions: { open: function () { BAF.Pages.open('missions', null, true); }, close: function () { BAF.Pages.closeTop(); } },
+    days: { open: function () { BAF.Pages.open('days', null, true); }, close: function () { BAF.Pages.closeTop(); } },
     house: { open: function () { BAF.Pages.open('house', null, true); }, close: function () { BAF.Pages.closeTop(); } },
     deco: { open: function () { BAF.Pages.open('deco', 'redpanda', true); }, close: function () { BAF.Pages.closeTop(); } }
   };
