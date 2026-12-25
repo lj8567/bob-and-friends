@@ -19306,8 +19306,8 @@ window.BAF = window.BAF || {};
   function mmEquipNow() {
     var res = machine.result;
     if (machine.phase !== 'revealed' || machine.held || !res || !res.item) return;
+    wear(res.slot, res.formId, res.item.id);   // first, so whatever is behind the box shows it on
     mmClose();
-    wear(res.slot, res.formId, res.item.id);
   }
 
   function mmAnother() {
