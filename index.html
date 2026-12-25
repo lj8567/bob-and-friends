@@ -2773,6 +2773,44 @@
     #level-pop-title { font-size: 18.5px; font-weight: 900; line-height: 1.12; }
     #level-pop-note { margin-top: 2px; font-size: 12.5px; font-weight: 700; line-height: 1.25; }
 
+    /* ==================== DEVELOPER TOOLS ==================== */
+    #dev-pills, .dev-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; }
+    #dev-pills { justify-content: space-between; }
+    #dev-page .form-pill { padding: 7px 9px; font-size: 12px; }
+    @media (max-width: 350px) { #dev-page .form-pill { padding: 7px 6px; font-size: 11px; } }
+
+    .dev-level {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 10px 0;
+      padding: 7px 9px;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      background: #FFF8E7;
+      text-align: left;
+    }
+
+    #dev-face { flex: 0 0 auto; width: 54px; height: 54px; }
+    .dev-level-text { flex: 1 1 auto; min-width: 0; min-height: 52px; }
+    #dev-perk { margin-top: 3px; font-size: 12px; font-weight: 700; line-height: 1.22; }
+    .dev-level .sb-icon-btn { flex: 0 0 auto; width: 44px; height: 44px; }
+    .dev-level .sb-icon-btn:disabled { opacity: 0.35; }
+    #dev-count { flex: 1 1 auto; font-size: 12px; font-weight: 800; text-align: center; color: var(--ink-soft); }
+
+    #dev-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 9px -8px 0 0;
+      padding: 1px 8px 5px 1px;
+    }
+
+    #dev-grid .rarity-pill { text-transform: uppercase; }
+    #btn-dev.is-hidden { display: none; }
+    #btn-dev .setting-icon { font-size: 21px; line-height: 26px; text-align: center; }
+
     /* ==================== SETTINGS ==================== */
     #settings-modal { z-index: 64; }
     #settings-modal .modal-card { position: relative; }
@@ -3561,6 +3599,36 @@ if ('serviceWorker' in navigator) {
         </div>
       </div>
 
+      <!-- ==================== DEVELOPER TOOLS ==================== -->
+      <div id="dev-page" class="modal-backdrop page is-hidden" role="dialog" aria-modal="true" aria-label="Developer Tools">
+        <div class="sb-card page-card">
+          <div class="page-head">
+            <div class="page-head-text"><h2>Developer Tools</h2><p>Set anyone&rsquo;s level, and tap clothes to unlock or lock them.</p></div>
+            <button type="button" class="sb-icon-btn" data-close-page aria-label="Close developer tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+          <div id="dev-pills" role="group" aria-label="Choose an animal">
+            <button type="button" class="form-pill" data-form="bear">Bob</button>
+            <button type="button" class="form-pill" data-form="redpanda">Pobble</button>
+            <button type="button" class="form-pill" data-form="pigeon">Pigeozzle</button>
+            <button type="button" class="form-pill" data-form="kiwi">Kwobble</button>
+            <button type="button" class="form-pill" data-form="deer">Deer</button>
+          </div>
+          <div class="dev-level">
+            <canvas id="dev-face" aria-hidden="true"></canvas>
+            <div class="dev-level-text" role="status" aria-live="polite"><span class="level-tag" id="dev-level">Level 1</span><div id="dev-perk"></div></div>
+            <button type="button" class="sb-icon-btn" id="dev-down" aria-label="Level down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+            <button type="button" class="sb-icon-btn" id="dev-up" aria-label="Level up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
+          </div>
+          <div class="dev-bar">
+            <button type="button" class="form-pill dev-tab" data-slot="hat">Hats</button>
+            <button type="button" class="form-pill dev-tab" data-slot="outfit">Outfits</button>
+            <span id="dev-count"></span>
+            <button type="button" class="form-pill" id="dev-all">Unlock all</button>
+          </div>
+          <div class="page-scroll" id="dev-grid"></div>
+        </div>
+      </div>
+
       <!-- ==================== NOT UNLOCKED YET ==================== -->
       <div id="locked-page" class="modal-backdrop page is-hidden" role="dialog" aria-modal="true" aria-label="Locked">
         <div class="sb-card modal-card">
@@ -3690,6 +3758,7 @@ if ('serviceWorker' in navigator) {
           <div class="settings-list">
             <button type="button" class="setting" id="btn-sound-set" role="switch" aria-checked="true"><span class="setting-icon" aria-hidden="true"></span><span class="setting-name">Sound</span><span class="setting-switch" aria-hidden="true"></span></button>
             <button type="button" class="setting" id="btn-music-set" role="switch" aria-checked="true"><span class="setting-icon" aria-hidden="true"></span><span class="setting-name">Music</span><span class="setting-switch" aria-hidden="true"></span></button>
+            <button type="button" class="setting is-hidden" id="btn-dev"><span class="setting-icon" aria-hidden="true">🛠️</span><span class="setting-name">Developer Tools</span></button>
             <button type="button" class="setting-reset" id="btn-reset">Reset Game</button>
           </div>
           <div class="settings-ask">
@@ -3771,8 +3840,8 @@ if ('serviceWorker' in navigator) {
       banner: 'Pobble Activated',
       duration: 10.0,
       style: 'tuft',
-      skillTitle: 'Tail Parachute & Berry Magnet',
-      skillDesc: 'Fanned striped tail dramatically slows your descent, pulls nearby blueberries in, and blocks 1 enemy hit!'
+      skillTitle: 'Berry Rocket',
+      skillDesc: 'Every blueberry shoots Pobble upwards, faster for each one in a row! Pulls nearby blueberries in, and blocks 1 enemy hit!'
     },
     pigeon: {
       id: 'pigeon',
@@ -3809,91 +3878,64 @@ if ('serviceWorker' in navigator) {
     fabtastic: { id: 'fabtastic', label: 'Fabtastic', color: '#C88719', bg: '#FFF4CE', fabricsNeeded: 5 }
   };
 
-  // Coordinated British/storybook ensembles (9 per animal: 3 Cool, 3 Epic, 3 Fabtastic)
+  // Coordinated British/storybook ensembles (9 per animal: 3 Cool, 3 Epic, 3 Fabtastic).
+  // The number is the item's id in players' saves, so it never changes. The missing ones are
+  // retired: never use them again (see Storage's refund in audio_ui.js).
   var ENSEMBLE_DEFS = {
     bear: [
-      ['cool',      'Paddington Rain',  'Paddington Rain Hat',     'Blue waxed rain hat with cozy brim',    'Red Toggle Duffle',     'Classic scarlet wool coat & wooden toggles'],
-      ['cool',      'Baker Street',     'Baker St. Deerstalker',   'Twin-peaked check detective cap',       'Houndstooth Inverness', 'Caped tweed cloaklet with brass clasp'],
-      ['cool',      'Country Gent',     'Flat Cap',                'Sleek British herringbone flat cap',    'Tweed Waistcoat',       'Fitted country vest & pocket chain'],
-      ['epic',      'Tower Guard',      'Beefeater Cap',           'Pleated Tudor bonnet & gold band',      'Yeoman Tunic',          'Ceremonial scarlet & gold-trimmed tunic'],
-      ['epic',      'Mayfair Mystery',  'Sherlock Top Hat',        'Tall espresso topper with satin band',  'Velvet Frock',          'Deep plum double-breasted velvet coat'],
-      ['epic',      'Brighton Pier',    'Sailor Cap',              'Crisp maritime cap & navy ribbon',      'Striped Jumper',        'Coastal knit stripes & sailor collar'],
-      ['fabtastic', 'Buckingham Guard', 'Buckingham Bearskin',     'Towering plush bearskin & plume',       'Scarlet Guard Coat',    'Guardsman tunic with white cross-belts'],
-      ['fabtastic', 'Coronation',       'Coronation Crown',        'Velvet-cushioned jewel-set crown',      'Ermine Royal Robe',     'Crimson mantle with spotted ermine trim'],
-      ['fabtastic', "St. James's",      "St. James's Silk Topper", 'Gleaming Lock & Co. silk top hat',      'Gold-Trimmed Tailcoat', 'Savile Row formal coat & crisp bow tie']
+      [1,  'cool',      'Paddington Rain',  'Paddington Rain Hat',     'Blue waxed rain hat with cozy brim',    'Red Toggle Duffle',     'Classic scarlet wool coat & wooden toggles'],
+      [2,  'cool',      'Baker Street',     'Baker St. Deerstalker',   'Twin-peaked check detective cap',       'Houndstooth Inverness', 'Caped tweed cloaklet with brass clasp'],
+      [4,  'cool', 'Terrace Supporter', 'Striped Bobble Hat',   'Woolly bobble hat in club colours',      'Football Jersey & Scarf', 'Matchday stripes with a fringed scarf'],
+      [7,  'epic',      'Tower Guard',      'Beefeater Cap',           'Pleated Tudor bonnet & gold band',      'Yeoman Tunic',          'Ceremonial scarlet & gold-trimmed tunic'],
+      [8,  'epic',      'Mayfair Mystery',  'Sherlock Top Hat',        'Tall espresso topper with satin band',  'Velvet Frock',          'Deep plum double-breasted velvet coat'],
+      [9,  'epic',      'Brighton Pier',    'Sailor Cap',              'Crisp maritime cap & navy ribbon',      'Striped Jumper',        'Coastal knit stripes & sailor collar'],
+      [10, 'fabtastic', 'Buckingham Guard', 'Buckingham Bearskin',     'Towering plush bearskin & plume',       'Scarlet Guard Coat',    'Guardsman tunic with white cross-belts'],
+      [11, 'fabtastic', 'Coronation',       'Coronation Crown',        'Velvet-cushioned jewel-set crown',      'Ermine Royal Robe',     'Crimson mantle with spotted ermine trim'],
+      [12, 'fabtastic', "St. James's",      "St. James's Silk Topper", 'Gleaming Lock & Co. silk top hat',      'Gold-Trimmed Tailcoat', 'Savile Row formal coat & crisp bow tie']
     ],
     redpanda: [
-      ['cool',      'Noodle House',     'Ramen Headband',          'Knotted cloth hachimaki with emblem',   'Kimono Sash',           'Wrapped indigo jacket & vermilion obi'],
-      ['cool',      'Soho Atelier',     'Red Beret',               'Soft tilted crimson artist beret',      'Artist Smock',          'Cream painter smock & brush pocket'],
-      ['cool',      'Highland Tea',     'Tea-Cozy Hat',            'Quilted cozy dome with fluffy pom',     'Tartan Poncho',         'Draped Scottish check poncho & fringe'],
-      ['epic',      'Bamboo Mist',      'Bamboo Conical',          'Wide woven kasa sun hat & tie',         'Jade Robe',             'Flowing celadon robe & gold sash'],
-      ['epic',      'Kew Gardens',      'Victorian Bonnet',        'Lace-edged bonnet & pink rosebuds',     'Floral Shawl',          'Embroidered rose shawl & cameo brooch'],
-      ['epic',      'Cloud Aviator',    'Aviator Goggles',         'Leather flight cap & brass goggles',    'Shearling Jacket',      'Warm flight jacket with fleece collar'],
-      ['fabtastic', 'Crimson Shogun',   'Shogun Helmet',           'Lacquer kabuto with golden crescent',   'Lacquer Haori',         'Crimson-gold armor coat & braided cord'],
-      ['fabtastic', 'Observatory',      'Starlight Wizard',        'Twinkling midnight cone & star tip',    'Celestial Cloak',       'Constellation cape with golden moons'],
-      ['fabtastic', 'Forbidden Sun',    'Imperial Crown',          'Jade-and-gold imperial headdress',      'Brocade Cape',          'Ornate gold-embroidered scarlet cape']
+      [1,  'cool',      'Noodle House',     'Ramen Headband',          'Knotted cloth hachimaki with emblem',   'Kimono Sash',           'Wrapped indigo jacket & vermilion obi'],
+      [2,  'cool',      'Soho Atelier',     'Red Beret',               'Soft tilted crimson artist beret',      'Artist Smock',          'Cream painter smock & brush pocket'],
+      [4,  'cool', 'Origami Atelier',   'Paper Boat Hat',       'Folded paper sailor boat hat',           'Paper Crane Cape',        'Pale blue cape with a folded crane'],
+      [7,  'epic',      'Bamboo Mist',      'Bamboo Conical',          'Wide woven kasa sun hat & tie',         'Jade Robe',             'Flowing celadon robe & gold sash'],
+      [8,  'epic',      'Kew Gardens',      'Victorian Bonnet',        'Lace-edged bonnet & pink rosebuds',     'Floral Shawl',          'Embroidered rose shawl & cameo brooch'],
+      [9,  'epic',      'Cloud Aviator',    'Aviator Goggles',         'Leather flight cap & brass goggles',    'Shearling Jacket',      'Warm flight jacket with fleece collar'],
+      [10, 'fabtastic', 'Crimson Shogun',   'Shogun Helmet',           'Lacquer kabuto with golden crescent',   'Lacquer Haori',         'Crimson-gold armor coat & braided cord'],
+      [11, 'fabtastic', 'Observatory',      'Starlight Wizard',        'Twinkling midnight cone & star tip',    'Celestial Cloak',       'Constellation cape with golden moons'],
+      [12, 'fabtastic', 'Forbidden Sun',    'Imperial Crown',          'Jade-and-gold imperial headdress',      'Brocade Cape',          'Ornate gold-embroidered scarlet cape']
     ],
     pigeon: [
-      ['cool',      'Royal Mail',       'Postie Cap',              'Peaked post office cap & red piping',   'Royal Mail Vest',       'Scarlet postal vest & mail satchel strap'],
-      ['cool',      'Fleet Street',     'Newsboy Cap',             'Plump 8-panel wool cap & button',       'Tweed Waistcoat',       'Heritage check vest & neat bowtie'],
-      ['cool',      'City Banker',      'Bowler Hat',              'Classic rounded London derby hat',      'Pinstripe Gilet',       'Tailored slate pinstripe waistcoat'],
-      ['epic',      'Scotland Yard',    'Bobby Helmet',            'Domed custodian helm & star badge',     'Police Cape',           'Crisp midnight cape & silver buttons'],
-      ['epic',      'Paddington Line',  'Conductor Cap',           'Structured railway cap & gold braid',   'Railway Coat',          'Navy station coat & brass whistle chain'],
-      ['epic',      'Borough Bakery',   'Chef Toque',              'Tall pleated baker toque & crest',      'Baker Apron',           'Crisp white apron & blueberry pin'],
-      ['fabtastic', 'Trafalgar',        'Admiral Bicorne',         'Sweeping naval bicorne & gold trim',    'Gold Naval Coat',       'Double-breasted coat & gold epaulets'],
-      ['fabtastic', 'Mayfair Duke',     'Duke Top Hat',            'Elegant dove-grey silk top hat',        'Cravat Tailcoat',       'Formal plum tailcoat & silk cravat'],
-      ['fabtastic', "Regent's Park",    'Regent Crown',            'Sapphire-studded golden regent crown',  'Velvet Mantle',         'Royal blue velvet mantle & gold clasp']
+      [1,  'cool',      'Royal Mail',       'Postie Cap',              'Peaked post office cap & red piping',   'Royal Mail Vest',       'Scarlet postal vest & mail satchel strap'],
+      [5,  'cool', "Lord's Pavilion",   'Cricket Cap',          'Paneled cream cap & little peak',        'Cricket Jumper',          'Cable knit with navy & red V-neck'],
+      [6,  'cool', 'Birthday Bash',     'Party Cone Hat',       'Polka-dot cone with pom-pom',            'Party Frill Bib',         'Polka-dot top, ruffle & bow tie'],
+      [7,  'epic',      'Scotland Yard',    'Bobby Helmet',            'Domed custodian helm & star badge',     'Police Cape',           'Crisp midnight cape & silver buttons'],
+      [8,  'epic',      'Paddington Line',  'Conductor Cap',           'Structured railway cap & gold braid',   'Railway Coat',          'Navy station coat & brass whistle chain'],
+      [9,  'epic',      'Borough Bakery',   'Chef Toque',              'Tall pleated baker toque & crest',      'Baker Apron',           'Crisp white apron & blueberry pin'],
+      [10, 'fabtastic', 'Trafalgar',        'Admiral Bicorne',         'Sweeping naval bicorne & gold trim',    'Gold Naval Coat',       'Double-breasted coat & gold epaulets'],
+      [11, 'fabtastic', 'Mayfair Duke',     'Duke Top Hat',            'Elegant dove-grey silk top hat',        'Cravat Tailcoat',       'Formal plum tailcoat & silk cravat'],
+      [12, 'fabtastic', "Regent's Park",    'Regent Crown',            'Sapphire-studded golden regent crown',  'Velvet Mantle',         'Royal blue velvet mantle & gold clasp']
     ],
     kiwi: [
-      ['cool',      'Silver Glade',     'Fern Leaf Cap',           'Curled meadow cap & twin fern fronds',  'Moss Cape',             'Soft moss-green scalloped leaf cape'],
-      ['cool',      'Rainy Puddle',     'Gumboot Bucket',          'Cozy green rain bucket hat',            'Yellow Slicker',        'Glossy sunshine raincoat & buttons'],
-      ['cool',      'Cozy Burrow',      'Wool Beanie',             'Ribbed knit watch cap & pom-pom',       'Cable Knit Scarf',      'Chunky cream scarf with fringed tail'],
-      ['epic',      'Outback Trail',    'Explorer Pith',           'Classic safari pith helmet & band',     'Safari Vest',           'Multi-pocket khaki vest & compass'],
-      ['epic',      'Clover Apiary',    'Beekeeper Veil',          'Straw hat & sheer honeycomb mesh veil', 'Honey Tunic',           'Warm amber tunic & golden bee pin'],
-      ['epic',      'Globe Theatre',    'Jester Bells',            '3-point patchwork cap & gold bells',    'Patchwork Collar',      'Scalloped harlequin collar & bells'],
-      ['fabtastic', 'Black Fern',       'Silver Fern Crown',       'Sculpted silver-fern hero circlet',     'All-Black Jersey',      'Classic black jersey & crisp white V'],
-      ['fabtastic', 'Gilded Nest',      'Golden Egg Helmet',       'Polished Fabergé golden egg dome',      'Sunlit Mantle',         'Radiant sunlit gold-trimmed mantle'],
-      ['fabtastic', 'Aotearoa Royal',   'Kiwi Sovereign Crown',    'Emerald & gold fern sovereign crown',   'Royal Fern Cloak',      'Deep jade velvet cloak & gold fern']
+      [2,  'cool',      'Rainy Puddle',     'Gumboot Bucket',          'Cozy green rain bucket hat',            'Yellow Slicker',        'Glossy sunshine raincoat & buttons'],
+      [5,  'cool', 'Woodland Picnic',   'Toadstool Cap',        'Spotted red toadstool hat',              'Gingham Picnic Apron',    'Red gingham apron with bow'],
+      [6,  'cool', 'Sunny Meadow',      'Sunflower Hat',        'Giant sunflower blossom crown',          'Petal Collar',            'Golden petal ruff collar'],
+      [7,  'epic',      'Outback Trail',    'Explorer Pith',           'Classic safari pith helmet & band',     'Safari Vest',           'Multi-pocket khaki vest & compass'],
+      [8,  'epic',      'Clover Apiary',    'Beekeeper Veil',          'Straw hat & sheer honeycomb mesh veil', 'Honey Tunic',           'Warm amber tunic & golden bee pin'],
+      [9,  'epic',      'Globe Theatre',    'Jester Bells',            '3-point patchwork cap & gold bells',    'Patchwork Collar',      'Scalloped harlequin collar & bells'],
+      [10, 'fabtastic', 'Black Fern',       'Silver Fern Crown',       'Sculpted silver-fern hero circlet',     'All-Black Jersey',      'Classic black jersey & crisp white V'],
+      [11, 'fabtastic', 'Gilded Nest',      'Golden Egg Helmet',       'Polished Fabergé golden egg dome',      'Sunlit Mantle',         'Radiant sunlit gold-trimmed mantle'],
+      [12, 'fabtastic', 'Aotearoa Royal',   'Kiwi Sovereign Crown',    'Emerald & gold fern sovereign crown',   'Royal Fern Cloak',      'Deep jade velvet cloak & gold fern']
     ],
     deer: [
-      ['cool',      'Hyde Meadow',      'Daisy Wreath',            'Hand-woven vine & sunny white daisies', 'Meadow Ribbon',         'Satin sage ribbon sash & daisy bow'],
-      ['cool',      'Sherwood',         'Robin Hood Cap',          'Pointed green felt cap & quill feather','Lincoln Tunic',         'Belted woodland Lincoln-green tunic'],
-      ['cool',      'Highland Frost',   'Fair-Isle Tam',           'Patterned slouchy tam & knit pom',      'Knitted Sweater',       'Warm cream & berry Fair-Isle jumper'],
-      ['epic',      'Royal Ascot',      'Ascot Riding Cap',        'Sleek velvet equestrian cap & ribbon',  'Hacking Jacket',        'Tailored olive riding coat & brass'],
-      ['epic',      'Winter Solstice',  'Antler Bell Band',        'Velvet brow band & golden bells',       'Velvet Cape',           'Deep burgundy shoulder cape & fur trim'],
-      ['epic',      'Oxford Conservatory','Botanist Boater',       'Flat straw boater & sage ribbon',       'Linen Pinafore',        'Pressed cream pinafore & flower pocket'],
-      ['fabtastic', 'Round Table',      'Stag Knight Helm',        'Visored stag-knight helm & plume',      'Heraldic Tabard',       'White & crimson shield tabard & belt'],
-      ['fabtastic', 'Northern Lights',  'Aurora Tiara',            'Shimmering aurora crystal tiara',       'Starlight Cloak',       'Teal-violet starlight gradient cloak'],
-      ['fabtastic', 'Windsor Castle',   'Windsor Crown',           'Royal golden Windsor stag crown',       'Golden-Trimmed Mantle', 'Plush crimson & gold royal mantle']
-    ]
-  };
-
-  // 3 brand-new Cool ensembles per animal (V3: 6 Cool + 3 Epic + 3 Fabtastic = 12 per animal)
-  var COOL_EXTRA_DEFS = {
-    bear: [
-      ['cool', 'Terrace Supporter', 'Striped Bobble Hat',   'Woolly bobble hat in club colours',      'Football Jersey & Scarf', 'Matchday stripes with a fringed scarf'],
-      ['cool', 'Jazz Club',         'Pork Pie Hat',         'Snappy flat-topped pork pie hat',        'Corduroy Jacket',         'Wide-wale cords with flap pockets'],
-      ['cool', 'Margate Beach',     'Knotted Hanky',        'Four-corner knotted seaside hanky',      'Deckchair Blazer',        'Candy-striped seaside blazer']
-    ],
-    redpanda: [
-      ['cool', 'Origami Atelier',   'Paper Boat Hat',       'Folded paper sailor boat hat',           'Paper Crane Cape',        'Pale blue cape with a folded crane'],
-      ['cool', 'Winter Market',     'Ushanka',              'Fluffy fur-flapped winter hat',          'Puffer Vest',             'Quilted marigold padded vest'],
-      ['cool', 'Harvest Farm',      "Farmer's Straw Hat",   'Wide woven brim & wheat sprig',          'Denim Dungarees',         'Patched blue bib overalls']
-    ],
-    pigeon: [
-      ['cool', 'Garden Party',      'Tea-Party Fascinator', 'Tilted blossom fascinator & feather',    'Pearl Bolero',            'Cropped pink jacket with pearl trim'],
-      ['cool', "Lord's Pavilion",   'Cricket Cap',          'Paneled cream cap & little peak',        'Cricket Jumper',          'Cable knit with navy & red V-neck'],
-      ['cool', 'Birthday Bash',     'Party Cone Hat',       'Polka-dot cone with pom-pom',            'Party Frill Bib',         'Polka-dot top, ruffle & bow tie']
-    ],
-    kiwi: [
-      ['cool', 'Autumn Forage',     'Acorn Cup Cap',        'Textured oak acorn cup hat',             'Oak Leaf Cape',           'Forest cape with oak leaf motif'],
-      ['cool', 'Woodland Picnic',   'Toadstool Cap',        'Spotted red toadstool hat',              'Gingham Picnic Apron',    'Red gingham apron with bow'],
-      ['cool', 'Sunny Meadow',      'Sunflower Hat',        'Giant sunflower blossom crown',          'Petal Collar',            'Golden petal ruff collar']
-    ],
-    deer: [
-      ['cool', 'Maple Walk',        'Maple Leaf Cap',       'Big autumn maple leaf perched',          'Autumn Cardigan',         'Rust knit cardigan with pockets'],
-      ['cool', 'Highland Glen',     'Glengarry Bonnet',     'Diced-band side cap with ribbons',       'Tartan Kilt Sash',        'Green tartan with diagonal sash'],
-      ['cool', 'Roaring Twenties',  'Primrose Cloche',      'Snug bell cloche with ribbon bow',       'Drop-Waist Frock',        'Flapper frock with bead fringe']
+      [1,  'cool',      'Hyde Meadow',      'Daisy Wreath',            'Hand-woven vine & sunny white daisies', 'Meadow Ribbon',         'Satin sage ribbon sash & daisy bow'],
+      [2,  'cool',      'Sherwood',         'Robin Hood Cap',          'Pointed green felt cap & quill feather','Lincoln Tunic',         'Belted woodland Lincoln-green tunic'],
+      [4,  'cool', 'Maple Walk',        'Maple Leaf Cap',       'Big autumn maple leaf perched',          'Autumn Cardigan',         'Rust knit cardigan with pockets'],
+      [7,  'epic',      'Royal Ascot',      'Ascot Riding Cap',        'Sleek velvet equestrian cap & ribbon',  'Hacking Jacket',        'Tailored olive riding coat & brass'],
+      [8,  'epic',      'Winter Solstice',  'Antler Bell Band',        'Velvet brow band & golden bells',       'Velvet Cape',           'Deep burgundy shoulder cape & fur trim'],
+      [9,  'epic',      'Oxford Conservatory','Botanist Boater',       'Flat straw boater & sage ribbon',       'Linen Pinafore',        'Pressed cream pinafore & flower pocket'],
+      [10, 'fabtastic', 'Round Table',      'Stag Knight Helm',        'Visored stag-knight helm & plume',      'Heraldic Tabard',       'White & crimson shield tabard & belt'],
+      [11, 'fabtastic', 'Northern Lights',  'Aurora Tiara',            'Shimmering aurora crystal tiara',       'Starlight Cloak',       'Teal-violet starlight gradient cloak'],
+      [12, 'fabtastic', 'Windsor Castle',   'Windsor Crown',           'Royal golden Windsor stag crown',       'Golden-Trimmed Mantle', 'Plush crimson & gold royal mantle']
     ]
   };
 
@@ -3912,12 +3954,10 @@ if ('serviceWorker' in navigator) {
     var outfitsArr = [
       { id: 'none', formId: formId, slot: 'outfit', setIndex: 0, rarity: 'default', name: 'Au Naturel', ensemble: 'Natural', pairId: 'none', desc: 'Classic storybook coat', fabricsNeeded: 0 }
     ];
-    var baseDefs = ENSEMBLE_DEFS[formId];
-    // Order: 3 original Cool + 3 new Cool, then 3 Epic, then 3 Fabtastic
-    var defs = baseDefs.slice(0, 3).concat(COOL_EXTRA_DEFS[formId], baseDefs.slice(3));
+    var defs = ENSEMBLE_DEFS[formId];
     for (var i = 0; i < defs.length; i++) {
-      var k = i + 1;
-      var d = defs[i];
+      var k = defs[i][0];
+      var d = defs[i].slice(1);
       var rarity = d[0];
       var need = rarity === 'fabtastic' ? 5 : 0;
       var hatId = formId + '_hat_' + k;
@@ -3960,13 +4000,13 @@ if ('serviceWorker' in navigator) {
   window.BAF.HATS = WARDROBE.hats.bear;
 
   // ─────────────────────────────────────────────────────────────
-  // RICH PER-ITEM VISUAL SPECS (45 Distinct Hats + 45 Outfits)
+  // RICH PER-ITEM VISUAL SPECS (45 hats + 45 outfits)
   // ─────────────────────────────────────────────────────────────
   var HAT_SPECS = {
     // BOB
     bear_hat_1: { kind: 'rainhat',      main: '#3C6EA5', band: '#284C75', accent: '#E8BE54' },
     bear_hat_2: { kind: 'deerstalker',  main: '#9C8262', band: '#6F583D', accent: '#4A3A28' },
-    bear_hat_3: { kind: 'flatcap',      main: '#6E7F5E', band: '#4D5C40', accent: '#A8B894' },
+    bear_hat_4: { kind: 'bobble', main: '#C94236', band: '#FFFDF4', accent: '#2A4B7C' },
     bear_hat_7: { kind: 'beefeater',    main: '#2D2A32', band: '#E8BE54', accent: '#C83B3B' },
     bear_hat_8: { kind: 'tophat',       main: '#3B2838', band: '#9E3E5C', accent: '#F2C94C', height: 18 },
     bear_hat_9: { kind: 'sailor',       main: '#FFFDF7', band: '#2A4B7C', accent: '#E8BE54' },
@@ -3976,7 +4016,7 @@ if ('serviceWorker' in navigator) {
     // POBBLE
     redpanda_hat_1: { kind: 'headband', main: '#FFFDF4', band: '#C94236', accent: '#F7C948' },
     redpanda_hat_2: { kind: 'beret',    main: '#C83E37', band: '#8A2520', accent: '#F6D365', stem: '#3D241B' },
-    redpanda_hat_3: { kind: 'teacozy',  main: '#D96B52', band: '#F5E1C8', accent: '#E8BE54' },
+    redpanda_hat_4: { kind: 'paperboat', main: '#F7E7C6', band: '#D95140', accent: '#8EC9E8' },
     redpanda_hat_7: { kind: 'conical',  main: '#E6C98C', band: '#4F9E78', accent: '#B8893D' },
     redpanda_hat_8: { kind: 'bonnet',   main: '#F6DFD2', band: '#D97B8A', accent: '#FFE0E6' },
     redpanda_hat_9: { kind: 'aviator',  main: '#7A4E32', band: '#E8C060', accent: '#8AD4E8' },
@@ -3985,8 +4025,8 @@ if ('serviceWorker' in navigator) {
     redpanda_hat_12: { kind: 'crown',    main: '#F5C042', band: '#A82E29', accent: '#44B58D', gems: ['#44B58D', '#D9433E', '#44B58D'], variant: 'imperial' },
     // PIGEOZZLE
     pigeon_hat_1: { kind: 'postie',     main: '#2D4168', band: '#D93B3B', accent: '#F6C945' },
-    pigeon_hat_2: { kind: 'newsboy',    main: '#7C6E60', band: '#4F443A', accent: '#BFA98E' },
-    pigeon_hat_3: { kind: 'bowler',     main: '#36363D', band: '#8E2F3B', accent: '#E8BE54' },
+    pigeon_hat_5: { kind: 'cricket', main: '#F5EBD8', band: '#2A4B7C', accent: '#C93E32' },
+    pigeon_hat_6: { kind: 'partyhat', main: '#F28BB0', band: '#FFE17A', accent: '#5CA8E6' },
     pigeon_hat_7: { kind: 'bobby',      main: '#1E2A4A', band: '#D9E4F5', accent: '#F6C945' },
     pigeon_hat_8: { kind: 'conductor',  main: '#223354', band: '#E8BE54', accent: '#E85348' },
     pigeon_hat_9: { kind: 'chef',       main: '#FFFDF7', band: '#FAF2E1', accent: '#3949AB' },
@@ -3994,9 +4034,9 @@ if ('serviceWorker' in navigator) {
     pigeon_hat_11: { kind: 'tophat',     main: '#8E99A8', band: '#5C3A6E', accent: '#F6C945', height: 18, brimW: 18.6, flower: '#F28BB0' },
     pigeon_hat_12: { kind: 'crown',      main: '#F6C23A', band: '#2D4A8C', accent: '#5D8EF5', gems: ['#5D8EF5', '#FFFDF5', '#5D8EF5'], variant: 'fleur' },
     // KWOBBLE
-    kiwi_hat_1: { kind: 'ferncap',      main: '#5E9C4B', band: '#3D6E30', accent: '#BCE6F7' },
     kiwi_hat_2: { kind: 'bucket',       main: '#3E8C58', band: '#2A613C', accent: '#F6C945' },
-    kiwi_hat_3: { kind: 'beanie',       main: '#D98C45', band: '#F5E4C8', accent: '#FFFDF4' },
+    kiwi_hat_5: { kind: 'toadstool', main: '#D94B43', band: '#F8EBCE', accent: '#FFF5DE' },
+    kiwi_hat_6: { kind: 'sunflower', main: '#F7C531', band: '#7A4A1E', accent: '#5D9B46' },
     kiwi_hat_7: { kind: 'pith',         main: '#E6D6B0', band: '#8F653E', accent: '#C4AF80' },
     kiwi_hat_8: { kind: 'beekeeper',    main: '#F0D594', band: '#7D542E', accent: '#FFF9DF' },
     kiwi_hat_9: { kind: 'jester',       main: '#7C4DA8', band: '#E05B4B', accent: '#F6C945' },
@@ -4006,7 +4046,7 @@ if ('serviceWorker' in navigator) {
     // DEER
     deer_hat_1: { kind: 'wreath',       main: '#5D9B46', band: '#FFFDF5', accent: '#F7C23B' },
     deer_hat_2: { kind: 'robinhood',    main: '#48824B', band: '#2F5931', accent: '#E85D4A' },
-    deer_hat_3: { kind: 'tam',          main: '#8C3E4A', band: '#F5E6CC', accent: '#E8BE54' },
+    deer_hat_4: { kind: 'mapleleaf', main: '#D9622B', band: '#9E2A1B', accent: '#F2A93B' },
     deer_hat_7: { kind: 'riding',       main: '#2E2B33', band: '#9E7848', accent: '#F2C94C' },
     deer_hat_8: { kind: 'bellband',     main: '#9E2A3B', band: '#6B1C28', accent: '#F7C948' },
     deer_hat_9: { kind: 'boater',       main: '#F2DC9F', band: '#4F8F6E', accent: '#FFE4E8' },
@@ -4015,31 +4055,11 @@ if ('serviceWorker' in navigator) {
     deer_hat_12: { kind: 'crown',        main: '#F6C23A', band: '#9E2A3B', accent: '#E84D64', gems: ['#E84D64', '#FFE88A', '#5D8EF5'], variant: 'stag' }
   };
 
-  // V3: 15 brand-new Cool hats (set indices 4..6 per animal)
-  var NEW_COOL_HAT_SPECS = {
-    bear_hat_4:     { kind: 'bobble',     main: '#C94236', band: '#FFFDF4', accent: '#2A4B7C' },
-    bear_hat_5:     { kind: 'porkpie',    main: '#8C6B48', band: '#3D4F8C', accent: '#E8BE54' },
-    bear_hat_6:     { kind: 'hanky',      main: '#FFFDF4', band: '#D94B43', accent: '#B03A33' },
-    redpanda_hat_4: { kind: 'paperboat',  main: '#F7E7C6', band: '#D95140', accent: '#8EC9E8' },
-    redpanda_hat_5: { kind: 'ushanka',    main: '#7A5A44', band: '#F0E1C8', accent: '#D93B3B' },
-    redpanda_hat_6: { kind: 'strawhat',   main: '#E9CD7C', band: '#B3402F', accent: '#6E9F3F', wheat: true },
-    pigeon_hat_4:   { kind: 'fascinator', main: '#E8738A', band: '#7A4E8C', accent: '#FFE5EC' },
-    pigeon_hat_5:   { kind: 'cricket',    main: '#F5EBD8', band: '#2A4B7C', accent: '#C93E32' },
-    pigeon_hat_6:   { kind: 'partyhat',   main: '#F28BB0', band: '#FFE17A', accent: '#5CA8E6' },
-    kiwi_hat_4:     { kind: 'acorn',      main: '#B9803E', band: '#7B4A22', accent: '#E4B66E' },
-    kiwi_hat_5:     { kind: 'toadstool',  main: '#D94B43', band: '#F8EBCE', accent: '#FFF5DE' },
-    kiwi_hat_6:     { kind: 'sunflower',  main: '#F7C531', band: '#7A4A1E', accent: '#5D9B46' },
-    deer_hat_4:     { kind: 'mapleleaf',  main: '#D9622B', band: '#9E2A1B', accent: '#F2A93B' },
-    deer_hat_5:     { kind: 'glengarry',  main: '#2E4A7A', band: '#C93E32', accent: '#E8BE54' },
-    deer_hat_6:     { kind: 'cloche',     main: '#F2D96B', band: '#8A5CA8', accent: '#FFFDF5' }
-  };
-  Object.keys(NEW_COOL_HAT_SPECS).forEach(function (k) { HAT_SPECS[k] = NEW_COOL_HAT_SPECS[k]; });
-
   var OUTFIT_SPECS = {
     // BOB
     bear_outfit_1: { kind: 'duffle',    main: '#C93A32', trim: '#8F211B', accent: '#E8C184' },
     bear_outfit_2: { kind: 'inverness', main: '#9C8262', trim: '#5E4B35', accent: '#E8BE54' },
-    bear_outfit_3: { kind: 'waistcoat', main: '#6E7F5E', trim: '#4D5C40', accent: '#E8BE54', tie: '#9E3232' },
+    bear_outfit_4: { kind: 'terrace', main: '#FFFDF4', trim: '#C94236', accent: '#2A4B7C' },
     bear_outfit_7: { kind: 'tunic',     main: '#B82E29', trim: '#E8BE54', accent: '#FFF3C4' },
     bear_outfit_8: { kind: 'frock',     main: '#593354', trim: '#381E34', accent: '#F2C94C' },
     bear_outfit_9: { kind: 'jumper',    main: '#FFFDF7', trim: '#2A4B7C', accent: '#D9433E' },
@@ -4049,7 +4069,7 @@ if ('serviceWorker' in navigator) {
     // POBBLE
     redpanda_outfit_1: { kind: 'kimono',    main: '#39527A', trim: '#FFFDF4', accent: '#D95140' },
     redpanda_outfit_2: { kind: 'smock',     main: '#F7EEDB', trim: '#C83E37', accent: '#4A82C4' },
-    redpanda_outfit_3: { kind: 'poncho',    main: '#B53D35', trim: '#3A5E4B', accent: '#E8BE54' },
+    redpanda_outfit_4: { kind: 'cape', main: '#7BB7D8', trim: '#FFFDF4', accent: '#FFFDF4', motif: 'crane' },
     redpanda_outfit_7: { kind: 'kimono',    main: '#3F8E72', trim: '#F6D365', accent: '#FFF5DA' },
     redpanda_outfit_8: { kind: 'shawl',     main: '#F2D0D6', trim: '#B85A6E', accent: '#FFFDF7' },
     redpanda_outfit_9: { kind: 'shearling', main: '#7A4E32', trim: '#F5E4C8', accent: '#E8BE54' },
@@ -4058,8 +4078,8 @@ if ('serviceWorker' in navigator) {
     redpanda_outfit_12: { kind: 'robe',      main: '#B82E29', trim: '#F6C945', accent: '#44B58D' },
     // PIGEOZZLE
     pigeon_outfit_1: { kind: 'vest',      main: '#C93632', trim: '#2B3E63', accent: '#F6C945' },
-    pigeon_outfit_2: { kind: 'waistcoat', main: '#7C6E60', trim: '#4F443A', accent: '#E8BE54', tie: '#C93E32' },
-    pigeon_outfit_3: { kind: 'waistcoat', main: '#384457', trim: '#6B7A94', accent: '#E8BE54', tie: '#8E2F3B' },
+    pigeon_outfit_5: { kind: 'cricketjumper', main: '#F5EBD8', trim: '#2A4B7C', accent: '#C93E32' },
+    pigeon_outfit_6: { kind: 'partybib', main: '#F28BB0', trim: '#FFFDF7', accent: '#FFE17A', tie: '#5CA8E6' },
     pigeon_outfit_7: { kind: 'cape',      main: '#1E2A4A', trim: '#3B5282', accent: '#D9E4F5' },
     pigeon_outfit_8: { kind: 'frock',     main: '#223354', trim: '#E8BE54', accent: '#E85348' },
     pigeon_outfit_9: { kind: 'apron',     main: '#FFFDF7', trim: '#E8DEC8', accent: '#3949AB' },
@@ -4067,9 +4087,9 @@ if ('serviceWorker' in navigator) {
     pigeon_outfit_11: { kind: 'tailcoat',  main: '#4F345C', trim: '#E8BE54', accent: '#FFFDF7', tie: '#9E6BC4' },
     pigeon_outfit_12: { kind: 'robe',      main: '#28458C', trim: '#FFFBF0', accent: '#F6C945' },
     // KWOBBLE
-    kiwi_outfit_1: { kind: 'cape',      main: '#5E9C4B', trim: '#3B6E2C', accent: '#A8DE7F' },
     kiwi_outfit_2: { kind: 'slicker',   main: '#F5C93B', trim: '#D19A1B', accent: '#FFF6B8' },
-    kiwi_outfit_3: { kind: 'scarf',     main: '#F5E4C8', trim: '#C97B3A', accent: '#D98C45' },
+    kiwi_outfit_5: { kind: 'gingham', main: '#D94B43', trim: '#FFFDF7', accent: '#F6C945' },
+    kiwi_outfit_6: { kind: 'petalcollar', main: '#F7C531', trim: '#7A4A1E', accent: '#5D9B46' },
     kiwi_outfit_7: { kind: 'vest',      main: '#D9C396', trim: '#8F653E', accent: '#E8BE54' },
     kiwi_outfit_8: { kind: 'tunic',     main: '#E6A835', trim: '#6B4620', accent: '#FFF2A6' },
     kiwi_outfit_9: { kind: 'collar',    main: '#7C4DA8', trim: '#E05B4B', accent: '#F6C945' },
@@ -4079,7 +4099,7 @@ if ('serviceWorker' in navigator) {
     // DEER
     deer_outfit_1: { kind: 'ribbon',    main: '#7EC484', trim: '#4F8F56', accent: '#FFFDF5' },
     deer_outfit_2: { kind: 'tunic',     main: '#427D46', trim: '#6E4A2E', accent: '#E8BE54' },
-    deer_outfit_3: { kind: 'sweater',   main: '#F5E6CC', trim: '#8C3E4A', accent: '#48824B' },
+    deer_outfit_4: { kind: 'cardigan', main: '#D9622B', trim: '#F5E6CC', accent: '#7B4A22' },
     deer_outfit_7: { kind: 'jacket',    main: '#6E7A48', trim: '#4A522D', accent: '#E8BE54' },
     deer_outfit_8: { kind: 'cape',      main: '#8C2332', trim: '#F5E6CC', accent: '#F6C945' },
     deer_outfit_9: { kind: 'pinafore',  main: '#FAF2E1', trim: '#4F8F6E', accent: '#F29CA8' },
@@ -4087,26 +4107,6 @@ if ('serviceWorker' in navigator) {
     deer_outfit_11: { kind: 'cloak',     main: '#4F5AA8', trim: '#7CD6D0', accent: '#FFE88A', starry: true },
     deer_outfit_12: { kind: 'robe',      main: '#9E2A3B', trim: '#F6C945', accent: '#FFFDF5' }
   };
-
-  // V3: 15 brand-new Cool outfits (set indices 4..6 per animal)
-  var NEW_COOL_OUTFIT_SPECS = {
-    bear_outfit_4:     { kind: 'terrace',       main: '#FFFDF4', trim: '#C94236', accent: '#2A4B7C' },
-    bear_outfit_5:     { kind: 'cordjacket',    main: '#8C6B48', trim: '#6B4F32', accent: '#E8BE54' },
-    bear_outfit_6:     { kind: 'deckchair',     main: '#FFFDF4', trim: '#E86A8A', accent: '#E8BE54' },
-    redpanda_outfit_4: { kind: 'cape',          main: '#7BB7D8', trim: '#FFFDF4', accent: '#FFFDF4', motif: 'crane' },
-    redpanda_outfit_5: { kind: 'puffer',        main: '#E8A33D', trim: '#C97F1E', accent: '#FFF4D6' },
-    redpanda_outfit_6: { kind: 'overalls',      main: '#4A6FA5', trim: '#F7EEDB', accent: '#E8BE54' },
-    pigeon_outfit_4:   { kind: 'bolero',        main: '#E8738A', trim: '#FFFDF7', accent: '#FFF4F0' },
-    pigeon_outfit_5:   { kind: 'cricketjumper', main: '#F5EBD8', trim: '#2A4B7C', accent: '#C93E32' },
-    pigeon_outfit_6:   { kind: 'partybib',      main: '#F28BB0', trim: '#FFFDF7', accent: '#FFE17A', tie: '#5CA8E6' },
-    kiwi_outfit_4:     { kind: 'cape',          main: '#B9803E', trim: '#7B4A22', accent: '#E4B66E', motif: 'leaf' },
-    kiwi_outfit_5:     { kind: 'gingham',       main: '#D94B43', trim: '#FFFDF7', accent: '#F6C945' },
-    kiwi_outfit_6:     { kind: 'petalcollar',   main: '#F7C531', trim: '#7A4A1E', accent: '#5D9B46' },
-    deer_outfit_4:     { kind: 'cardigan',      main: '#D9622B', trim: '#F5E6CC', accent: '#7B4A22' },
-    deer_outfit_5:     { kind: 'kiltsash',      main: '#2E6E55', trim: '#B83030', accent: '#E8BE54' },
-    deer_outfit_6:     { kind: 'dropwaist',     main: '#F2D96B', trim: '#8A5CA8', accent: '#FFFDF5' }
-  };
-  Object.keys(NEW_COOL_OUTFIT_SPECS).forEach(function (k) { OUTFIT_SPECS[k] = NEW_COOL_OUTFIT_SPECS[k]; });
 
   // User-picked Cozy Storybook palettes matching bear_animal_options.html
   var PALETTES = {
@@ -4386,47 +4386,6 @@ if ('serviceWorker' in navigator) {
       ctx.arc(0, -5.0 * u, 2.0 * u, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-    } else if (kind === 'waistcoat') {
-      fillClipStroke(ctx, function () { traceTorsoCoat(11.0, 13.2, -7.8, 7.6); }, spec.main, function () {
-        // Crisp white shirt V
-        ctx.fillStyle = '#FFFDF7';
-        ctx.beginPath();
-        ctx.moveTo(-5.0 * u, -8.5 * u);
-        ctx.lineTo(0, -0.5 * u);
-        ctx.lineTo(5.0 * u, -8.5 * u);
-        ctx.closePath();
-        ctx.fill();
-      }, INK, lw);
-      // Neat bowtie
-      ctx.fillStyle = spec.tie || '#9E3232';
-      ctx.lineWidth = lw * 0.7;
-      ctx.beginPath();
-      ctx.moveTo(0, -6.2 * u);
-      ctx.lineTo(-3.8 * u, -8.0 * u);
-      ctx.lineTo(-3.8 * u, -4.4 * u);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, -6.2 * u);
-      ctx.lineTo(3.8 * u, -8.0 * u);
-      ctx.lineTo(3.8 * u, -4.4 * u);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      // Brass buttons + watch chain
-      ctx.fillStyle = spec.accent;
-      [1.0, 4.2].forEach(function (by) {
-        ctx.beginPath();
-        ctx.arc(0, by * u, 1.2 * u, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.strokeStyle = spec.accent;
-      ctx.lineWidth = Math.max(1.0, 1.5 * u);
-      ctx.beginPath();
-      ctx.moveTo(0.8 * u, 3.0 * u);
-      ctx.quadraticCurveTo(5.5 * u, 6.2 * u, 8.8 * u, 2.2 * u);
-      ctx.stroke();
     } else if (kind === 'tunic' || kind === 'guardcoat') {
       fillClipStroke(ctx, function () { traceTorsoCoat(11.4, 13.8, -8.2, 8.6); }, spec.main, function () {
         if (kind === 'guardcoat') {
@@ -4489,30 +4448,14 @@ if ('serviceWorker' in navigator) {
         ctx.arc(b[0] * u, b[1] * u, 1.15 * u, 0, Math.PI * 2);
         ctx.fill();
       });
-    } else if (kind === 'jumper' || kind === 'sweater') {
+    } else if (kind === 'jumper') {
       fillClipStroke(ctx, function () { traceTorsoCoat(11.6, 13.6, -8.0, 7.6); }, spec.main, function () {
-        if (kind === 'jumper') {
-          ctx.fillStyle = spec.trim;
-          [-2.0, 2.2, 6.0].forEach(function (sy) {
-            ctx.fillRect(-15 * u, sy * u, 30 * u, 2.1 * u);
-          });
-        } else {
-          // Fair-Isle diamond knit band
-          ctx.fillStyle = spec.trim;
-          ctx.fillRect(-15 * u, -2.2 * u, 30 * u, 5.2 * u);
-          ctx.fillStyle = spec.accent;
-          [-8, -3, 2, 7].forEach(function (dx) {
-            ctx.beginPath();
-            ctx.moveTo(dx * u, -1.6 * u);
-            ctx.lineTo((dx + 2.0) * u, 0.4 * u);
-            ctx.lineTo(dx * u, 2.4 * u);
-            ctx.lineTo((dx - 2.0) * u, 0.4 * u);
-            ctx.closePath();
-            ctx.fill();
-          });
-        }
+        ctx.fillStyle = spec.trim;
+        [-2.0, 2.2, 6.0].forEach(function (sy) {
+          ctx.fillRect(-15 * u, sy * u, 30 * u, 2.1 * u);
+        });
       }, INK, lw);
-      if (kind === 'jumper') {
+      {
         // Sailor bib collar
         ctx.fillStyle = spec.trim;
         ctx.beginPath();
@@ -4654,7 +4597,7 @@ if ('serviceWorker' in navigator) {
       ctx.beginPath();
       ctx.arc(0, 2.4 * u, 2.2 * u, 0, Math.PI * 2);
       ctx.fill();
-    } else if (kind === 'poncho' || kind === 'shawl' || kind === 'cape' || kind === 'cloak') {
+    } else if (kind === 'shawl' || kind === 'cape' || kind === 'cloak') {
       var flutter = Math.sin(t * 5) * 0.9 * u;
       function traceCape() {
         ctx.beginPath();
@@ -4674,13 +4617,6 @@ if ('serviceWorker' in navigator) {
           ctx.fill();
           drawStar4(ctx, 1.2 * u, -1.6 * u, 1.8 * u);
           ctx.fill();
-        } else if (kind === 'poncho') {
-          ctx.strokeStyle = spec.trim;
-          ctx.lineWidth = Math.max(1.8, 2.8 * u);
-          ctx.beginPath();
-          ctx.moveTo(-14 * u, 2.5 * u);
-          ctx.lineTo(14 * u, 2.5 * u);
-          ctx.stroke();
         }
         if (spec.motif === 'crane') {
           ctx.fillStyle = spec.accent;
@@ -4701,17 +4637,6 @@ if ('serviceWorker' in navigator) {
           ctx.moveTo(0, -5.4 * u);
           ctx.lineTo(0, 1.6 * u);
           ctx.stroke();
-        } else if (spec.motif === 'leaf') {
-          ctx.fillStyle = spec.accent;
-          ctx.beginPath();
-          ctx.ellipse(-5.6 * u, 0.4 * u, 3.8 * u, 2.0 * u, -0.7, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.ellipse(5.2 * u, 2.2 * u, 3.8 * u, 2.0 * u, 0.7, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.ellipse(0, -1.2 * u, 3.4 * u, 1.8 * u, 0.1, 0, Math.PI * 2);
-          ctx.fill();
         }
         // Bottom trim stripe
         ctx.fillStyle = spec.trim;
@@ -4771,27 +4696,6 @@ if ('serviceWorker' in navigator) {
         ctx.fill();
         ctx.stroke();
       });
-    } else if (kind === 'scarf') {
-      // Chunky cable-knit wrapped scarf + hanging fringed tail
-      ctx.fillStyle = spec.main;
-      roundRect(ctx, -12.8 * u, -9.2 * u, 25.6 * u, 6.2 * u, 3.0 * u);
-      ctx.fill();
-      ctx.stroke();
-      // Stripes
-      ctx.fillStyle = spec.trim;
-      ctx.fillRect(-7.5 * u, -8.8 * u, 2.2 * u, 5.4 * u);
-      ctx.fillRect(5.3 * u, -8.8 * u, 2.2 * u, 5.4 * u);
-      // Hanging tail
-      var sw = Math.sin(t * 5) * 1.4 * u;
-      ctx.fillStyle = spec.main;
-      ctx.beginPath();
-      ctx.moveTo(4.0 * u, -3.5 * u);
-      ctx.quadraticCurveTo(9.5 * u, 2.0 * u, 8.8 * u + sw, 8.8 * u);
-      ctx.lineTo(3.4 * u + sw, 8.8 * u);
-      ctx.quadraticCurveTo(4.0 * u, 2.5 * u, 0.2 * u, -3.5 * u);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
     } else if (kind === 'collar') {
       // Patchwork ruffled jester collar with golden bells!
       ctx.fillStyle = spec.main;
@@ -4883,155 +4787,6 @@ if ('serviceWorker' in navigator) {
         ctx.moveTo((5.0 + tf * 1.5) * u + tsw, 7.2 * u);
         ctx.lineTo((5.0 + tf * 1.5) * u + tsw, 9.2 * u);
         ctx.stroke();
-      }
-    } else if (kind === 'cordjacket') {
-      fillClipStroke(ctx, function () { traceTorsoCoat(11.6, 14, -8, 8.8); }, spec.main, function () {
-        ctx.strokeStyle = spec.trim;
-        ctx.lineWidth = Math.max(0.8, 1.1 * u);
-        for (var cw = -14; cw <= 14; cw += 2.6) {
-          ctx.beginPath();
-          ctx.moveTo(cw * u, -9 * u);
-          ctx.lineTo(cw * u, 10 * u);
-          ctx.stroke();
-        }
-        ctx.fillStyle = '#FFFDF7';
-        ctx.beginPath();
-        ctx.moveTo(-2.8 * u, -8.5 * u);
-        ctx.lineTo(0, 5.0 * u);
-        ctx.lineTo(2.8 * u, -8.5 * u);
-        ctx.closePath();
-        ctx.fill();
-      }, INK, lw);
-      ctx.fillStyle = spec.main;
-      [-1, 1].forEach(function (side) {
-        roundRect(ctx, (side < 0 ? -10.6 : 4.6) * u, 2.0 * u, 6.0 * u, 3.8 * u, 1.0 * u);
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(side * 3.0 * u, -8.0 * u);
-        ctx.lineTo(side * 7.4 * u, -4.6 * u);
-        ctx.lineTo(side * 2.2 * u, -1.0 * u);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      });
-      ctx.fillStyle = spec.accent;
-      [-3.2, 0.6, 4.4].forEach(function (by) {
-        ctx.beginPath();
-        ctx.arc(0, by * u + 1.0 * u, 1.1 * u, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    } else if (kind === 'deckchair') {
-      fillClipStroke(ctx, function () { traceTorsoCoat(11.6, 13.8, -8, 8.2); }, spec.main, function () {
-        ctx.fillStyle = spec.trim;
-        for (var ds = -15; ds <= 15; ds += 6) {
-          ctx.fillRect(ds * u, -9 * u, 3 * u, 20 * u);
-        }
-      }, INK, lw);
-      ctx.fillStyle = spec.accent;
-      [-1, 1].forEach(function (side) {
-        ctx.beginPath();
-        ctx.moveTo(side * 3.2 * u, -8.0 * u);
-        ctx.lineTo(side * 8.6 * u, -3.6 * u);
-        ctx.lineTo(side * 2.2 * u, 1.0 * u);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      });
-      [2.6, 6.2].forEach(function (by) {
-        ctx.beginPath();
-        ctx.arc(0, by * u, 1.2 * u, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      });
-    } else if (kind === 'puffer') {
-      fillClipStroke(ctx, function () { traceTorsoCoat(11.2, 13.4, -7.8, 8.0); }, spec.main, function () {
-        ctx.strokeStyle = spec.trim;
-        ctx.lineWidth = Math.max(1.3, 2.0 * u);
-        [-3.6, 0.8, 5.2].forEach(function (py) {
-          ctx.beginPath();
-          ctx.moveTo(-16 * u, py * u);
-          ctx.quadraticCurveTo(0, (py + 1.4) * u, 16 * u, py * u);
-          ctx.stroke();
-        });
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-        ctx.beginPath();
-        ctx.ellipse(-5 * u, -6 * u, 4.4 * u, 1.4 * u, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }, INK, lw);
-      ctx.strokeStyle = spec.accent;
-      ctx.lineWidth = Math.max(1.3, 1.9 * u);
-      ctx.beginPath();
-      ctx.moveTo(0, -8 * u);
-      ctx.lineTo(0, 9 * u);
-      ctx.stroke();
-      ctx.fillStyle = spec.trim;
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = lw;
-      roundRect(ctx, -6.4 * u, -10.0 * u, 12.8 * u, 4.4 * u, 2.2 * u);
-      ctx.fill();
-      ctx.stroke();
-    } else if (kind === 'overalls') {
-      fillClipStroke(ctx, function () { traceTorsoCoat(10.6, 13.2, -7.6, 8.2); }, spec.trim, null, INK, lw);
-      [-1, 1].forEach(function (side) {
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = Math.max(2.4, 4.0 * u);
-        ctx.beginPath();
-        ctx.moveTo(side * 5.4 * u, -3.4 * u);
-        ctx.lineTo(side * 8.0 * u, -8.4 * u);
-        ctx.stroke();
-        ctx.strokeStyle = spec.main;
-        ctx.lineWidth = Math.max(1.4, 2.4 * u);
-        ctx.beginPath();
-        ctx.moveTo(side * 5.4 * u, -3.4 * u);
-        ctx.lineTo(side * 8.0 * u, -8.4 * u);
-        ctx.stroke();
-      });
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = lw;
-      ctx.fillStyle = spec.main;
-      roundRect(ctx, -7.0 * u, -3.6 * u, 14.0 * u, 12.6 * u, 1.6 * u);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = spec.accent;
-      [-1, 1].forEach(function (side) {
-        ctx.beginPath();
-        ctx.arc(side * 5.4 * u, -2.2 * u, 1.2 * u, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      });
-      ctx.fillStyle = spec.main;
-      roundRect(ctx, -3.6 * u, 1.4 * u, 7.2 * u, 4.4 * u, 1.0 * u);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = spec.accent;
-      ctx.lineWidth = Math.max(0.8, 1.0 * u);
-      ctx.setLineDash([1.2 * u, 1.0 * u]);
-      ctx.beginPath();
-      ctx.moveTo(-3.0 * u, 2.6 * u);
-      ctx.lineTo(3.0 * u, 2.6 * u);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    } else if (kind === 'bolero') {
-      fillClipStroke(ctx, function () { traceTorsoCoat(10.8, 13.0, -7.6, 7.4); }, '#FFFDF7', null, INK, lw);
-      ctx.fillStyle = spec.main;
-      [-1, 1].forEach(function (side) {
-        ctx.beginPath();
-        ctx.moveTo(side * 11.6 * u, -8.0 * u);
-        ctx.quadraticCurveTo(side * 14.4 * u, -2.0 * u, side * 10.6 * u, 2.8 * u);
-        ctx.quadraticCurveTo(side * 6.0 * u, 4.2 * u, side * 2.6 * u, 1.4 * u);
-        ctx.lineTo(side * 2.8 * u, -8.0 * u);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      });
-      ctx.fillStyle = spec.accent;
-      for (var bp = 0; bp < 4; bp++) {
-        [-1, 1].forEach(function (side) {
-          ctx.beginPath();
-          ctx.arc(side * (3.2 + bp * 0.2) * u, (-6.4 + bp * 2.2) * u, 0.95 * u, 0, Math.PI * 2);
-          ctx.fill();
-        });
       }
     } else if (kind === 'cricketjumper') {
       fillClipStroke(ctx, function () { traceTorsoCoat(11.6, 13.8, -8, 8.0); }, spec.main, function () {
@@ -5175,80 +4930,6 @@ if ('serviceWorker' in navigator) {
         ctx.arc(-1.8 * u, by * u, 1.0 * u, 0, Math.PI * 2);
         ctx.fill();
       });
-    } else if (kind === 'kiltsash') {
-      fillClipStroke(ctx, function () { traceTorsoCoat(11.4, 13.8, -8, 8.4); }, spec.main, function () {
-        ctx.strokeStyle = spec.trim;
-        ctx.lineWidth = Math.max(1.4, 2.2 * u);
-        for (var kx = -14; kx <= 14; kx += 5.4) {
-          ctx.beginPath();
-          ctx.moveTo(kx * u, -9 * u);
-          ctx.lineTo(kx * u, 10 * u);
-          ctx.stroke();
-        }
-        for (var ky = -7; ky <= 9; ky += 5.4) {
-          ctx.beginPath();
-          ctx.moveTo(-15 * u, ky * u);
-          ctx.lineTo(15 * u, ky * u);
-          ctx.stroke();
-        }
-        ctx.strokeStyle = 'rgba(255, 253, 245, 0.7)';
-        ctx.lineWidth = Math.max(0.7, 0.9 * u);
-        for (var kx2 = -11.3; kx2 <= 14; kx2 += 5.4) {
-          ctx.beginPath();
-          ctx.moveTo(kx2 * u, -9 * u);
-          ctx.lineTo(kx2 * u, 10 * u);
-          ctx.stroke();
-        }
-      }, INK, lw);
-      ctx.lineCap = 'butt';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = Math.max(3.6, 5.6 * u);
-      ctx.beginPath();
-      ctx.moveTo(-10.2 * u, -7.8 * u);
-      ctx.lineTo(9.4 * u, 8.0 * u);
-      ctx.stroke();
-      ctx.strokeStyle = spec.trim;
-      ctx.lineWidth = Math.max(2.2, 3.6 * u);
-      ctx.beginPath();
-      ctx.moveTo(-10.2 * u, -7.8 * u);
-      ctx.lineTo(9.4 * u, 8.0 * u);
-      ctx.stroke();
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = lw * 0.8;
-      ctx.fillStyle = spec.accent;
-      ctx.beginPath();
-      ctx.arc(-7.6 * u, -5.6 * u, 2.3 * u, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else if (kind === 'dropwaist') {
-      fillClipStroke(ctx, function () { traceTorsoCoat(10.6, 14.2, -7.8, 9.2); }, spec.main, function () {
-        ctx.fillStyle = spec.trim;
-        ctx.fillRect(-16 * u, 2.2 * u, 32 * u, 3.4 * u);
-        ctx.fillStyle = spec.accent;
-        [[-6, -3], [0, -4.6], [6, -3], [-3, 8], [4, 8.4], [-8, 6.6]].forEach(function (d) {
-          ctx.beginPath();
-          ctx.arc(d[0] * u, d[1] * u, 0.95 * u, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }, INK, lw);
-      ctx.strokeStyle = spec.trim;
-      ctx.lineWidth = Math.max(0.9, 1.3 * u);
-      ctx.fillStyle = spec.accent;
-      for (var bf = -6; bf <= 6; bf += 3) {
-        ctx.beginPath();
-        ctx.moveTo(bf * u, 9.2 * u);
-        ctx.lineTo(bf * u, (11.2 + Math.abs(bf % 2)) * u);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(bf * u, (11.6 + Math.abs(bf % 2)) * u, 1.1 * u, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.strokeStyle = '#FFFDF5';
-      ctx.lineWidth = Math.max(1.0, 1.5 * u);
-      ctx.beginPath();
-      ctx.arc(0, -8.8 * u, 6.8 * u, 0.2, Math.PI - 0.2);
-      ctx.stroke();
     } else if (kind === 'tabard') {
       fillClipStroke(ctx, function () { traceTorsoCoat(11.4, 13.8, -8.2, 8.8); }, spec.main, function () {
         // Heraldic crimson cross/stripe
@@ -5364,29 +5045,6 @@ if ('serviceWorker' in navigator) {
       ctx.ellipse(2.5 * u, -11.6 * u, 3.0 * u, 1.6 * u, 0.35, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-    } else if (kind === 'flatcap' || kind === 'newsboy') {
-      ctx.fillStyle = spec.band;
-      ctx.beginPath();
-      ctx.ellipse(-6.5 * u, 1.4 * u, 9.5 * u, 2.8 * u, 0.08, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = spec.main;
-      var domeH = kind === 'newsboy' ? -11.2 : -8.5;
-      ctx.beginPath();
-      ctx.moveTo(-13.8 * u, 1.0 * u);
-      ctx.quadraticCurveTo(-12.5 * u, domeH * u, 0.5 * u, domeH * u);
-      ctx.quadraticCurveTo(13.2 * u, (domeH + 1.5) * u, 13.8 * u, 0.8 * u);
-      ctx.quadraticCurveTo(0, 3.0 * u, -13.8 * u, 1.0 * u);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      if (kind === 'newsboy') {
-        ctx.fillStyle = spec.accent;
-        ctx.beginPath();
-        ctx.arc(0, (domeH - 0.5) * u, 2.0 * u, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
     } else if (kind === 'beefeater') {
       ctx.fillStyle = spec.main;
       ctx.beginPath();
@@ -5685,28 +5343,6 @@ if ('serviceWorker' in navigator) {
       ctx.moveTo(0, -11.6 * u);
       ctx.lineTo(0.8 * u, -15.2 * u);
       ctx.stroke();
-    } else if (kind === 'teacozy') {
-      fillClipStroke(ctx, function () {
-        ctx.beginPath();
-        ctx.moveTo(-13.2 * u, 1.4 * u);
-        ctx.quadraticCurveTo(-12.2 * u, -12.8 * u, 0, -13.0 * u);
-        ctx.quadraticCurveTo(12.2 * u, -12.8 * u, 13.2 * u, 1.4 * u);
-        ctx.closePath();
-      }, spec.main, function () {
-        ctx.strokeStyle = spec.band;
-        ctx.lineWidth = Math.max(1.4, 2.2 * u);
-        [-5, 0, 5].forEach(function (qx) {
-          ctx.beginPath();
-          ctx.moveTo(qx * u, -13 * u);
-          ctx.lineTo(qx * u, 2 * u);
-          ctx.stroke();
-        });
-      }, INK, lw);
-      ctx.fillStyle = spec.band;
-      ctx.beginPath();
-      ctx.arc(0, -13.8 * u, 3.6 * u, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
     } else if (kind === 'conical') {
       // Wide bamboo conical hat (kasa)
       ctx.fillStyle = spec.main;
@@ -5875,24 +5511,6 @@ if ('serviceWorker' in navigator) {
         ctx.lineWidth = lw * 0.6;
         ctx.stroke();
       }
-    } else if (kind === 'bowler') {
-      ctx.fillStyle = spec.main;
-      ctx.beginPath();
-      ctx.ellipse(0, 0.8 * u, 15.8 * u, 4.0 * u, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-11.2 * u, 0.2 * u);
-      ctx.bezierCurveTo(-11.5 * u, -14.2 * u, 11.5 * u, -14.2 * u, 11.2 * u, 0.2 * u);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = spec.band;
-      ctx.lineWidth = Math.max(1.8, 2.8 * u);
-      ctx.beginPath();
-      ctx.moveTo(-10.8 * u, -1.6 * u);
-      ctx.quadraticCurveTo(0, 0.6 * u, 10.8 * u, -1.6 * u);
-      ctx.stroke();
     } else if (kind === 'bobby') {
       // Domed British police custodian helmet!
       ctx.fillStyle = spec.main;
@@ -5967,27 +5585,6 @@ if ('serviceWorker' in navigator) {
       ctx.beginPath();
       ctx.arc(0, -6.5 * u, 1.4 * u, 0, Math.PI * 2);
       ctx.fill();
-    } else if (kind === 'ferncap') {
-      ctx.rotate(Math.sin(t * 4.5) * 0.06);
-      ctx.fillStyle = spec.main;
-      ctx.beginPath();
-      ctx.ellipse(-6.0 * u, -7.8 * u, 7.2 * u, 3.6 * u, -0.45, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(6.2 * u, -8.5 * u, 7.4 * u, 3.8 * u, 0.38, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = spec.band;
-      ctx.beginPath();
-      ctx.ellipse(0, -1.5 * u, 9.8 * u, 3.2 * u, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = spec.accent;
-      ctx.beginPath();
-      ctx.arc(6.8 * u, -11.5 * u, 2.2 * u, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
     } else if (kind === 'bucket') {
       ctx.fillStyle = spec.band;
       ctx.beginPath();
@@ -6001,24 +5598,6 @@ if ('serviceWorker' in navigator) {
       ctx.quadraticCurveTo(0, -12.6 * u, 9.6 * u, -10.5 * u);
       ctx.lineTo(11.2 * u, 0.4 * u);
       ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else if (kind === 'beanie') {
-      ctx.fillStyle = spec.main;
-      ctx.beginPath();
-      ctx.moveTo(-12.4 * u, -1.5 * u);
-      ctx.quadraticCurveTo(-11.8 * u, -14.8 * u, 0, -14.8 * u);
-      ctx.quadraticCurveTo(11.8 * u, -14.8 * u, 12.4 * u, -1.5 * u);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = spec.band;
-      roundRect(ctx, -13.2 * u, -3.5 * u, 26.4 * u, 5.2 * u, 2.4 * u);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = spec.accent;
-      ctx.beginPath();
-      ctx.arc(0, -15.6 * u, 4.0 * u, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     } else if (kind === 'pith') {
@@ -6183,21 +5762,6 @@ if ('serviceWorker' in navigator) {
       roundRect(ctx, -13.2 * u, -2.0 * u, 26.4 * u, 3.6 * u, 1.6 * u);
       ctx.fill();
       ctx.stroke();
-    } else if (kind === 'tam') {
-      ctx.fillStyle = spec.main;
-      ctx.beginPath();
-      ctx.ellipse(0, -5.5 * u, 14.5 * u, 6.2 * u, -0.06, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = spec.band;
-      roundRect(ctx, -10.8 * u, -2.2 * u, 21.6 * u, 3.8 * u, 1.6 * u);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = spec.accent;
-      ctx.beginPath();
-      ctx.arc(0, -11.8 * u, 3.0 * u, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
     } else if (kind === 'riding') {
       ctx.fillStyle = spec.main;
       ctx.beginPath();
@@ -6290,60 +5854,6 @@ if ('serviceWorker' in navigator) {
       ctx.strokeStyle = INK;
       ctx.lineWidth = lw;
       fe(Math.sin(t * 5) * 0.8, -17.2, 4.6, 4.6, 0, spec.band);
-    } else if (kind === 'porkpie') {
-      fe(0, 0.9, 14.8, 3.4, 0, spec.main);
-      ctx.fillStyle = spec.main;
-      ctx.beginPath();
-      ctx.moveTo(-10.4 * u, 0.4 * u);
-      ctx.lineTo(-9.8 * u, -8.6 * u);
-      ctx.quadraticCurveTo(0, -10.8 * u, 9.8 * u, -8.6 * u);
-      ctx.lineTo(10.4 * u, 0.4 * u);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(74, 46, 27, 0.42)';
-      ctx.lineWidth = Math.max(0.9, 1.3 * u);
-      ctx.beginPath();
-      ctx.ellipse(0, -9.0 * u, 6.8 * u, 1.5 * u, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.strokeStyle = spec.band;
-      ctx.lineWidth = Math.max(1.8, 2.8 * u);
-      ctx.beginPath();
-      ctx.moveTo(-10.2 * u, -2.0 * u);
-      ctx.quadraticCurveTo(0, 0.4 * u, 10.2 * u, -2.0 * u);
-      ctx.stroke();
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = lw * 0.7;
-      ctx.fillStyle = spec.accent;
-      ctx.beginPath();
-      ctx.moveTo(8.0 * u, -6.8 * u);
-      ctx.lineTo(13.4 * u, -11.0 * u);
-      ctx.lineTo(10.4 * u, -5.0 * u);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else if (kind === 'hanky') {
-      [-1, 1].forEach(function (side) {
-        fe(side * 12.6, -8.4, 3.4, 1.5, side * 0.8, spec.main);
-      });
-      fillClipStroke(ctx, function () {
-        ctx.beginPath();
-        ctx.moveTo(-12.4 * u, 1.0 * u);
-        ctx.lineTo(-10.6 * u, -7.2 * u);
-        ctx.quadraticCurveTo(0, -9.6 * u, 10.6 * u, -7.2 * u);
-        ctx.lineTo(12.4 * u, 1.0 * u);
-        ctx.quadraticCurveTo(0, 3.4 * u, -12.4 * u, 1.0 * u);
-        ctx.closePath();
-      }, spec.main, function () {
-        ctx.fillStyle = spec.band;
-        for (var hr = 0; hr < 4; hr++) {
-          for (var hc = 0; hc < 6; hc++) {
-            if ((hr + hc) % 2 === 0) ctx.fillRect((-12.6 + hc * 4.2) * u, (-10 + hr * 3.6) * u, 4.2 * u, 3.6 * u);
-          }
-        }
-      }, INK, lw);
-      fe(-10.8, -7.8, 2.3, 2.3, 0, spec.accent);
-      fe(10.8, -7.8, 2.3, 2.3, 0, spec.accent);
     } else if (kind === 'paperboat') {
       ctx.fillStyle = spec.main;
       ctx.beginPath();
@@ -6378,100 +5888,6 @@ if ('serviceWorker' in navigator) {
       ctx.strokeStyle = INK;
       ctx.lineWidth = lw * 0.7;
       fe(0, -17.4, 1.9, 1.9, 0, spec.accent);
-    } else if (kind === 'ushanka') {
-      [-1, 1].forEach(function (side) {
-        fe(side * 13.4, 3.6, 4.4, 7.4, side * 0.12, spec.main);
-      });
-      fillClipStroke(ctx, function () {
-        ctx.beginPath();
-        ctx.moveTo(-12.8 * u, 1.2 * u);
-        ctx.quadraticCurveTo(-12.2 * u, -12.4 * u, 0, -12.6 * u);
-        ctx.quadraticCurveTo(12.2 * u, -12.4 * u, 12.8 * u, 1.2 * u);
-        ctx.closePath();
-      }, spec.main, function () {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-        ctx.beginPath();
-        ctx.ellipse(-4 * u, -8 * u, 6 * u, 2.4 * u, -0.3, 0, Math.PI * 2);
-        ctx.fill();
-      }, INK, lw);
-      ctx.fillStyle = spec.band;
-      for (var uf = -10; uf <= 10; uf += 4) {
-        ctx.beginPath();
-        ctx.arc(uf * u, -0.4 * u, 2.7 * u, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-      ctx.fillStyle = spec.accent;
-      drawStar5(ctx, 0, -6.6 * u, 3.4 * u, 1.5 * u);
-      ctx.fill();
-      ctx.lineWidth = lw * 0.55;
-      ctx.stroke();
-    } else if (kind === 'strawhat') {
-      fe(0, 0.9, 18.4, 4.6, 0, spec.main);
-      fillClipStroke(ctx, function () {
-        ctx.beginPath();
-        ctx.moveTo(-10.6 * u, 0.4 * u);
-        ctx.quadraticCurveTo(-10.0 * u, -11.2 * u, 0, -11.6 * u);
-        ctx.quadraticCurveTo(10.0 * u, -11.2 * u, 10.6 * u, 0.4 * u);
-        ctx.closePath();
-      }, spec.main, function () {
-        ctx.strokeStyle = 'rgba(140, 98, 40, 0.38)';
-        ctx.lineWidth = Math.max(0.8, 1.1 * u);
-        for (var sy = -10; sy <= 0; sy += 2.4) {
-          ctx.beginPath();
-          ctx.moveTo(-12 * u, sy * u);
-          ctx.lineTo(12 * u, sy * u);
-          ctx.stroke();
-        }
-      }, INK, lw);
-      ctx.fillStyle = spec.band;
-      ctx.fillRect(-10.6 * u, -3.8 * u, 21.2 * u, 3.4 * u);
-      ctx.strokeRect(-10.6 * u, -3.8 * u, 21.2 * u, 3.4 * u);
-      if (spec.wheat) {
-        ctx.strokeStyle = '#B8923A';
-        ctx.lineWidth = Math.max(1.0, 1.5 * u);
-        ctx.beginPath();
-        ctx.moveTo(8.6 * u, -3.6 * u);
-        ctx.quadraticCurveTo(10.6 * u, -9 * u, 12.4 * u, -15 * u);
-        ctx.stroke();
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = lw * 0.5;
-        ctx.fillStyle = '#E8C660';
-        [[10.2, -8.2], [11.0, -11.0], [11.8, -13.8], [8.6, -9.4]].forEach(function (g) {
-          ctx.beginPath();
-          ctx.ellipse(g[0] * u, g[1] * u, 1.4 * u, 2.2 * u, 0.4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        });
-      }
-    } else if (kind === 'fascinator') {
-      ctx.strokeStyle = spec.band;
-      ctx.lineWidth = Math.max(1.6, 2.4 * u);
-      ctx.beginPath();
-      ctx.moveTo(-10 * u, 0.8 * u);
-      ctx.quadraticCurveTo(-1 * u, -4.2 * u, 9 * u, -1.6 * u);
-      ctx.stroke();
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = lw;
-      ctx.save();
-      ctx.translate(5.4 * u, -5.4 * u);
-      ctx.rotate(-0.38);
-      fe(-3.6, -7.6, 2.4, 6.6, -0.5, spec.accent);
-      ctx.strokeStyle = spec.band;
-      ctx.lineWidth = Math.max(1.2, 1.8 * u);
-      ctx.beginPath();
-      ctx.moveTo(1 * u, -1 * u);
-      ctx.quadraticCurveTo(0, -8 * u, -6 * u, -12.4 * u);
-      ctx.stroke();
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = lw;
-      fe(0, 0, 9.4, 3.0, 0, spec.main);
-      fe(-2.6, -0.4, 2.6, 2.4, 0, spec.band);
-      ctx.fillStyle = spec.accent;
-      ctx.beginPath();
-      ctx.arc(-2.6 * u, -0.4 * u, 1.0 * u, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
     } else if (kind === 'cricket') {
       fe(-9.4, 1.8, 7.6, 2.4, 0.12, spec.band);
       fillClipStroke(ctx, function () {
@@ -6523,36 +5939,6 @@ if ('serviceWorker' in navigator) {
       ctx.strokeStyle = INK;
       ctx.lineWidth = lw * 0.8;
       fe(Math.sin(t * 6) * 0.5, -22.4, 3.6, 3.6, 0, spec.accent);
-    } else if (kind === 'acorn') {
-      ctx.fillStyle = spec.band;
-      roundRect(ctx, -1.5 * u, -16.8 * u, 3.0 * u, 4.6 * u, 1.0 * u);
-      ctx.fill();
-      ctx.stroke();
-      fillClipStroke(ctx, function () {
-        ctx.beginPath();
-        ctx.moveTo(-12.4 * u, 1.2 * u);
-        ctx.bezierCurveTo(-13.2 * u, -14 * u, 13.2 * u, -14 * u, 12.4 * u, 1.2 * u);
-        ctx.quadraticCurveTo(0, 3.6 * u, -12.4 * u, 1.2 * u);
-        ctx.closePath();
-      }, spec.main, function () {
-        ctx.strokeStyle = 'rgba(74, 46, 27, 0.36)';
-        ctx.lineWidth = Math.max(0.8, 1.1 * u);
-        for (var ac = -18; ac <= 14; ac += 4.2) {
-          ctx.beginPath();
-          ctx.moveTo(ac * u, -14 * u);
-          ctx.lineTo((ac + 12) * u, 3 * u);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(ac * u, 3 * u);
-          ctx.lineTo((ac + 12) * u, -14 * u);
-          ctx.stroke();
-        }
-        ctx.fillStyle = 'rgba(255, 244, 214, 0.3)';
-        ctx.beginPath();
-        ctx.ellipse(-4.6 * u, -8.6 * u, 4.4 * u, 2.0 * u, -0.5, 0, Math.PI * 2);
-        ctx.fill();
-      }, INK, lw);
-      fe(0, 1.2, 13.0, 2.6, 0, spec.band);
     } else if (kind === 'toadstool') {
       fe(0, 1.2, 15.8, 4.4, 0, spec.band);
       fillClipStroke(ctx, function () {
@@ -6624,45 +6010,6 @@ if ('serviceWorker' in navigator) {
       ctx.beginPath();
       ctx.ellipse(-3.4 * u, -12.2 * u, 3.2 * u, 1.4 * u, -0.6, 0, Math.PI * 2);
       ctx.fill();
-    } else if (kind === 'glengarry') {
-      fe(12.6, 6.4, 1.8, 5.4, 0.3, spec.band);
-      fe(15.0, 5.2, 1.8, 5.0, 0.6, spec.band);
-      fillClipStroke(ctx, function () {
-        ctx.beginPath();
-        ctx.moveTo(-13.4 * u, 1.4 * u);
-        ctx.quadraticCurveTo(-12.6 * u, -6 * u, -9 * u, -10.2 * u);
-        ctx.quadraticCurveTo(0, -14.6 * u, 9 * u, -10.2 * u);
-        ctx.quadraticCurveTo(12.6 * u, -6 * u, 13.4 * u, 1.4 * u);
-        ctx.quadraticCurveTo(0, 3.8 * u, -13.4 * u, 1.4 * u);
-        ctx.closePath();
-      }, spec.main, function () {
-        for (var gr = 0; gr < 2; gr++) {
-          for (var gc = 0; gc < 12; gc++) {
-            ctx.fillStyle = (gr + gc) % 2 === 0 ? spec.band : '#FFFDF5';
-            ctx.fillRect((-14 + gc * 2.4) * u, (-3.8 + gr * 2.3) * u, 2.4 * u, 2.3 * u);
-          }
-        }
-      }, INK, lw);
-      fe(0, -15.4, 2.6, 2.6, 0, spec.band);
-      fe(-8.6, -5.8, 2.2, 2.2, 0, spec.accent);
-    } else if (kind === 'cloche') {
-      fillClipStroke(ctx, function () {
-        ctx.beginPath();
-        ctx.moveTo(-13.4 * u, 3.2 * u);
-        ctx.quadraticCurveTo(-14.0 * u, -13 * u, 0, -13.4 * u);
-        ctx.quadraticCurveTo(14.0 * u, -13 * u, 13.4 * u, 3.2 * u);
-        ctx.quadraticCurveTo(0, 5.4 * u, -13.4 * u, 3.2 * u);
-        ctx.closePath();
-      }, spec.main, function () {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
-        ctx.beginPath();
-        ctx.ellipse(-5 * u, -8 * u, 5.4 * u, 2.4 * u, -0.4, 0, Math.PI * 2);
-        ctx.fill();
-      }, INK, lw);
-      fe(0, 3.0, 14.6, 2.4, 0, spec.band);
-      fe(8.4, -2.6, 3.4, 2.0, -0.4, spec.band);
-      fe(12.8, -1.6, 3.2, 2.0, 0.5, spec.band);
-      fe(10.6, -2.2, 1.5, 1.5, 0, spec.accent);
     } else if (kind === 'tiara') {
       var tg = ctx.createLinearGradient(-12 * u, -12 * u, 12 * u, 0);
       tg.addColorStop(0, spec.main);
@@ -6743,6 +6090,7 @@ if ('serviceWorker' in navigator) {
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
         if (paint === drawHatShape) fab.hatOver(ctx, id, u, time, HAT_SPECS[id]);
+        else if (paint === dressKwobble) kwobbleFabric(ctx, fab, id, u, time);
         else fab.outfit(ctx, id, u, time);
         ctx.restore();
         return;
@@ -6937,68 +6285,35 @@ if ('serviceWorker' in navigator) {
   }
 
   // ─────────────────────────────────────────────────────────────
-  // 2. POBBLE (Red Panda — Option 2 Fluffy Tuft + Parachute Tail!)
+  // 2. POBBLE (Red Panda — Option 2 Fluffy Tuft + Berry Rocket tail!)
   // ─────────────────────────────────────────────────────────────
-  function drawRedPandaTail(ctx, u, time, glideActive) {
+  // rocket runs 0 to 1: the tail swings down underneath and burns blueberry-blue
+  function drawRedPandaTail(ctx, u, time, rocket) {
     var rust = '#D85C32';
     var cream = '#FBE4C8';
     var espresso = '#3D241B';
     var lw = Math.max(1.0, PALETTES.tuft.outline * 0.88 * u);
-    var wag = Math.sin(time * (glideActive ? 10 : 4.5)) * (glideActive ? 0.06 : 0.14);
-
-    if (glideActive) {
-      ctx.save();
-      ctx.translate(0, -24 * u);
-      ctx.rotate(wag * 0.5);
-      ctx.strokeStyle = 'rgba(255, 248, 228, 0.82)';
-      ctx.lineWidth = Math.max(1.0, 1.8 * u);
-      ctx.lineCap = 'round';
-      [-23, 0, 23].forEach(function (wx, idx) {
-        var wy = -28 * u + ((time * 36 + idx * 11) % 16) * u;
-        ctx.beginPath();
-        ctx.moveTo(wx * u, wy);
-        ctx.lineTo(wx * u, wy + 7 * u);
-        ctx.stroke();
-      });
-
-      function traceParachute() {
-        ctx.beginPath();
-        ctx.moveTo(-29 * u, -24 * u);
-        ctx.bezierCurveTo(-27 * u, -50 * u, 27 * u, -50 * u, 29 * u, -24 * u);
-        ctx.quadraticCurveTo(15 * u, -17 * u, 0, -22 * u);
-        ctx.quadraticCurveTo(-15 * u, -17 * u, -29 * u, -24 * u);
-        ctx.closePath();
-      }
-      fillClipStroke(ctx, traceParachute, rust, function () {
-        ctx.fillStyle = cream;
-        ctx.fillRect(-19 * u, -52 * u, 6.0 * u, 36 * u);
-        ctx.fillRect(-3.5 * u, -52 * u, 7.0 * u, 36 * u);
-        ctx.fillRect(12.5 * u, -52 * u, 6.0 * u, 36 * u);
-        ctx.fillStyle = espresso;
-        ctx.beginPath();
-        ctx.arc(-28 * u, -24 * u, 5.8 * u, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(28 * u, -24 * u, 5.8 * u, 0, Math.PI * 2);
-        ctx.fill();
-      }, INK, lw);
-
-      ctx.fillStyle = rust;
-      ctx.beginPath();
-      ctx.moveTo(2 * u, 8 * u);
-      ctx.quadraticCurveTo(11 * u, -7 * u, 4 * u, -22 * u);
-      ctx.lineTo(-4 * u, -22 * u);
-      ctx.quadraticCurveTo(2 * u, -7 * u, -2 * u, 8 * u);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-      return;
-    }
+    var wag = Math.sin(time * (4.5 + rocket * 18)) * (0.14 - rocket * 0.06);
 
     ctx.save();
-    ctx.translate(9 * u, -10 * u);
-    ctx.rotate(-0.22 + wag);
+    ctx.translate((9 - rocket * 9) * u, (-10 + rocket * 5) * u);
+    ctx.rotate(-0.22 + rocket * 3.1 + wag);
+    if (rocket > 0) {
+      var burn = rocket * (1 + Math.sin(time * 47) * 0.16 + Math.sin(time * 31) * 0.1);
+      ctx.strokeStyle = '#33429B';
+      ctx.lineWidth = lw * 0.8;
+      [['#5B6FE0', 7.6, 32], ['#9BB2FF', 5.0, 23], ['#FFFFFF', 2.6, 14]].forEach(function (f, i) {
+        var tip = -26 - f[2] * burn;
+        ctx.fillStyle = f[0];
+        ctx.beginPath();
+        ctx.moveTo(7 * u, -26 * u);
+        ctx.bezierCurveTo((7 - f[1] * 1.7) * u, -29 * u, (8 - f[1] * 0.8) * u, (tip * 0.6 - 12) * u, 9.5 * u, tip * u);
+        ctx.bezierCurveTo((8 + f[1] * 0.8) * u, (tip * 0.6 - 12) * u, (7 + f[1] * 1.7) * u, -29 * u, 7 * u, -26 * u);
+        ctx.closePath();
+        ctx.fill();
+        if (!i) ctx.stroke();
+      });
+    }
     function traceStdTail() {
       ctx.beginPath();
       ctx.moveTo(0, 2 * u);
@@ -7020,19 +6335,19 @@ if ('serviceWorker' in navigator) {
     ctx.restore();
   }
 
-  function drawRedPanda(ctx, u, time, vy, glideActive, outfitId) {
+  function drawRedPanda(ctx, u, time, vy, rocket, outfitId) {
     var style = 'tuft';
     var lw = Math.max(0.95, PALETTES.tuft.outline * 0.88 * u);
     var rust = '#D85C32';
     var cream = '#FBE4C8';
     var espresso = '#3D241B';
-    var blink = asleep || (!glideActive && Math.sin(time * 0.9 + 1.2) > 0.985);
+    var blink = asleep || (!rocket && Math.sin(time * 0.9 + 1.2) > 0.985);
 
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
-    drawRedPandaTail(ctx, u, time, glideActive);
+    drawRedPandaTail(ctx, u, time, rocket);
 
     [-6.5, 6.5].forEach(function (fx) {
       ctx.fillStyle = espresso;
@@ -7054,11 +6369,11 @@ if ('serviceWorker' in navigator) {
       ctx.fill();
     }, INK, lw);
 
-    var armAngle = glideActive ? 0.95 : (vy < -60 ? 0.7 : 0.5);
+    var armAngle = (vy < -60 ? 0.7 : 0.5) * (1 - rocket) - rocket * 0.75;
     [-10.5, 10.5].forEach(function (ax) {
       ctx.fillStyle = espresso;
       ctx.beginPath();
-      ctx.ellipse(ax * u, -13 * u, 3.5 * u, 4.6 * u, ax < 0 ? armAngle : -armAngle, 0, Math.PI * 2);
+      ctx.ellipse(ax * (1 + rocket * 0.32) * u, (-13 - rocket * 3) * u, 3.5 * u, (4.6 + rocket * 1.6) * u, ax < 0 ? armAngle : -armAngle, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     });
@@ -7272,6 +6587,347 @@ if ('serviceWorker' in navigator) {
   // ─────────────────────────────────────────────────────────────
   // 4. KWOBBLE (Kiwi Bird — Option 1 Plushie, faces left locally)
   // ─────────────────────────────────────────────────────────────
+  // Kwobble is one round ball seen from an angle, so nothing cut for a waist and shoulders fits.
+  // His clothes are cut to his own outline instead: a neckline that dips under the cheeks and
+  // climbs at the back, sides that follow the belly, and sleeves for his little wings.
+  // Everything here is measured from his feet, in the same units as drawKiwi.
+  var NECK = [[-13.7, -15.6], [-0.5, -10.6], [15.3, -20.6]];
+
+  // A point along the neckline, front (0) to back (1), and the way it leans there
+  function neckAt(q) {
+    var p = 1 - q;
+    var tx = 2 * p * (NECK[1][0] - NECK[0][0]) + 2 * q * (NECK[2][0] - NECK[1][0]);
+    var ty = 2 * p * (NECK[1][1] - NECK[0][1]) + 2 * q * (NECK[2][1] - NECK[1][1]);
+    return {
+      x: p * p * NECK[0][0] + 2 * p * q * NECK[1][0] + q * q * NECK[2][0],
+      y: p * p * NECK[0][1] + 2 * p * q * NECK[1][1] + q * q * NECK[2][1],
+      a: Math.atan2(ty, tx)
+    };
+  }
+
+  // `up` lifts the hem to show some belly, `flare` swings it out, `drop` starts below the collar
+  function traceKwobbleCut(ctx, u, up, flare, drop) {
+    drop = drop || 0;
+    ctx.beginPath();
+    ctx.moveTo(NECK[0][0] * u, (NECK[0][1] + drop) * u);
+    ctx.quadraticCurveTo(NECK[1][0] * u, (NECK[1][1] + drop) * u, NECK[2][0] * u, (NECK[2][1] + drop) * u);
+    ctx.bezierCurveTo(17.2 * u, -14.5 * u, (16.5 + flare) * u, (-10 - up) * u, (14.2 + flare * 1.5) * u, (-6.2 - up * 1.25) * u);
+    ctx.quadraticCurveTo(1 * u, (-0.6 - up) * u, (-11.4 - flare * 1.3) * u, (-6.0 - up * 1.1) * u);
+    ctx.bezierCurveTo((-13.6 - flare) * u, (-8.4 - up) * u, -14.6 * u, -11.5 * u, NECK[0][0] * u, (NECK[0][1] + drop) * u);
+    ctx.closePath();
+  }
+
+  // A strip running round him level with the neckline, `down` units lower: collars, belts, hems
+  function kwobbleBand(ctx, u, down, w, color, ink, belly) {
+    ctx.lineCap = 'butt';
+    [[w + ink * 2, INK], [w, color]].forEach(function (l, i) {
+      if (!i && !ink) return;
+      ctx.strokeStyle = l[1];
+      ctx.lineWidth = l[0] * u;
+      ctx.beginPath();
+      ctx.moveTo((NECK[0][0] - 1.5) * u, (NECK[0][1] + down - 0.6) * u);
+      ctx.quadraticCurveTo(NECK[1][0] * u, (NECK[1][1] + down + (belly || 0)) * u, (NECK[2][0] + 1.5) * u, (NECK[2][1] + down * 1.25 - 0.9) * u);
+      ctx.stroke();
+    });
+    ctx.lineCap = 'round';
+  }
+
+  // A collar sits on the cloth, so its ends are rounded off at his sides
+  function kwobbleCollar(ctx, u, w, color, lw) {
+    ctx.lineCap = 'round';
+    [[w * u + lw * 2, INK], [w * u, color]].forEach(function (l) {
+      ctx.strokeStyle = l[1];
+      ctx.lineWidth = l[0];
+      ctx.beginPath();
+      ctx.moveTo((NECK[0][0] + 0.7) * u, (NECK[0][1] + 0.4) * u);
+      ctx.quadraticCurveTo(NECK[1][0] * u, NECK[1][1] * u, (NECK[2][0] - 0.7) * u, (NECK[2][1] + 0.5) * u);
+      ctx.stroke();
+    });
+  }
+
+  // His stubby wing: bare (null cuff) or in a sleeve
+  function kwobbleWing(ctx, u, color, cuff, lw) {
+    ctx.save();
+    ctx.translate(9.2 * u, -11.6 * u);
+    ctx.rotate(0.55);
+    ctx.scale(0.9, 0.9);
+    fillClipStroke(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-4.4 * u, -1.6 * u);
+      ctx.bezierCurveTo(-2.4 * u, -4.4 * u, 4.6 * u, -3.8 * u, 6.2 * u, 0.2 * u);
+      ctx.bezierCurveTo(4.4 * u, 3.6 * u, -2.6 * u, 3.6 * u, -4.4 * u, -1.6 * u);
+      ctx.closePath();
+    }, color, function () {
+      if (!cuff) return;
+      ctx.fillStyle = cuff;
+      ctx.fillRect(3.0 * u, -5 * u, 5 * u, 10 * u);
+    }, INK, lw);
+    ctx.restore();
+  }
+
+  // The front edge of a coat, bowed out by his tummy; dots are buttons, 0 (top) to 1 (hem)
+  function kwobbleFront(ctx, u, color, w, buttons, size, fill, lw) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w * u;
+    ctx.beginPath();
+    ctx.moveTo(-2.6 * u, -13 * u);
+    ctx.quadraticCurveTo(-5.4 * u, -8 * u, -3.0 * u, -2 * u);
+    ctx.stroke();
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = lw * 0.62;
+    buttons.forEach(function (q) {
+      var p = 1 - q;
+      ctx.beginPath();
+      ctx.arc((p * p * -2.6 + 2 * p * q * -5.4 + q * q * -3.0) * u, (p * p * -13 + 2 * p * q * -8 + q * q * -2) * u, size * u, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  // [how much belly shows, how far the hem swings out]
+  var KWOBBLE_CUTS = { slicker: [-0.4, 1.0], vest: [1.2, 0], tunic: [-0.2, 0.6], jersey: [0.9, 0], cloak: [-0.4, 1.4], robe: [-0.4, 1.4] };
+
+  function dressKwobble(ctx, id, u, time) {
+    var spec = OUTFIT_SPECS[id];
+    if (!spec) return;
+    var kind = spec.kind;
+    var lw = Math.max(0.9, 1.4 * u);
+    var cut = KWOBBLE_CUTS[kind];
+
+    function cloth(inside) {
+      fillClipStroke(ctx, function () { traceKwobbleCut(ctx, u, cut[0], cut[1]); }, spec.main, function () {
+        if (inside) inside();
+        // turned away from the light at the back, like the rest of him
+        ctx.fillStyle = 'rgba(74, 46, 27, 0.13)';
+        ctx.beginPath();
+        ctx.moveTo(18 * u, -21 * u);
+        ctx.quadraticCurveTo(8.6 * u, -10 * u, 10 * u, 0);
+        ctx.lineTo(18 * u, 0);
+        ctx.closePath();
+        ctx.fill();
+      }, INK, lw);
+    }
+
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    if (kind === 'slicker') {
+      cloth(function () {
+        ctx.fillStyle = spec.accent;
+        ctx.beginPath();
+        ctx.ellipse(-9.4 * u, -9.6 * u, 1.5 * u, 3.2 * u, 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        kwobbleBand(ctx, u, 9.6, 1.7, spec.accent, 0, 0.6);
+        kwobbleFront(ctx, u, spec.trim, 1.0, [0.33, 0.7], 1.15, '#7A4A1E', lw);
+      });
+      kwobbleWing(ctx, u, spec.main, spec.trim, lw * 0.9);
+      kwobbleCollar(ctx, u, 1.9, spec.trim, lw * 0.75);
+    } else if (kind === 'gingham') {
+      // an apron: ties run round to a bow at the back, over a frilled skirt
+      kwobbleApron(ctx, u, spec, lw);
+    } else if (kind === 'petalcollar') {
+      // a ruff of sunflower petals, back row first
+      [['#DE9318', 9.4, 0], [spec.main, 8.0, 0.5]].forEach(function (row, back) {
+        for (var i = 0; i < (back ? 8 : 9); i++) {
+          var n = neckAt((i + row[2]) / 8);
+          ctx.save();
+          ctx.translate(n.x * u, n.y * u);
+          ctx.rotate((1 - n.x) * 0.045);
+          ctx.fillStyle = row[0];
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = lw * 0.62;
+          ctx.beginPath();
+          ctx.moveTo(-1.6 * u, 0);
+          ctx.bezierCurveTo(-3.3 * u, row[1] * 0.4 * u, -2.0 * u, row[1] * 0.86 * u, 0, row[1] * u);
+          ctx.bezierCurveTo(2.0 * u, row[1] * 0.86 * u, 3.3 * u, row[1] * 0.4 * u, 1.6 * u, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          if (back) {
+            ctx.strokeStyle = 'rgba(122, 74, 30, 0.4)';
+            ctx.lineWidth = 0.6 * u;
+            ctx.beginPath();
+            ctx.moveTo(0, 1.6 * u);
+            ctx.lineTo(0, 5.2 * u);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      });
+      kwobbleCollar(ctx, u, 1.7, spec.trim, lw * 0.7);
+      ctx.fillStyle = '#C98A3A';
+      for (var d = 1; d < 10; d++) {
+        var at = neckAt(d / 10);
+        ctx.beginPath();
+        ctx.arc(at.x * u, at.y * u, 0.5 * u, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (kind === 'collar') {
+      // harlequin points, each with a bell
+      var points = 5;
+      for (var j = points - 1; j >= 0; j--) {
+        var l = neckAt(j / points);
+        var m = neckAt((j + 0.5) / points);
+        var rt = neckAt((j + 1) / points);
+        var tipX = m.x - Math.sin(m.a) * 3 + (m.x - 1) * 0.05;
+        var tipY = m.y + 8.2;
+        ctx.fillStyle = [spec.main, spec.trim, '#3E9C8F'][j % 3];
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = lw * 0.72;
+        ctx.beginPath();
+        ctx.moveTo(l.x * u, l.y * u);
+        ctx.lineTo(tipX * u, tipY * u);
+        ctx.lineTo(rt.x * u, rt.y * u);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = spec.accent;
+        ctx.lineWidth = lw * 0.7;
+        ctx.beginPath();
+        ctx.arc(tipX * u, tipY * u, 1.35 * u, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      kwobbleCollar(ctx, u, 1.5, spec.accent, lw * 0.72);
+    } else if (kind === 'vest') {
+      cloth(function () {
+        kwobbleFront(ctx, u, spec.trim, 1.3, [], 0, spec.trim, lw);
+      });
+      // his own wing through the armhole, a flap pocket and a brass compass
+      kwobbleWing(ctx, u, '#8B5A38', null, lw * 0.9);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = lw * 0.6;
+      ctx.fillStyle = '#C9B07C';
+      roundRect(ctx, -1.6 * u, -9.4 * u, 5.0 * u, 3.6 * u, 0.7 * u);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = spec.trim;
+      ctx.fillRect(-1.6 * u, -9.4 * u, 5.0 * u, 1.2 * u);
+      ctx.fillStyle = spec.accent;
+      ctx.beginPath();
+      ctx.arc(-8.6 * u, -9.4 * u, 1.6 * u, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      kwobbleCollar(ctx, u, 1.4, spec.trim, lw * 0.72);
+    } else if (kind === 'tunic') {
+      cloth(function () {
+        ctx.strokeStyle = 'rgba(107, 70, 32, 0.34)';
+        ctx.lineWidth = 0.7 * u;
+        for (var row = 0; row < 6; row++) {
+          for (var c = 0; c < 9; c++) {
+            ctx.beginPath();
+            for (var k = 0; k < 6; k++) ctx.lineTo((-14 + c * 3.8 + (row % 2) * 1.9 + Math.cos(k * Math.PI / 3 + Math.PI / 6) * 2.15) * u, (-19 + row * 3.3 + Math.sin(k * Math.PI / 3 + Math.PI / 6) * 2.15) * u);
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+        kwobbleBand(ctx, u, 7.0, 1.5, spec.trim, 0.45, 0.6);
+      });
+      ctx.fillStyle = spec.accent;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = lw * 0.75;
+      roundRect(ctx, -5.2 * u, -7.7 * u, 3.6 * u, 3.0 * u, 0.9 * u);
+      ctx.fill();
+      ctx.stroke();
+      kwobbleWing(ctx, u, spec.main, spec.trim, lw * 0.9);
+      kwobbleCollar(ctx, u, 1.4, spec.accent, lw * 0.72);
+    } else if (kind === 'jersey') {
+      cloth(function () { kwobbleBand(ctx, u, 8.2, 1.5, spec.trim, 0, 0.6); });
+      kwobbleWing(ctx, u, spec.main, spec.trim, lw * 0.9);
+      kwobbleCollar(ctx, u, 1.7, spec.trim, lw * 0.72);
+    } else if (kind === 'cloak' || kind === 'robe') {
+      cloth(function () { kwobbleBand(ctx, u, 9.8, 2.6, spec.trim, 0.5, 0.8); });
+      kwobbleCollar(ctx, u, 2.0, spec.trim, lw * 0.75);
+    }
+    if (window.BAF.Fabtastic && window.BAF.Fabtastic.is(id) && !baseOnly) kwobbleFabric(ctx, window.BAF.Fabtastic, id, u, time);
+    ctx.restore();
+  }
+
+  function kwobbleApron(ctx, u, spec, lw) {
+    // bow at the back
+    ctx.fillStyle = spec.main;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = lw * 0.8;
+    [[17.6, -15.2, -0.5], [17.9, -11.0, 0.45]].forEach(function (b) {
+      ctx.save();
+      ctx.translate(b[0] * u, b[1] * u);
+      ctx.rotate(b[2]);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 3.4 * u, 1.9 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+    // ties, kept to his outline
+    ctx.save();
+    traceKwobbleCut(ctx, u, 0, 0);
+    ctx.clip();
+    kwobbleBand(ctx, u, 4.6, 1.7, spec.main, 0.6, 1.2);
+    ctx.restore();
+    ctx.fillStyle = spec.main;
+    ctx.beginPath();
+    ctx.arc(15.0 * u, -13.0 * u, 1.7 * u, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    function tracePinny() {
+      var a = neckAt(0.1);
+      var b = neckAt(0.62);
+      ctx.beginPath();
+      ctx.moveTo(a.x * u, a.y * u);
+      ctx.quadraticCurveTo(-2.4 * u, -11.0 * u, b.x * u, b.y * u);
+      ctx.quadraticCurveTo(5.6 * u, -10.6 * u, 9.4 * u, -8.6 * u);
+      ctx.quadraticCurveTo(10.6 * u, -6.0 * u, 9.2 * u, -4.4 * u);
+      for (var i = 0; i < 5; i++) ctx.quadraticCurveTo((7.0 - i * 4.3) * u, (-0.6 - (i === 4 ? 1.7 : 0) - (i === 3 ? 0.5 : 0)) * u, (4.9 - i * 4.3) * u, (-3.2 - i * 0.55) * u);
+      ctx.bezierCurveTo(-14.4 * u, -7.6 * u, -14.2 * u, -11.6 * u, a.x * u, a.y * u);
+      ctx.closePath();
+    }
+    fillClipStroke(ctx, tracePinny, spec.trim, function () {
+      ctx.fillStyle = 'rgba(217, 75, 67, 0.5)';
+      for (var gx = -15; gx <= 12; gx += 3.4) {
+        ctx.beginPath();
+        ctx.moveTo(gx * u, -17 * u);
+        ctx.quadraticCurveTo((gx + (gx + 2) * 0.16) * u, -9 * u, gx * u, 1 * u);
+        ctx.lineTo((gx + 1.7) * u, 1 * u);
+        ctx.quadraticCurveTo((gx + 1.7 + (gx + 3.7) * 0.16) * u, -9 * u, (gx + 1.7) * u, -17 * u);
+        ctx.closePath();
+        ctx.fill();
+      }
+      for (var gy = -2; gy <= 11; gy += 3.4) kwobbleBand(ctx, u, gy, 1.7, 'rgba(217, 75, 67, 0.5)', 0, 0.8);
+    }, INK, lw);
+    ctx.fillStyle = spec.main;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = lw * 0.7;
+    ctx.beginPath();
+    ctx.moveTo(-6.4 * u, -8.4 * u);
+    ctx.quadraticCurveTo(-3.0 * u, -7.6 * u, 0.4 * u, -8.4 * u);
+    ctx.quadraticCurveTo(0.6 * u, -4.4 * u, -3.0 * u, -4.2 * u);
+    ctx.quadraticCurveTo(-6.6 * u, -4.4 * u, -6.4 * u, -8.4 * u);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = spec.accent;
+    ctx.beginPath();
+    ctx.arc(-3.0 * u, -6.2 * u, 1.05 * u, 0, Math.PI * 2);
+    ctx.fill();
+    kwobbleCollar(ctx, u, 1.0, spec.main, lw * 0.68);
+  }
+
+  // The live shimmer of a Fabtastic outfit, cut to the same shape
+  function kwobbleFabric(ctx, fab, id, u, time) {
+    var cut = KWOBBLE_CUTS[OUTFIT_SPECS[id].kind];
+    ctx.save();
+    ctx.translate(0, -9.2 * u);
+    fab.outfit(ctx, id, u, time, function () {
+      ctx.save();
+      ctx.translate(0, 9.2 * u);
+      traceKwobbleCut(ctx, u, cut[0], cut[1], 1.5);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
   function drawKiwi(ctx, u, time, vy, outfitId) {
     var style = 'plush';
     var lw = Math.max(0.95, PALETTES.plush.outline * 0.88 * u);
@@ -7338,14 +6994,15 @@ if ('serviceWorker' in navigator) {
 
     if (outfitId && outfitId !== 'none') {
       ctx.save();
-      ctx.translate(FORM_METRICS.kiwi.outfitX * u, (FORM_METRICS.kiwi.outfitY * u) + hopBob);
-      drawWorn(ctx, drawOutfitShape, outfitId, u * FORM_METRICS.kiwi.outfitScale, time, 0);
+      ctx.translate(0, hopBob);
+      drawWorn(ctx, dressKwobble, outfitId, u, time, 0);
       ctx.restore();
     }
 
     ctx.strokeStyle = INK;
     ctx.lineWidth = Math.max(0.9, 1.3 * u);
-    [[-3, -32, -5.5, -34.5], [2, -32.2, 2.8, -35.0], [11, -27.5, 13.8, -28.8], [15.2, -16, 17.8, -15.6]].forEach(function (t0) {
+    [[-3, -32, -5.5, -34.5], [2, -32.2, 2.8, -35.0], [11, -27.5, 13.8, -28.8], [15.2, -16, 17.8, -15.6]].forEach(function (t0, i) {
+      if (i === 3 && outfitId && outfitId !== 'none') return;   // tucked into his clothes
       ctx.beginPath();
       ctx.moveTo(t0[0] * u, t0[1] * u + hopBob);
       ctx.lineTo(t0[2] * u, t0[3] * u + hopBob);
@@ -7575,7 +7232,7 @@ if ('serviceWorker' in navigator) {
     var facing = opts.facing === -1 ? -1 : 1;
     var time = opts.time || 0;
     var invincibleTimer = opts.invincibleTimer || 0;
-    var glideActive = !!opts.glideActive;
+    var rocket = Math.max(0, Math.min(1, opts.rocket || 0));
     var scale = typeof opts.scale === 'number' && opts.scale > 0 ? opts.scale : 1;
     asleep = !!opts.asleep;
 
@@ -7621,7 +7278,7 @@ if ('serviceWorker' in navigator) {
     ctx.scale(flipX, 1);
 
     if (formId === 'bear') drawBear(ctx, u, time, vy, outfitId);
-    else if (formId === 'redpanda') drawRedPanda(ctx, u, time, vy, glideActive, outfitId);
+    else if (formId === 'redpanda') drawRedPanda(ctx, u, time, vy, rocket, outfitId);
     else if (formId === 'pigeon') drawPigeon(ctx, u, time, vy, outfitId);
     else if (formId === 'kiwi') drawKiwi(ctx, u, time, vy, outfitId);
     else if (formId === 'deer') drawDeer(ctx, u, time, vy, outfitId);
@@ -7680,9 +7337,8 @@ if ('serviceWorker' in navigator) {
     var spec = HAT_SPECS[hatId];
     var yOffset = 6.5;
     if (spec.kind === 'tophat' || spec.kind === 'bearskin' || spec.kind === 'wizard' || spec.kind === 'jester' || spec.kind === 'partyhat') yOffset = 11.2;
-    else if (spec.kind === 'bobble' || spec.kind === 'paperboat' || spec.kind === 'mapleleaf' || spec.kind === 'acorn') yOffset = 9.0;
+    else if (spec.kind === 'bobble' || spec.kind === 'paperboat' || spec.kind === 'mapleleaf') yOffset = 9.0;
     else if (spec.kind === 'sunflower') yOffset = 6.0;
-    else if (spec.kind === 'hanky' || spec.kind === 'fascinator' || spec.kind === 'cloche' || spec.kind === 'glengarry') yOffset = 4.6;
     else if (spec.kind === 'bobby' || spec.kind === 'chef' || spec.kind === 'shogun') yOffset = 9.8;
     else if (spec.kind === 'crown' || spec.kind === 'ferncrown' || spec.kind === 'tiara') yOffset = 7.8;
     else if (spec.kind === 'wreath' || spec.kind === 'bellband' || spec.kind === 'headband') yOffset = 2.6;
@@ -8201,7 +7857,6 @@ if ('serviceWorker' in navigator) {
       facing: 1,
       time: 0.5,
       invincibleTimer: 0,
-      glideActive: false,
       scale: 2.02 * u
     });
 
@@ -9432,13 +9087,14 @@ if ('serviceWorker' in navigator) {
     }
   };
 
-  function outfit(ctx, id, u, t) {
+  // `trace` outlines the garment, for anyone the usual cut doesn't fit (Kwobble)
+  function outfit(ctx, id, u, t, trace) {
     var T = theme(id);
     if (!T) return;
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.save();
-    traceTorso(ctx, u);
+    (trace || traceTorso)(ctx, u);
     ctx.clip();
     clipped = true;
     WEAVE[T.weave](ctx, T, u, t);
@@ -9452,7 +9108,7 @@ if ('serviceWorker' in navigator) {
     ctx.fill();
     ctx.restore();
     if (T.weave === 'galaxy' || T.weave === 'aurora' || T.weave === 'sunrays' || T.weave === 'lamellar') {
-      traceTorso(ctx, u);
+      (trace || traceTorso)(ctx, u);
       ctx.strokeStyle = INK;
       ctx.lineWidth = Math.max(1, 1.85 * u);
       ctx.stroke();
@@ -9477,9 +9133,10 @@ if ('serviceWorker' in navigator) {
     ctx.fillStyle = '#F6C945';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.1 * u;
-    var claspY = isKiwi ? -2.2 : -5.4;
-    ctx.beginPath(); ctx.arc(0, claspY * u, 3.4 * u, 0, TAU); ctx.fill(); ctx.stroke();
-    gem(ctx, 0, claspY * u, 2.05 * u, T.gem, t, 0.1);
+    var claspX = trace ? -2.4 : 0;
+    var claspY = trace ? -3.2 : (isKiwi ? -2.2 : -5.4);
+    ctx.beginPath(); ctx.arc(claspX * u, claspY * u, (trace ? 2.8 : 3.4) * u, 0, TAU); ctx.fill(); ctx.stroke();
+    gem(ctx, claspX * u, claspY * u, (trace ? 1.7 : 2.05) * u, T.gem, t, 0.1);
     ctx.restore();
   }
 
@@ -16432,7 +16089,7 @@ window.BAF = window.BAF || {};
   // Safe fallback definitions if accessed before characters.js loads
   var FALLBACK_FORMS = {
     bear:     { id: 'bear',     name: 'Bob',       banner: null,                  duration: 0,    style: 'tuft',  skillTitle: 'Fluffy Cub', skillDesc: 'Bounce up platforms, bonk enemies from above, and gather blueberries!' },
-    redpanda: { id: 'redpanda', name: 'Pobble',    banner: 'Pobble Activated',    duration: 10.0, style: 'tuft',  skillTitle: 'Tail Parachute & Berry Magnet', skillDesc: 'Fanned striped tail dramatically slows your descent, pulls nearby blueberries in, and blocks 1 enemy hit!' },
+    redpanda: { id: 'redpanda', name: 'Pobble',    banner: 'Pobble Activated',    duration: 10.0, style: 'tuft',  skillTitle: 'Berry Rocket', skillDesc: 'Every blueberry shoots Pobble upwards, faster for each one in a row! Pulls nearby blueberries in, and blocks 1 enemy hit!' },
     pigeon:   { id: 'pigeon',   name: 'Pigeozzle', banner: 'Pigeozzle Activated', duration: 6.0,  style: 'plush', skillTitle: 'Skyward Wing Surge', skillDesc: 'Flies straight up invincibly, blasting enemies out of the way and leaving a safe landing ledge!' },
     kiwi:     { id: 'kiwi',     name: 'Kwobble',   banner: 'Kwobble Activated',   duration: 10.0, style: 'plush', skillTitle: '3x Golden Forage & Rescue Hop', skillDesc: 'Zippy agile hops, turns blueberries into 3x Golden Berries, grants 1 bottom Rescue Hop, and blocks 1 hit!' },
     deer:     { id: 'deer',     name: 'Deer',      banner: 'Deer Activated',      duration: 10.0, style: 'plush', skillTitle: '2.2x Mega-Bound & Antler Ram', skillDesc: 'Leaps 2.2x higher and velvet antlers smash bees, owls, and storm clouds safely from ANY direction!' }
@@ -16552,13 +16209,13 @@ window.BAF = window.BAF || {};
     ],
     redpanda: [
       STAY,
-      { text: 'Pulls in blueberries from further away', pull: 190 },
+      { text: 'Pulls in blueberries from further away', pull: 140 },
       STAY,
       { text: 'Takes 2 knocks before leaving, not 1', knocks: 2 },
       STAY,
-      { text: 'Pulls in blueberries from even further', pull: 235 },
+      { text: 'Pulls in blueberries from even further', pull: 175 },
       STAY,
-      { text: 'Stays 2 seconds longer', time: 2 },
+      { text: 'Every blueberry shoots Pobble even higher', rocket: 1.08 },
       { text: 'Every blueberry counts as 2', berry: 2 }
     ],
     pigeon: [
@@ -16597,7 +16254,7 @@ window.BAF = window.BAF || {};
   };
   // Everyone at Level 1. time and hearts add up from level to level; the rest are replaced.
   var LEVEL_ONE = { time: 0, pull: 0, knocks: 1, foe: 3, berry: 1, saves: 0, fly: 1, leap: 1, hearts: 0, bubbles: 1, safe: 1.2 };
-  var LEVEL_ONE_OWN = { redpanda: { pull: 150 }, pigeon: { foe: 2 }, kiwi: { berry: 3, saves: 1 } };
+  var LEVEL_ONE_OWN = { redpanda: { pull: 105, rocket: 1 }, pigeon: { foe: 2 }, kiwi: { berry: 3, saves: 1 } };
 
   // XP needed for each level, lowest first: [0, 10, 35, ... every piece in the room]
   var xpSteps = {};
@@ -16712,12 +16369,12 @@ window.BAF = window.BAF || {};
     return max !== undefined && n > max ? max : n;
   }
 
-  function sanitizeStats(src, save) {
+  function sanitizeStats(src, save, gone) {
     var out = {};
     for (var i = 0; i < STAT_KEYS.length; i++) out[STAT_KEYS[i]] = whole(src && src[STAT_KEYS[i]]);
     if (!src || typeof src !== 'object') {
       // Saves from before stats existed: start from what the save proves, never from guesses
-      var boxes = 0;
+      var boxes = gone;
       ['hat', 'outfit'].forEach(function (slot) {
         var unlocked = slot === 'hat' ? save.unlockedHats : save.unlockedOutfits;
         var fabrics = slot === 'hat' ? save.hatFabrics : save.outfitFabrics;
@@ -16756,14 +16413,38 @@ window.BAF = window.BAF || {};
     return out;
   }
 
+  // How many hats and outfits this save has that have since been retired (version 6.3 thinned out
+  // the Cool ones, all numbered 6 or below)
+  var RETIRED_ID = /_[1-6]$/;
+  function countRetired(o) {
+    var n = 0;
+    [['hat', o.unlockedHats], ['outfit', o.unlockedOutfits]].forEach(function (pair) {
+      FORM_IDS.forEach(function (fid) {
+        var list = pair[1] && pair[1][fid];
+        if (!Array.isArray(list) || !hasWardrobe()) return;
+        list.forEach(function (id, i) {
+          if (list.indexOf(id) === i && RETIRED_ID.test(id) && id.indexOf(fid + '_' + pair[0] + '_') === 0 && !isValidItemId(pair[0], fid, id)) n++;
+        });
+      });
+    });
+    return n;
+  }
+
   function sanitizeSave(obj) {
     var save = sanitizeCore(obj);
     var o = obj || {};
-    save.stats = sanitizeStats(o.stats, save);
+    var gone = countRetired(o);
+    save.stats = sanitizeStats(o.stats, save, gone);
     save.extraLives = whole(o.extraLives, MAX_LIVES - BASE_LIVES);   // hearts bought before levels existed
     save.decorOwned = sanitizeDecor(o.decorOwned);
     save.decorPlaced = sanitizeDecor(o.decorPlaced, save.decorOwned);
     save.dev = o.dev === true;
+    // Developer mode can nudge an animal's XP up or down without touching its furniture
+    save.devXp = {};
+    if (save.dev && o.devXp) FORM_IDS.forEach(function (f) {
+      var by = Math.round(Number(o.devXp[f]) || 0);
+      if (by) save.devXp[f] = Math.max(-9999, Math.min(9999, by));
+    });
     save.welcome = whole(o.welcome, 2);   // 0 = none due, 1 = present waiting, 2 = opened
     save.starter = o.starter === true;     // a new player's starting berries have been handed over
     save.introDone = o.introDone === true;   // the "tutorial or skip" card has been dealt with
@@ -16780,6 +16461,11 @@ window.BAF = window.BAF || {};
       save.stats.spent = Math.max(0, save.stats.spent - back);
       save.refund += back;
     }
+
+    // Retired clothes are swapped for the price of a box each. They're gone from the save after
+    // this, so it only happens once.
+    save.retired = whole(o.retired) + gone;   // how many, until the player has been told
+    save.totalBlueberries += gone * BOX_COST;
     return save;
   }
 
@@ -16830,6 +16516,8 @@ window.BAF = window.BAF || {};
     out.decorOwned = s.decorOwned.slice();
     out.decorPlaced = s.decorPlaced.slice();
     out.dev = s.dev;
+    out.devXp = {};
+    for (k in s.devXp) out.devXp[k] = s.devXp[k];
     out.welcome = s.welcome;
     out.starter = s.starter;
     out.introDone = s.introDone;
@@ -16837,6 +16525,7 @@ window.BAF = window.BAF || {};
     out.seenLevels = s.seenLevels;
     out.night = s.night;
     out.refund = s.refund;
+    out.retired = s.retired;
     return out;
   }
 
@@ -17284,6 +16973,7 @@ window.BAF = window.BAF || {};
         xp += xpOf(it);
       }
       var steps = levelSteps(fid);
+      if (memorySave.devXp[fid]) xp = Math.max(0, Math.min(steps[MAX_LEVEL - 1], xp + memorySave.devXp[fid]));
       var level = 1;
       while (level < MAX_LEVEL && xp && xp >= steps[level]) level++;
       return {
@@ -17390,6 +17080,36 @@ window.BAF = window.BAF || {};
       persist(true);
     },
 
+    // ---- developer mode ----
+    // Moves an animal to the start of a level. Its own level, from the furniture it has, is put back exactly.
+    devSetLevel: function (formId, level) {
+      if (!memorySave.dev || FORM_IDS.indexOf(formId) === -1) return;
+      delete memorySave.devXp[formId];
+      var own = Storage.getLevel(formId);
+      var want = Math.max(1, Math.min(MAX_LEVEL, level));
+      if (want !== own.level) memorySave.devXp[formId] = levelSteps(formId)[want - 1] - own.xp;
+      persist(true);
+    },
+
+    // Unlocks or locks hats or outfits for one animal. Anything taken away comes off, too.
+    devSetUnlocked: function (slot, formId, ids, on) {
+      if (!memorySave.dev || FORM_IDS.indexOf(formId) === -1) return;
+      var list = unlockedIn(slot, formId);
+      var worn = slot === 'outfit' ? memorySave.equippedOutfits : memorySave.equippedHats;
+      ids.forEach(function (id) {
+        if (id === 'none' || !isValidItemId(slot, formId, id)) return;
+        var at = list.indexOf(id);
+        if (on && at === -1) list.push(id);
+        if (!on && at !== -1) list.splice(at, 1);
+        if (!on && worn[formId] === id) worn[formId] = 'none';
+        if (isFabtastic(id)) {
+          if (on) fabricsIn(slot)[id] = 5;
+          else delete fabricsIn(slot)[id];
+        }
+      });
+      persist(true);
+    },
+
     // ---- first play ----
     // True while a brand-new player's first box is still to be opened (survives closing the app).
     // They start with just enough blueberries to buy one.
@@ -17415,6 +17135,15 @@ window.BAF = window.BAF || {};
     },
 
     // Berries handed back since the player was last told about it (then forgotten)
+    takeRetiredNote: function () {
+      var n = memorySave.retired;
+      if (n) {
+        memorySave.retired = 0;
+        persist(true);
+      }
+      return n;
+    },
+
     takeRefundNote: function () {
       var n = memorySave.refund;
       if (n) {
@@ -17844,6 +17573,13 @@ window.BAF = window.BAF || {};
       } else {
         playPluck({ ctx: ctx, time: t, freq: base, dur: 0.19, vol: 0.22, wave: 'sine', harmonicVol: 0.34, harmonicMult: 3 });
       }
+    },
+
+    // Pobble's tail catching light
+    playRocket: function () {
+      var ctx = readyForPlay();
+      if (!ctx) return;
+      playNoise({ ctx: ctx, time: ctx.currentTime, dur: 0.38, filterType: 'bandpass', freq: 500, endFreq: 2600, q: 0.9, vol: 0.13 });
     },
 
     playBonk: function () {
@@ -18311,6 +18047,7 @@ window.BAF = window.BAF || {};
     el.btnSettingsClose = document.getElementById('btn-settings-close');
     el.btnMusicSet = document.getElementById('btn-music-set');
     el.btnSoundSet = document.getElementById('btn-sound-set');
+    el.btnDev = document.getElementById('btn-dev');
     el.btnReset = document.getElementById('btn-reset');
     el.btnResetNo = document.getElementById('btn-reset-no');
     el.btnResetYes = document.getElementById('btn-reset-yes');
@@ -18521,6 +18258,7 @@ window.BAF = window.BAF || {};
 
   function openSettings() {
     el.settingsModal.classList.remove('is-hidden', 'is-asking');
+    el.btnDev.classList.toggle('is-hidden', !memorySave.dev);
     setOverlay('settings', true);
   }
 
@@ -19115,7 +18853,12 @@ window.BAF = window.BAF || {};
         } else if (Storage.welcomeBoxDue()) {
           mmPresent();
         } else {
-          var back = Storage.takeRefundNote();
+          var retired = Storage.takeRetiredNote();
+          var back = retired ? 0 : Storage.takeRefundNote();   // one at a time: that one can wait
+          if (retired) {
+            refreshTitleAndBadges();
+            toast((retired === 1 ? 'One of your hats or outfits has' : retired + ' of your hats and outfits have') + ' retired, so here are ' + formatNum(retired * BOX_COST) + ' \uD83E\uDED0 to win something new!', 6500);
+          }
           if (back) {
             refreshTitleAndBadges();
             toast('Animal levels have replaced the Power Up shop, so here are the ' + formatNum(back) + ' \uD83E\uDED0 you spent there!', 6500);
@@ -19429,7 +19172,6 @@ window.BAF = window.BAF || {};
             facing: Math.sin(t * 0.8) < 0 ? -1 : 1,
             time: t,
             invincibleTimer: 0,
-            glideActive: previewFormId === 'redpanda',
             scale: 1.08
           });
         } catch (e) {}
@@ -19492,7 +19234,7 @@ window.BAF = window.BAF || {};
       Audio.playBoxWin('fabtastic');
       spawnPreviewSparkles('#FFD466', '#7CF0DC');
       updateShopUI();
-      toast('Developer mode! ' + formatNum(memorySave.totalBlueberries) + ' berries, house and furniture open', 4200);
+      toast('Developer mode! ' + formatNum(memorySave.totalBlueberries) + ' berries, everything open. The tools are in Settings', 4200);
     }, DEV_HOLD_MS);
   }
 
@@ -19615,6 +19357,11 @@ window.BAF = window.BAF || {};
           el.btnSettings.addEventListener('click', function () { Audio.unlock(); Audio.playJump(false); openSettings(); });
           el.btnSettingsClose.addEventListener('click', closeSettings);
           el.settingsModal.addEventListener('click', function (ev) { if (ev.target === el.settingsModal) closeSettings(); });
+          el.btnDev.addEventListener('click', function () {
+            Audio.playJump(false);
+            closeSettings();
+            BAF.Pages.open('dev');
+          });
           el.btnReset.addEventListener('click', function () { el.settingsModal.classList.add('is-asking'); });
           el.btnResetNo.addEventListener('click', function () { el.settingsModal.classList.remove('is-asking'); });
           el.btnResetYes.addEventListener('click', resetGame);
@@ -20065,6 +19812,7 @@ window.BAF = window.BAF || {};
     givePresent: function () { if (Storage.welcomeBoxDue()) mmPresent(); },
     cheerLevel: cheerLevel,
     drawFace: drawFace,
+    drawItem: renderItemIconCanvas,
     refreshBadges: refreshTitleAndBadges,
     setOverlay: setOverlay,
     toast: toast,
@@ -20080,7 +19828,8 @@ window.BAF = window.BAF || {};
 /**
  * Bob and Friends - Home pages
  * House (cut-away by day or night, tap a room for its wardrobe and furniture), Portobello Road
- * furniture shop, Animal Levels, Bob's Scrapbook (stats) and the "not unlocked yet" card.
+ * furniture shop, Animal Levels, Bob's Scrapbook (stats), the "not unlocked yet" card and the
+ * developer tools.
  * All art comes from house.js; all saving goes through BAF.Storage.
  */
 (function () {
@@ -20446,7 +20195,7 @@ window.BAF = window.BAF || {};
   // ==========================================================================
   var TALENTS = {
     bear: 'The one who does all the climbing',
-    redpanda: 'Floats down gently and pulls in berries',
+    redpanda: 'Eats blueberries to rocket upwards',
     pigeon: 'Flies straight up through anything',
     kiwi: 'Triple berries and a rescue hop',
     deer: 'Giant leaps and tough antlers'
@@ -20586,9 +20335,12 @@ window.BAF = window.BAF || {};
     return m ? m + 'm ' + Math.floor(s % 60) + 's' : Math.floor(s) + 's';
   }
 
+  // Hats and outfits in a save, or all there are to find; "nothing on" doesn't count
   function countOwned(save) {
+    var hats = save ? save.unlockedHats : BAF.WARDROBE.hats;
+    var outfits = save ? save.unlockedOutfits : BAF.WARDROBE.outfits;
     var n = 0;
-    FORMS.forEach(function (f) { n += save.unlockedHats[f].length + save.unlockedOutfits[f].length - 2; });
+    FORMS.forEach(function (f) { n += hats[f].length + outfits[f].length - 2; });
     return n;
   }
 
@@ -20617,7 +20369,7 @@ window.BAF = window.BAF || {};
       tile('Lifetime blueberries', num(st.berries));
       tile('Best berry haul', num(st.bestRunBerries));
       tile('Mystery boxes', num(st.boxes));
-      tile('Hats & outfits', countOwned(save) + ' of 120');
+      tile('Hats & outfits', countOwned(save) + ' of ' + countOwned(null));
       tile('Blueberries spent', num(st.spent));
       tile('Furniture', save.decorOwned.length + ' of ' + BAF.House.CATALOG.length);
       tile('Baddies bonked', num(st.bonks));
@@ -20687,9 +20439,104 @@ window.BAF = window.BAF || {};
   };
 
   // ==========================================================================
+  // Developer tools: any level, any hat or outfit. In Settings, once developer mode is on
+  // ==========================================================================
+  var dev = {
+    el: 'dev-page',
+    form: 'bear',
+    slot: 'hat',
+
+    enter: function () {
+      dev.render();
+      $('dev-grid').scrollTop = 0;
+    },
+
+    items: function () {
+      return BAF.WARDROBE[dev.slot === 'hat' ? 'hats' : 'outfits'][dev.form].filter(function (i) { return i.id !== 'none'; });
+    },
+
+    unlocked: function () {
+      return BAF.Storage.load()[dev.slot === 'hat' ? 'unlockedHats' : 'unlockedOutfits'][dev.form];
+    },
+
+    // Every change shows at once, on the title screen's animals as well
+    changed: function () {
+      BAF.Engine.refreshTitle();
+      dev.render();
+    },
+
+    level: function (by) {
+      BAF.Storage.devSetLevel(dev.form, BAF.Storage.getLevel(dev.form).level + by);
+      sound(by > 0 ? 'playHeartPickup' : 'playJump', false);
+      dev.changed();
+    },
+
+    toggleAll: function () {
+      var have = dev.unlocked();
+      var all = dev.items();
+      var on = all.some(function (i) { return have.indexOf(i.id) === -1; });
+      BAF.Storage.devSetUnlocked(dev.slot, dev.form, all.map(function (i) { return i.id; }), on);
+      sound(on ? 'playHeartPickup' : 'playJump', false);
+      dev.changed();
+    },
+
+    render: function () {
+      var S = BAF.Storage;
+      var lv = S.getLevel(dev.form);
+      var perk = S.getLadder(dev.form)[lv.level - 2];
+      BAF.UI.drawFace($('dev-face'), dev.form, 62);
+      $('dev-level').textContent = 'Level ' + lv.level;
+      $('dev-perk').textContent = perk ? perk.text : 'No perks yet';
+      $('dev-down').disabled = lv.level === 1;
+      $('dev-up').disabled = lv.to === null;
+
+      press('#dev-pills .form-pill', 'data-form', dev.form);
+      press('#dev-page .dev-tab', 'data-slot', dev.slot);
+
+      var have = dev.unlocked();
+      var items = dev.items();
+      $('dev-count').textContent = (have.length - 1) + ' of ' + items.length + ' unlocked';
+      $('dev-all').textContent = have.length - 1 === items.length ? 'Lock all' : 'Unlock all';
+
+      var grid = $('dev-grid');
+      var top = grid.scrollTop;
+      grid.innerHTML = '';
+      items.forEach(function (it) {
+        var on = have.indexOf(it.id) !== -1;
+        var cell = make('button', 'hat-cell' + (on ? ' is-equipped' : ' is-locked'));
+        cell.type = 'button';
+        cell.setAttribute('data-item-id', it.id);
+        cell.setAttribute('aria-pressed', String(on));
+        var icon = document.createElement('canvas');
+        icon.setAttribute('aria-hidden', 'true');
+        BAF.UI.drawItem(icon, dev.slot, it.id);
+        cell.appendChild(icon);
+        cell.appendChild(make('div', 'hat-cell-name', it.name));
+        cell.appendChild(make('span', 'rarity-pill rarity-' + it.rarity, it.rarity));
+        cell.addEventListener('click', function () {
+          S.devSetUnlocked(dev.slot, dev.form, [it.id], !on);
+          sound(on ? 'playCloudPoof' : 'playJump', false);
+          dev.changed();
+        });
+        grid.appendChild(cell);
+      });
+      grid.scrollTop = top;
+    }
+  };
+
+  // Marks the one button of a set that's chosen
+  function press(all, attr, value) {
+    Array.prototype.forEach.call(document.querySelectorAll(all), function (n) {
+      var is = n.getAttribute(attr) === value;
+      n.classList.toggle('is-active', is);
+      n.setAttribute('aria-pressed', String(is));
+    });
+  }
+
+  // ==========================================================================
   // Opening, closing and drawing
   // ==========================================================================
-  var pages = { house: house, deco: deco, levels: levels, stats: stats, locked: locked };
+  var pages = { house: house, deco: deco, levels: levels, stats: stats, locked: locked, dev: dev };
   var stack = [];
   var raf = 0;
   var lastTs = 0;
@@ -20780,6 +20627,18 @@ window.BAF = window.BAF || {};
   on('btn-house-night', house.switchNight);
   on('house-canvas', house.tap);
   on('deco-action', deco.act);
+  on('dev-down', function () { dev.level(-1); });
+  on('dev-up', function () { dev.level(1); });
+  on('dev-all', dev.toggleAll);
+  [['#dev-pills .form-pill', 'data-form', 'form'], ['#dev-page .dev-tab', 'data-slot', 'slot']].forEach(function (set) {
+    Array.prototype.forEach.call(document.querySelectorAll(set[0]), function (n) {
+      n.addEventListener('click', function () {
+        BAF.Audio.unlock();
+        dev[set[2]] = n.getAttribute(set[1]);
+        dev.enter();
+      });
+    });
+  });
   // A room's furniture and wardrobe sit behind one set of tabs
   [['deco-tab-hat', 'hat'], ['deco-tab-outfit', 'outfit']].forEach(function (t) {
     on(t[0], function () {
@@ -20825,7 +20684,7 @@ window.BAF = window.BAF || {};
 /* Bob and Friends — src/engine.js (v2)
  * Complete Doodle Jump physics, guaranteed-reachable permanent-platform spawner,
  * staged 10,000m+ enemy patrols, unified r=22 enemy collisions, 2.0s transformation
- * freeze cutscene, mix-and-match hat + outfit rendering, Pobble slow-fall glide,
+ * freeze cutscene, mix-and-match hat + outfit rendering, Pobble's Berry Rocket,
  * 200-blueberry Second Chance, lifetime stats, animal levels, a practice climb for the
  * tutorial, and full touch/keyboard loop.
  */
@@ -20847,8 +20706,11 @@ window.BAF = window.BAF || {};
   const PIGEON_FLY_VY = -760;
   const KIWI_RESCUE_VY = -960;
   const BONK_BOOST_VY = -935; // ~1.45x jump speed
-  const REDPANDA_MAX_FALL = 145; // Fluffy parachute slow-fall
-  const REDPANDA_FALL_GRAVITY = GRAVITY * 0.32;
+  // Pobble's Berry Rocket: each blueberry shoots them up, faster for every one caught in a row
+  const ROCKET_VY = -395;
+  const ROCKET_CHAIN_VY = -25;
+  const ROCKET_CHAIN_MAX = 8;
+  const ROCKET_BURN = 0.6;   // seconds the tail stays lit after a berry
   const MAX_JUMP_HEIGHT = (NORMAL_JUMP_VY * NORMAL_JUMP_VY) / (2 * GRAVITY); // ~162.5px
 
   // How ledges thin out on the way up. Gaps are between PERMANENT platforms ('normal'|'moving'|'bouncy') and always
@@ -20870,7 +20732,7 @@ window.BAF = window.BAF || {};
   const LEAP_FULL = [20000, 215, 290];
 
   const BASE_MAX_VX = 340;
-  const REDPANDA_GLIDE_VX = 405;
+  const REDPANDA_MAX_VX = 405; // quick enough to chase berries
   const KIWI_MAX_VX = BASE_MAX_VX * 1.45; // ~493
   const PLAYER_HALF_W = 20;
   const WRAP_GHOST_MARGIN = 48; // wide enough for Fabtastic capes & effects
@@ -20919,7 +20781,7 @@ window.BAF = window.BAF || {};
       spendBlueberries: () => false,
       getHearts: () => ({ hearts: 3 }),
       getLevel: () => ({ level: 1 }),
-      getPerks: () => ({ time: 0, pull: 0, knocks: 1, foe: 3, berry: 1, saves: 0, fly: 1, leap: 1, hearts: 0, bubbles: 1, safe: 1.2 }),
+      getPerks: () => ({ time: 0, pull: 0, knocks: 1, foe: 3, berry: 1, saves: 0, fly: 1, leap: 1, hearts: 0, bubbles: 1, safe: 1.2, rocket: 1 }),
       recordScore: (m) => ({ highScore: m, isNewBest: false }),
       flush: () => {},
       getEquipped: () => ({ hatId: 'none', outfitId: 'none' })
@@ -21023,7 +20885,7 @@ window.BAF = window.BAF || {};
   let formId = 'bear';
   let formTimeLeft = 0;
   let formDuration = 0;
-  let glideActive = false;
+  let rocketLeft = 0;  // how long Pobble's tail stays lit
   let saves = 0;       // falls the current animal can still spring back from
   let bobSaves = 0;    // the same for Bob, once a climb
   let knocks = 0;      // hits left before the current friend has to go
@@ -21604,7 +21466,7 @@ window.BAF = window.BAF || {};
     formId = 'bear';
     formTimeLeft = 0;
     formDuration = 0;
-    glideActive = false;
+    rocketLeft = 0;
     saves = 0;
     bobSaves = perks.bear.saves;
     knocks = 0;
@@ -21840,7 +21702,7 @@ window.BAF = window.BAF || {};
     formDuration = (info.duration || 10.0) + perks[id].time;
     formTimeLeft = formDuration;
     addStat('form_' + id);
-    glideActive = false;
+    rocketLeft = 0;
     saves = perks[id].saves;
     knocks = perks[id].knocks;
     orbs = []; // No orbs while non-bear!
@@ -21892,7 +21754,7 @@ window.BAF = window.BAF || {};
       formId = 'bear';
       formTimeLeft = 0;
       formDuration = 0;
-      glideActive = false;
+      rocketLeft = 0;
       saves = 0;
       transformFreezeLeft = 0;
       nextOrbY = Math.min(nextOrbY, player.y - rand(650, 950) * perks.bear.bubbles);
@@ -21950,6 +21812,14 @@ window.BAF = window.BAF || {};
     const audio = safeAudio();
     if (audio && typeof audio.playBlueberry === 'function') {
       audio.playBlueberry(berryCombo, isGolden);
+    }
+
+    if (formId === 'redpanda') {
+      const push = ROCKET_VY + ROCKET_CHAIN_VY * Math.min(berryCombo, ROCKET_CHAIN_MAX);
+      if (rocketLeft <= 0 && audio && typeof audio.playRocket === 'function') audio.playRocket();
+      player.vy = Math.min(player.vy, push * perks.redpanda.rocket);
+      player.squash = -0.14;
+      rocketLeft = ROCKET_BURN;
     }
 
     spawnParticles(b.x, b.y, isGolden ? 10 : 6, {
@@ -22039,7 +21909,7 @@ window.BAF = window.BAF || {};
     formId = 'bear';
     formTimeLeft = 0;
     formDuration = 0;
-    glideActive = false;
+    rocketLeft = 0;
     saves = 0;
     nextOrbY = Math.min(player.y - rand(650, 980) * perks.bear.bubbles, highestLoadbearingY - 220);
 
@@ -22161,7 +22031,7 @@ window.BAF = window.BAF || {};
     deathRot = 0;
     formId = 'bear';
     formTimeLeft = 0;
-    glideActive = false;
+    rocketLeft = 0;
     saves = 0;
     addStat('death_' + (reason === 'fall' || reason === 'owl' || reason === 'storm' ? reason : 'bee'));
     bankRun();
@@ -22424,7 +22294,7 @@ window.BAF = window.BAF || {};
 
     const maxVx = formId === 'kiwi'
       ? KIWI_MAX_VX
-      : (formId === 'redpanda' && glideActive ? REDPANDA_GLIDE_VX : BASE_MAX_VX);
+      : (formId === 'redpanda' ? REDPANDA_MAX_VX : BASE_MAX_VX);
     const accel = formId === 'kiwi' ? 3500 : 2550;
     const decel = formId === 'kiwi' ? 2800 : 2250;
 
@@ -22445,7 +22315,6 @@ window.BAF = window.BAF || {};
 
     if (formId === 'pigeon') {
       player.vy = lerp(player.vy, PIGEON_FLY_VY * perks.pigeon.fly, Math.min(1, dt * 8.5));
-      glideActive = false;
       if (Math.random() < 0.72) {
         particles.push({
           x: player.x + rand(-22, 22),
@@ -22462,13 +22331,28 @@ window.BAF = window.BAF || {};
           vrot: 0
         });
       }
-    } else if (formId === 'redpanda' && player.vy > 0) {
-      // Pobble's parachute: gentle gravity with a low top speed
-      glideActive = true;
-      player.vy = Math.min(REDPANDA_MAX_FALL, player.vy + REDPANDA_FALL_GRAVITY * dt);
     } else {
-      glideActive = false;
       player.vy += GRAVITY * dt;
+    }
+
+    if (rocketLeft > 0) {
+      rocketLeft = player.vy < 0 ? Math.max(0, rocketLeft - dt) : 0;
+      if (Math.random() < 0.8) {
+        particles.push({
+          x: player.x + rand(-9, 9),
+          y: player.y + rand(16, 30),
+          vx: rand(-34, 34),
+          vy: rand(90, 220),
+          size: rand(3, 6.5),
+          color: ['#5B6FE0', '#9BB2FF', '#B79CFF', '#FFFFFF'][Math.floor(Math.random() * 4)],
+          life: rand(0.25, 0.5),
+          maxLife: 0.5,
+          gravity: 0,
+          shape: 'circle',
+          rot: 0,
+          vrot: 0
+        });
+      }
     }
 
     player.y += player.vy * dt;
@@ -22672,6 +22556,13 @@ window.BAF = window.BAF || {};
 
       // 1) Pigeozzle blasts ANY enemy from ANY angle
       if (formId === 'pigeon') {
+        knockHazard(h, prize, '+' + prize + '!', false, 0);
+        hazards.splice(i, 1);
+        continue;
+      }
+
+      // Pobble goes straight through while the rocket's lit
+      if (rocketLeft > 0) {
         knockHazard(h, prize, '+' + prize + '!', false, 0);
         hazards.splice(i, 1);
         continue;
@@ -22992,7 +22883,7 @@ window.BAF = window.BAF || {};
         facing: opts.facing || 1,
         time: opts.time !== undefined ? opts.time : time,
         invincibleTimer: opts.invincibleTimer || 0,
-        glideActive: !!opts.glideActive,
+        rocket: opts.rocket || 0,
         scale: opts.scale || 1.0,
         noAura: !!opts.noAura
       });
@@ -23339,7 +23230,7 @@ window.BAF = window.BAF || {};
           facing: player.facing,
           time,
           invincibleTimer: player.invincibleTimer,
-          glideActive,
+          rocket: Math.min(1, rocketLeft / (ROCKET_BURN * 0.5)),
           scale: 1.0
         });
         drawAt(player.x);
@@ -23944,7 +23835,7 @@ window.BAF = window.BAF || {};
     bubble('redpanda', 'Look, a friend in a bubble! Pop it to swap places.'),
     {
       who: 'redpanda',
-      text: 'I\u2019m Pobble! I float down slowly and pull in blueberries.',
+      text: 'I\u2019m Pobble! Every blueberry I gobble shoots me up like a rocket. Catch lots in a row!',
       tick: turn(5, function (l) { return (l.berries || 0) / 6; }),
       berry: countBerry
     },
