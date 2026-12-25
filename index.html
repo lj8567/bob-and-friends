@@ -2261,8 +2261,6 @@
     .mm-reel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(74, 38, 14, 0.62) 0%, rgba(74, 38, 14, 0.12) 27%, rgba(74, 38, 14, 0) 38%, rgba(74, 38, 14, 0) 62%, rgba(74, 38, 14, 0.12) 73%, rgba(74, 38, 14, 0.62) 100%); }
     .mm-reel > div { will-change: transform; }
     .mm-reel span { display: block; height: var(--cell); background: center / auto 84% no-repeat; }
-    .mm-reel.is-stop { animation: reelStop 240ms ease-out; }
-    @keyframes reelStop { 30% { transform: translateY(6px); } 65% { transform: translateY(-3px); } }
     .mm-reel.is-match { background: linear-gradient(180deg, #FFE9A8 0%, #FFD85E 50%, #FFE9A8 100%); }
 
     /* The line across the middle, with an arrow at each end */
@@ -2276,7 +2274,7 @@
     .is-jackpot .mm-bulb { animation: mmBulb 0.14s steps(2) infinite; }
     .is-tense .mm-reel:last-child { box-shadow: 0 0 0 4px #FFD466, 0 0 26px 7px rgba(255, 212, 102, 0.9); animation: reelTense 0.5s ease-in-out infinite alternate; }
     @keyframes reelTense { to { box-shadow: 0 0 0 4px #FFF3B0, 0 0 38px 13px rgba(255, 212, 102, 1); } }
-    .is-near .mm-reel:last-child { animation: mmNear 420ms ease-out; }
+    .is-near .mm-cabinet-sign { animation: mmNear 420ms ease-out; }
     @keyframes mmNear { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } }
     .is-jackpot .mm-reels { animation: mmWin 0.5s ease-in-out infinite alternate; }
     @keyframes mmWin { to { box-shadow: inset 0 0 0 2.5px var(--gold-leaf), 0 0 34px 10px rgba(255, 214, 102, 0.95); } }
@@ -18744,8 +18742,7 @@ window.BAF = window.BAF || {};
   }
 
   // ---- missions ----
-  // What a pouch of berries from a box can hold
-  var POUCHES = [50, 50, 50, 50, 50, 50, 50, 50, 100, 100, 100, 100, 100, 100, 200, 200, 200, 500];
+  var BERRY_WIN = 100;     // blueberries, when that's what a Mystery Box holds
 
   var climb = null;    // what's been done in the climb that's on, by mission key
 
@@ -19441,24 +19438,23 @@ window.BAF = window.BAF || {};
       s.stats.spent += cost;
 
       var fresh = prizePool();
-      var r = sure ? 0.4 + Math.random() * 0.6 : Math.random();
+      var r = sure ? 0.5 + Math.random() * 0.5 : Math.random();
       var res;
 
       var tier = null;
-      if (r >= 0.4) {
-        tier = r < 0.65 ? 'cool' : (r < 0.8 ? 'epic' : 'fabtastic');
+      if (r >= 0.5) {
+        tier = r < 0.7 ? 'cool' : (r < 0.85 ? 'epic' : 'fabtastic');
         // Nothing left to win in this tier: the regular box gives berries, the sure box tries another tier
         if (!fresh[tier].length) {
           tier = sure ? pickRandom(['cool', 'epic', 'fabtastic'].filter(function (t) { return fresh[t].length; })) : null;
         }
       }
 
-      if (r < 0.15) {
+      if (r < 0.25) {
         res = { outcome: 'miss', message: pickRandom(MISS_MESSAGES) };
       } else if (!tier) {
-        var pouch = pickRandom(POUCHES);
-        s.totalBlueberries += pouch;
-        res = { outcome: 'berries', amount: pouch };
+        s.totalBlueberries += BERRY_WIN;
+        res = { outcome: 'berries', amount: BERRY_WIN };
       } else {
         var prize = tier === 'fabtastic' ? pickFabric(fresh.fabtastic) : pickRandom(fresh[tier]);
         if (tier === 'fabtastic') {
@@ -21612,54 +21608,58 @@ window.BAF = window.BAF || {};
   var REEL_FACES = Object.keys(REELS).map(function (k) { return REELS[k]; });
   var REEL_PACE = 8.5;      // pictures a second at full tilt
 
-  // The pictures on the reels, each with a little face. Drawn on a 100 x 100 square.
+  // The pictures on the reels. Drawn on a 100 x 100 square.
   var REEL_ART = (function () {
     var INK = '#3B2110';
-    // Two shiny eyes, rosy cheeks and a smile, centred on x, y
-    function face(x, y, mood) {
-      var eye = function (ex) {
-        return mood === 'sleepy'
-          ? '<path d="M' + (ex - 4.5) + ' ' + y + 'q4.5 4.5 9 0" fill="none" stroke-width="2.8"/>'
-          : '<ellipse cx="' + ex + '" cy="' + y + '" rx="4" ry="5" fill="' + INK + '" stroke="none"/><circle cx="' + (ex + 1.4) + '" cy="' + (y - 1.9) + '" r="1.7" fill="#fff" stroke="none"/>';
-      };
-      var mouth = mood === 'happy'
-        ? '<path d="M' + (x - 5) + ' ' + (y + 4) + 'h10q-.6 7.5-5 7.5t-5-7.5Z" fill="#D9485F" stroke-width="2.2"/>'
-        : '<path d="M' + (x - 4) + ' ' + (y + 4.5) + 'q4 4.5 8 0" fill="none" stroke-width="2.6"/>';
-      return '<g fill="#FF8FA0" stroke="none" opacity=".85"><ellipse cx="' + (x - 17) + '" cy="' + (y + 6) + '" rx="4.6" ry="3"/><ellipse cx="' + (x + 17) + '" cy="' + (y + 6) + '" rx="4.6" ry="3"/></g>' +
-        eye(x - 10) + eye(x + 10) + mouth;
-    }
-    var shine = function (d, o) { return '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="4" opacity="' + (o || 0.6) + '"/>'; };
+    // A colour that runs from one to another, down the picture unless told otherwise
+    var fade = function (id, from, to, way) {
+      return '<linearGradient id="' + id + '" ' + (way || 'x1="0" y1="0" x2="0" y2="1"') + '><stop offset="0" stop-color="' + from + '"/><stop offset="1" stop-color="' + to + '"/></linearGradient>';
+    };
+    var ball = function (id, a, b, c) {
+      return '<radialGradient id="' + id + '" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="' + a + '"/><stop offset=".5" stop-color="' + b + '"/><stop offset="1" stop-color="' + c + '"/></radialGradient>';
+    };
+    var shine = function (d, o, w) { return '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + (w || 4) + '" opacity="' + (o || 0.6) + '"/>'; };
+    var twinkle = function (x, y, r) {
+      var k = r * 0.2;
+      return '<path d="M' + x + ' ' + (y - r) + 'Q' + (x + k) + ' ' + (y - k) + ' ' + (x + r) + ' ' + y + 'Q' + (x + k) + ' ' + (y + k) + ' ' + x + ' ' + (y + r) + 'Q' + (x - k) + ' ' + (y + k) + ' ' + (x - r) + ' ' + y + 'Q' + (x - k) + ' ' + (y - k) + ' ' + x + ' ' + (y - r) + 'Z" fill="#FFF6C9" stroke-width="2.2"/>';
+    };
     var pictures = {
-      // A plum top hat with a daisy in its ribbon
-      hat: '<ellipse cx="50" cy="79" rx="42" ry="11" fill="#6D3F8C"/>' +
-        '<path d="M24 77Q27 48 20 20Q50 9 80 20Q73 48 76 77Q50 86 24 77Z" fill="#8E57B3"/>' +
-        '<ellipse cx="50" cy="19.5" rx="30" ry="7.5" fill="#A974CC"/>' +
-        '<path d="M24.5 63Q50 72 75.5 63L76 77Q50 86 24 77Z" fill="#FFC94D"/>' + shine('M29 32Q32 42 32 53', 0.4) + face(51, 43) +
-        '<g fill="#fff" stroke-width="2"><circle cx="72" cy="62" r="5"/><circle cx="79" cy="67" r="5"/><circle cx="76.5" cy="75" r="5"/><circle cx="67.5" cy="75" r="5"/><circle cx="65" cy="67" r="5"/></g><circle cx="72" cy="69" r="4.5" fill="#FFB52E" stroke-width="2"/>',
-      // A red duffle coat with a cream collar and toggles
-      outfit: '<path d="M27 27L8 60Q12 69 23 69L33 52Z" fill="#D8483F"/><path d="M73 27L92 60Q88 69 77 69L67 52Z" fill="#D8483F"/>' +
-        '<path d="M9 58Q15 66 26 65L23 73Q11 73 6 65Z" fill="#FFF3DC"/><path d="M91 58Q85 66 74 65L77 73Q89 73 94 65Z" fill="#FFF3DC"/>' +
-        '<path d="M28 23Q50 15 72 23Q76 52 81 85Q50 95 19 85Q24 52 28 23Z" fill="#EE6055"/>' +
-        '<path d="M20 78Q50 88 80 78L81 87Q50 97 19 87Z" fill="#FFF3DC"/>' +
-        '<path d="M50 68V81" stroke-width="2.6"/><circle cx="43" cy="72" r="3" fill="#FFC94D" stroke-width="2"/><circle cx="57" cy="72" r="3" fill="#FFC94D" stroke-width="2"/>' +
-        '<path d="M50 32Q31 41 25 27Q29 12 50 13Q71 12 75 27Q69 41 50 32Z" fill="#FFF3DC"/><path d="M41 19Q50 25 59 19" fill="none" stroke-width="2.6"/>' + face(50, 51, 'happy'),
-      // A violet gem with a twinkle
-      epic: '<path d="M27 16H73L93 41L50 91L7 41Z" fill="#A66BEA"/><g stroke="none"><path d="M27 16L33 41H7Z" fill="#C79BF7"/><path d="M27 16H73L67 41H33Z" fill="#DDBFFF"/><path d="M73 16L93 41H67Z" fill="#B782F2"/><path d="M7 41H33L50 91Z" fill="#9355DB"/><path d="M93 41H67L50 91Z" fill="#7F42C8"/></g>' +
-        '<path d="M27 16H73L93 41L50 91L7 41Z" fill="none"/><path d="M8 41H92M27 16L33 41M73 16L67 41" fill="none" stroke="#6B35AD" stroke-width="2"/>' + shine('M36 23H51', 0.9) + face(50, 53, 'happy') +
-        '<path d="M84 6Q85.5 15 94 17Q85.5 19 84 28Q82.5 19 74 17Q82.5 15 84 6Z" fill="#FFF3B0" stroke-width="2.4"/>',
-      // A spool of golden thread, with its needle
-      fabtastic: '<path d="M71 58Q91 61 87 40" fill="none" stroke="' + INK + '" stroke-width="7"/><path d="M71 58Q91 61 87 40" fill="none" stroke="#FFC62E" stroke-width="3.2"/>' +
-        '<path d="M88 13Q93 14 92 22L87 57L83 22Q83 14 88 13Z" fill="#E4ECF5" stroke-width="2.6"/><path d="M88 19V27" stroke-width="2.6"/>' +
-        '<path d="M22 27Q15 50 22 74H70Q77 50 70 27Z" fill="#FFC62E"/><g fill="none" stroke="#E39A12" stroke-width="2.4"><path d="M20 35Q46 42 72 35M20 67Q46 74 72 67"/></g>' + shine('M25 43Q24 50 25 57', 0.75) +
-        '<rect x="12" y="12" width="68" height="17" rx="8.5" fill="#D98B4F"/><rect x="12" y="72" width="68" height="17" rx="8.5" fill="#D98B4F"/>' + shine('M21 18H48', 0.45) + shine('M21 78H48', 0.45) + face(46, 49, 'happy'),
-      // A plump blueberry and its little one
-      berries: '<path d="M48 22Q58 4 80 10Q76 28 54 27Z" fill="#6DB35B"/><path d="M55 22Q65 18 73 14" fill="none" stroke-width="2"/>' +
-        '<circle cx="77" cy="70" r="17" fill="#6C7FE0"/><path d="M70 58L74 60L77 55L80 60L85 58L83 64H72Z" fill="#26327F" stroke-width="2"/>' +
-        '<circle cx="43" cy="55" r="34" fill="#4C60CF"/><path d="M14 47Q20 26 43 25Q26 36 23 60Q17 58 14 47Z" fill="#7F92EE" stroke="none"/>' +
-        '<path d="M29 25L36 28L43 17L50 28L58 25L55 35Q43 41 32 35Z" fill="#26327F"/>' + shine('M20 44Q22 39 26 36', 0.8) + face(43, 57, 'happy'),
-      // A sleepy paw
-      none: '<g fill="#B97A4B"><ellipse cx="16" cy="43" rx="10.5" ry="13" transform="rotate(-24 16 43)"/><ellipse cx="37" cy="23" rx="11" ry="14" transform="rotate(-8 37 23)"/><ellipse cx="63" cy="23" rx="11" ry="14" transform="rotate(8 63 23)"/><ellipse cx="84" cy="43" rx="10.5" ry="13" transform="rotate(24 84 43)"/><path d="M50 42Q66 42 75 58Q86 78 72 86Q62 91 50 87Q38 91 28 86Q14 78 25 58Q34 42 50 42Z"/></g>' +
-        '<g fill="#FFB9B0" stroke="none"><ellipse cx="16.5" cy="44" rx="5" ry="7" transform="rotate(-24 16.5 44)"/><ellipse cx="37" cy="24" rx="5.5" ry="8" transform="rotate(-8 37 24)"/><ellipse cx="63" cy="24" rx="5.5" ry="8" transform="rotate(8 63 24)"/><ellipse cx="83.5" cy="44" rx="5" ry="7" transform="rotate(24 83.5 44)"/><path d="M50 50Q62 50 69 62Q76 76 67 79Q59 82 50 79Q41 82 33 79Q24 76 31 62Q38 50 50 50Z"/></g>' + face(50, 65, 'sleepy')
+      // A silk top hat with a red band
+      hat: fade('a', '#6A5A80', '#30263F', 'x1="0" y1="0" x2="1" y2="0"') + fade('b', '#E2574C', '#A62C2C') +
+        '<path d="M5 71Q4 62 17 65Q50 77 83 65Q96 62 95 71Q92 90 50 90Q8 90 5 71Z" fill="#3B2F4D"/><path d="M11 71Q30 82 50 82T89 71" fill="none" stroke="#6A5A80" stroke-width="2.6"/>' +
+        '<path d="M25 70Q28 44 20 18Q50 7 80 18Q72 44 75 70Q50 81 25 70Z" fill="url(#a)"/>' +
+        '<path d="M26.4 53Q50 63 73.6 53L75 70Q50 81 25 70Z" fill="url(#b)"/>' +
+        '<ellipse cx="50" cy="18" rx="30" ry="7.6" fill="#7C6B94"/>' + shine('M31 30Q34 38 33.6 48', 0.5, 5) + shine('M41 33Q42.5 41 42 50', 0.25, 3),
+      // A camel coat with wide lapels and gold buttons
+      outfit: fade('a', '#EDB36B', '#C27E3A') + fade('b', '#D99A50', '#A9682B') +
+        '<path d="M29 21Q18 25 14 38L5 74Q11 81 21 79L31 48Z" fill="url(#b)"/><path d="M71 21Q82 25 86 38L95 74Q89 81 79 79L69 48Z" fill="url(#b)"/>' +
+        '<path d="M8 65L23 69.5M92 65L77 69.5" fill="none" stroke-width="2.6"/>' +
+        '<path d="M31 19Q50 25 69 19Q75 42 80 89Q50 97 20 89Q25 42 31 19Z" fill="url(#a)"/>' +
+        '<path d="M38 13L50 45L62 13Q50 19 38 13Z" fill="#FFF8EA" stroke-width="2.6"/><path d="M50 21L45.6 26L48 43H52L54.4 26Z" fill="#B83A3A" stroke-width="2"/>' +
+        '<path d="M37 11Q28 15 25 26L34 33L31 39L51 58L41 29Q38 20 37 11Z" fill="#F4C588"/><path d="M63 11Q72 15 75 26L66 33L69 39L51 58L59 29Q62 20 63 11Z" fill="#F4C588"/>' +
+        '<path d="M51 58L52 92" fill="none" stroke-width="2.6"/><path d="M27 73L38 75M73 73L62 75" fill="none" stroke-width="3"/>' +
+        '<g fill="#FFD45C" stroke-width="2"><circle cx="43" cy="65" r="3.4"/><circle cx="60" cy="65" r="3.4"/><circle cx="43" cy="80" r="3.4"/><circle cx="61" cy="80" r="3.4"/></g>',
+      // A cut violet gem
+      epic: fade('a', '#B27BF2', '#6A2FB8') + '<path d="M27 17H73L94 42L50 92L6 42Z" fill="url(#a)"/>' +
+        '<g stroke="none"><path d="M27 17L33 42H6Z" fill="#CBA3FA"/><path d="M27 17H50L33 42Z" fill="#E9D6FF"/><path d="M50 17L67 42H33Z" fill="#D3B0FC"/><path d="M50 17H73L67 42Z" fill="#BE8EF6"/><path d="M73 17L94 42H67Z" fill="#9D62E6"/><path d="M6 42H33L50 92Z" fill="#9A5CE4"/><path d="M33 42H67L50 92Z" fill="#B47FF3"/><path d="M67 42H94L50 92Z" fill="#7238C4"/></g>' +
+        '<path d="M6 42H94M27 17L33 42L50 17L67 42L73 17M33 42L50 92L67 42" fill="none" stroke="#5B2A9C" stroke-width="1.8"/><path d="M27 17H73L94 42L50 92L6 42Z" fill="none"/>' + shine('M31 23H43', 0.95) + shine('M40 50L46 68', 0.45, 3.4) + twinkle(84, 15, 12) + twinkle(14, 74, 7),
+      // A reel of golden thread, with its needle
+      fabtastic: fade('a', '#FFE27A', '#EFA21C', 'x1="0" y1="0" x2="1" y2="0"') + fade('b', '#E9A565', '#A8622C') +
+        '<path d="M64 61Q93 70 87 38" fill="none" stroke-width="6.6"/><path d="M64 61Q93 70 87 38" fill="none" stroke="#FFC62E" stroke-width="3"/>' +
+        '<path d="M87.5 12Q93 13 92 22L87.5 62L83 22Q82 13 87.5 12Z" fill="#E8EFF7" stroke-width="2.6"/><path d="M87.5 18V27" stroke-width="2.6"/>' +
+        '<path d="M20 26Q14 50 20 75H66Q72 50 66 26Z" fill="url(#a)"/><g fill="none" stroke="#C97F0E" stroke-width="2.2"><path d="M18 35Q43 43 68 33M17 44Q43 52 69 42M17 53Q43 61 69 51M18 62Q43 70 68 60"/></g>' + shine('M27 33Q24 50 27 67', 0.75, 4.6) +
+        '<rect x="9" y="10" width="68" height="17" rx="7" fill="url(#b)"/><rect x="9" y="74" width="68" height="17" rx="7" fill="url(#b)"/>' + shine('M17 15.5H50', 0.5, 3.4) + shine('M17 79.5H50', 0.5, 3.4),
+      // Three blueberries and a leaf
+      berries: ball('a', '#A9B8FF', '#5366D6', '#2C3A96') + fade('b', '#93D46F', '#4C9440') +
+        '<path d="M50 30Q53 7 82 8Q84 32 54 36Z" fill="url(#b)"/><path d="M55 31Q66 22 76 14" fill="none" stroke="#2F6B2B" stroke-width="2.2"/>' +
+        '<circle cx="72" cy="58" r="21" fill="url(#a)"/><path d="M63 47L69 49.5L73 43L77 49.5L83 48L80 56H66Z" fill="#232E78" stroke-width="2.2"/>' +
+        '<circle cx="33" cy="46" r="25" fill="url(#a)"/><path d="M21 31L28.5 34L34 25.5L39.5 34L47 32L43.5 42H25Z" fill="#232E78" stroke-width="2.2"/>' +
+        '<circle cx="47" cy="73" r="20" fill="url(#a)"/><path d="M38 62L44 64.5L48 58L52 64.5L58 63L55 71H41Z" fill="#232E78" stroke-width="2.2"/>' +
+        shine('M14.5 48Q15 42 18 37.5', 0.75) + shine('M33 77Q33 73 34.5 70', 0.7, 3.4) + shine('M86 56Q87 60 86 64', 0.35, 3),
+      // A paw print
+      none: fade('a', '#C99468', '#8A5630') +
+        '<g fill="url(#a)"><ellipse cx="16" cy="45" rx="10.5" ry="13.5" transform="rotate(-24 16 45)"/><ellipse cx="37" cy="24" rx="11" ry="15" transform="rotate(-8 37 24)"/><ellipse cx="63" cy="24" rx="11" ry="15" transform="rotate(8 63 24)"/><ellipse cx="84" cy="45" rx="10.5" ry="13.5" transform="rotate(24 84 45)"/><path d="M50 45Q65 45 74 60Q85 78 72 86Q62 91 50 86Q38 91 28 86Q15 78 26 60Q35 45 50 45Z"/></g>' +
+        shine('M31 21Q31.5 17 34 14.5', 0.45, 3.6) + shine('M57 21Q57.5 17 60 14.5', 0.45, 3.6) + shine('M10 43Q10 39 12 36.5', 0.4, 3.2) + shine('M35 63Q40 54 49 52.5', 0.45, 4)
     };
     Object.keys(pictures).forEach(function (k) {
       pictures[k] = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200"><g stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">' + pictures[k] + '</g></svg>') + '")';
@@ -21674,32 +21674,30 @@ window.BAF = window.BAF || {};
     return c;
   }
 
-  // {faces: what's on the line, near, nudge}. near is for an empty box that very nearly wasn't: 'short'
-  // when the third match is the next picture along, 'past' when it has just gone by. nudge is for a win
-  // that stops one short, then clunks into place. tease is for a smaller prize: a full row of something
-  // better, just above the line (0) or just below it (2).
+  // {faces: what's on the line, near, tease}. near is for an empty box that very nearly wasn't: 'short'
+  // when the third match is the next picture along, 'past' when it has just gone by. tease is for a
+  // smaller prize: a full row of something better, just above the line (0) or just below it (2).
   function reelsFor(res) {
     if (res.outcome !== 'miss') {
       var face = REELS[res.outcome === 'berries' ? 'berries' : (res.rarity === 'cool' ? res.slot : res.rarity)] || REELS.epic;
       var better = face === REELS.fabtastic ? null : (face === REELS.epic || Math.random() < 0.6 ? REELS.fabtastic : REELS.epic);
       return {
-        faces: [face, face, face], near: '', nudge: Math.random() < 0.3,
+        faces: [face, face, face], near: '',
         tease: better && Math.random() < 0.55 ? { face: better, row: Math.random() < 0.5 ? 0 : 2 } : null
       };
     }
     var a = pickRandom([REELS.epic, REELS.fabtastic, REELS.fabtastic, REELS.hat, REELS.outfit, REELS.epic]);
     var others = REEL_FACES.filter(function (f) { return f !== a; });
     var b = pickRandom(others);
-    if (Math.random() < 0.8) return { faces: [a, a, b], near: Math.random() < 0.5 ? 'short' : 'past', nudge: false };
-    return { faces: [a, b, Math.random() < 0.5 ? a : pickRandom(others)], near: '', nudge: false };
+    if (Math.random() < 0.8) return { faces: [a, a, b], near: Math.random() < 0.5 ? 'short' : 'past' };
+    return { faces: [a, b, Math.random() < 0.5 ? a : pickRandom(others)], near: '' };
   }
 
-  // How far round a reel is, 0 to 1, at time t (0 to 1): steady at first, then slower and slower.
-  // The higher p is, the longer it creeps at the end.
-  function reelEase(t, p) {
-    var c = 0.5;
-    var A = 1 / (Math.pow(1 - c, p - 1) * (c * p + 1 - c));
-    return t < c ? p * A * Math.pow(1 - c, p - 1) * t : 1 - A * Math.pow(1 - t, p);
+  // How far round a reel is, 0 to 1, at time t (0 to 1). It goes at full tilt until c, then slows at a steady
+  // rate and is only still at the very end, right on its picture.
+  function reelEase(t, c) {
+    var speed = 2 / (1 + c);
+    return t < c ? speed * t : 1 - speed * (1 - t) * (1 - t) / (2 * (1 - c));
   }
 
   function mmSpin(res, done) {
@@ -21723,7 +21721,8 @@ window.BAF = window.BAF || {};
       var strip = node.firstElementChild;
       var now = Array.prototype.map.call(strip.children, function (c) { return c.getAttribute('data-face'); }).slice(0, 3);
       var last = i === 2 && tense;
-      var n = Math.round(REEL_PACE * ms[i] / 1000 / (last ? 1.5 : 1.333));
+      var c = last ? 0.25 : 0.5;     // with a pair up, the last one takes much longer to slow down
+      var n = Math.round(REEL_PACE * ms[i] / 1000 * (1 + c) / 2);
       var list = [];
       for (var k = 0; k < n; k++) list.push(pickRandom(REEL_FACES));
       list[1] = faces[i];
@@ -21733,10 +21732,10 @@ window.BAF = window.BAF || {};
       strip.innerHTML = '';
       list.concat(now).forEach(function (f) { strip.appendChild(reelCell(f)); });
       node.classList.remove('is-match');
-      var r = { node: node, strip: strip, from: n + 1, to: last && plan.nudge ? 2 : 1, ms: ms[i], p: last ? 3 : 2, at: 0, start: 0 };
+      var r = { node: node, strip: strip, from: n + 1, ms: ms[i], c: c, at: 0, speed: REEL_PACE, seen: 0, soon: null };
       r.move = function (at) {
         r.at = at;
-        strip.style.transform = 'translate3d(0, ' + (top - at * cell).toFixed(1) + 'px, 0)';
+        strip.style.transform = 'translate3d(0, ' + (top - at * cell).toFixed(2) + 'px, 0)';
       };
       r.move(r.from);
       return r;
@@ -21764,74 +21763,61 @@ window.BAF = window.BAF || {};
       mmLater(done, win ? 950 : (plan.near ? 1250 : 700));
     };
 
+    // Once a reel has stopped, it stays exactly where it is
     var stop = function (i) {
       if (stopped !== i) return;
       stopped++;
-      var r = reels[i];
-      r.move(r.to);
-      Audio.playReelStop(i, i < 2 ? i === 0 || tense : false);
-      if (!(i === 2 && plan.nudge)) again(r.node, 'is-stop');
+      reels[i].move(1);
+      Audio.playReelStop(i, i < 2 ? i === 0 || tense : win);
       if (i === 1 && tense) {
         reels[0].node.classList.add('is-match');
         reels[1].node.classList.add('is-match');
         el.mmCabinet.classList.add('is-tense');
         el.mmSign.textContent = 'Two of a kind\u2026';
       }
-      if (i < 2) return;
-      if (!plan.nudge) {
-        finish();
-        return;
-      }
-      // One short! Or is it...
-      Audio.playSoClose();
-      mmLater(function () { if (!over) nudge(130); }, 900);
-    };
-
-    var nudge = function (time) {
-      var r = reels[2];
-      r.from = r.at;
-      r.to = 1;
-      r.ms = time;
-      r.p = 1;
-      r.start = window.performance.now();
-      r.last = true;
+      if (i === 2) finish();
     };
 
     var frame = function (ts) {
       if (over || machine.phase !== 'spinning') return;
       if (!began) began = ts;
       reels.forEach(function (r, i) {
-        if (i < stopped && !r.last) return;
-        var t = Math.max(0, Math.min(1, (ts - (r.start || began)) / r.ms));
+        if (i < stopped) return;
         var was = Math.floor(r.at);
-        var at = r.from + (r.to - r.from) * (r.p === 1 ? t : reelEase(t, r.p));
+        var before = r.at;
+        var t;
+        var at;
+        if (r.soon) {
+          // From the speed it was doing down to nothing, in one smooth curve
+          var h = r.soon;
+          if (!h.start) h.start = r.seen;
+          t = Math.min(1, (ts - h.start) / h.ms);
+          at = h.from - (h.from - 1) * (1.5 * t - 0.5 * t * t * t);
+        } else {
+          t = Math.max(0, Math.min(1, (ts - began) / r.ms));
+          at = r.from + (1 - r.from) * reelEase(t, r.c);
+        }
         r.move(at);
+        if (ts > r.seen && r.seen) r.speed = (before - at) * 1000 / (ts - r.seen);
+        r.seen = ts;
         // A tick for each picture that goes by on the next reel to stop, climbing when there's a pair up
         if (i === stopped && Math.floor(at) < was) Audio.playReelTick(i === 2 && tense ? Math.max(0, 14 - was) : 0);
-        if (t < 1) return;
-        if (r.last) {
-          Audio.playReelStop(2, true);
-          again(r.node, 'is-stop');
-          finish();
-        } else stop(i);
+        if (t === 1) stop(i);
       });
       window.requestAnimationFrame(frame);
     };
     window.requestAnimationFrame(frame);
 
-    // A tap stops whichever is next. It can't change what they land on.
+    // Each tap has the next one slow down and stop early. It can't change what they land on.
     machine.hurry = function () {
       if (over || Date.now() - since < 600) return;
-      if (stopped === 3) {
-        if (!reels[2].last) nudge(60);
-        return;
-      }
-      var r = reels[stopped];
-      if (r.p === 1) return;
-      r.from = r.at;
-      r.ms = 130;
-      r.p = 1;
-      r.start = window.performance.now();
+      var r = reels.filter(function (x, i) { return i >= stopped && !x.soon; })[0];
+      if (!r || !r.seen) return;
+      // Take out the pictures still to come, all but the last few. The ones on show don't move.
+      var spare = Math.floor(r.at) - 4;
+      for (var k = 0; k < spare; k++) r.strip.removeChild(r.strip.children[3]);
+      if (spare > 0) r.move(r.at - spare);
+      r.soon = { from: r.at, ms: Math.max(60, 1500 * (r.at - 1) / Math.max(0.5, r.speed)), start: 0 };
     };
   }
 
@@ -21981,7 +21967,7 @@ window.BAF = window.BAF || {};
     setPull(0);
     el.mmCabinet.classList.remove('is-jackpot', 'is-tense', 'is-near');
     Array.prototype.forEach.call(el.mmReels.children, function (reel) {
-      reel.classList.remove('is-match', 'is-stop');
+      reel.classList.remove('is-match');
       if (reel.firstElementChild.children.length >= 3) return;
       for (var i = 0; i < 3; i++) reel.firstElementChild.appendChild(reelCell(pickRandom(REEL_FACES)));
     });
