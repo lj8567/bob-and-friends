@@ -2957,6 +2957,36 @@
     .friend-flame { flex: 0 0 auto; width: 19px; height: 22px; margin: -4px 0 -2px; }
     .friend-who .friend-when { font-size: 10.5px; opacity: 0.85; }
     .friend-best { flex: 0 0 auto; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .friend-daily { margin: 0 0 9px; font-size: 13px; font-weight: 800; line-height: 1.25; text-align: center; color: var(--ink-soft); }
+
+    /* A friend's row, with today's present for them in its bottom corner */
+    .friend-line { position: relative; }
+    .friend-line .friend-best { align-self: flex-start; min-width: 66px; margin-top: 5px; text-align: right; }
+    .friend-line .friend-best.is-none { max-width: none; margin-top: 7px; white-space: nowrap; }
+    .friend-gift {
+      position: absolute;
+      right: 9px;
+      bottom: 7px;
+      min-width: 68px;
+      height: 28px;
+      padding: 0 8px 1px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFE48A 0%, var(--honey) 75%, #F0B642 100%);
+      box-shadow: 0 2px 0 var(--ink);
+      color: var(--ink);
+      font-family: var(--font-storybook);
+      font-size: 12.5px;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .friend-gift::after { content: ''; position: absolute; inset: -9px -7px -7px -8px; }     /* easier to hit than it looks */
+    .friend-gift:active { transform: translateY(2px); box-shadow: none; }
+    .friend-gift:disabled { cursor: default; transform: none; }
+    .friend-gift.is-sent { border-color: transparent; background: none; box-shadow: none; color: #3F7A35; }
     .friend-best.is-none { max-width: 58px; font-size: 11px; font-weight: 800; line-height: 1.15; text-align: right; color: var(--ink-soft); }
 
     @media (max-width: 350px) {
@@ -2965,6 +2995,8 @@
       .friend-who b { flex-wrap: wrap; gap: 1px 5px; font-size: 14px; }
       .friend-who small span { display: none; }
       .friend-best { font-size: 13.5px; }
+      .friend-gift { right: 7px; min-width: 62px; padding: 0 6px 1px; font-size: 12px; }
+      .friend-line .friend-best { min-width: 60px; }
     }
 
     .friends-bell { width: 100%; margin-top: 11px; padding: 10px 12px 12px; font-size: 16px; }
@@ -4848,6 +4880,7 @@ if ('serviceWorker' in navigator) {
           </div>
           <div class="modal-actions">
             <button type="button" class="sb-btn sb-btn-honey is-hidden" id="btn-gift-wear">Wear it now</button>
+            <button type="button" class="sb-btn sb-btn-honey is-hidden" id="btn-gift-back"></button>
             <button type="button" class="sb-btn sb-btn-play" id="btn-gift-go"></button>
           </div>
         </div>
@@ -18124,7 +18157,8 @@ if ('serviceWorker' in navigator) {
  * Bob and Friends - Online
  * The one shared group: everyone who joins can see everyone else's best climb, house and animals.
  * This file does the talking to Supabase; friends.js shows it, and engine.js draws the lines in the sky.
- * It fetches any presents sent to this player too (supabase/gifts.sql), which gifts.js hands over.
+ * It fetches any presents sent to this player too (supabase/gifts.sql), which gifts.js hands over,
+ * and sends the ones they give their friends (supabase/daily.sql).
  *
  * The game never waits for any of this. What was last seen is kept on the phone, so the board and
  * the lines still work with no signal, and anything new is sent the next time there is some.
@@ -18154,6 +18188,7 @@ if ('serviceWorker' in navigator) {
   //   sent                         what everyone else can see of them now, to tell when there's news
   //   list, listAt                 the board as last seen
   //   gifts                        presents waiting for them, and any opened that the server hasn't heard about
+  //   given                        {day, to}: which friends have had today's present from them
   //   leaving                      asked to go, but there was no signal to say so
   //   seen                         they've looked at the Friends page
   var me = {};
@@ -18346,7 +18381,8 @@ if ('serviceWorker' in navigator) {
     if (!row || !clip(row.id, 1e15)) return null;
     return {
       id: clip(row.id, 1e15), message: typeof row.message === 'string' ? row.message.slice(0, 160).trim() : '',
-      berries: clip(row.berries, 1e5), spins: clip(row.spins, 20), item: typeof row.item === 'string' ? row.item : ''
+      berries: clip(row.berries, 1e5), spins: clip(row.spins, 20), item: typeof row.item === 'string' ? row.item : '',
+      from: typeof row.sender === 'string' && !row.spins && !row.item ? row.sender : ''      // the friend who sent it, if one did
     };
   }
 
@@ -18366,14 +18402,38 @@ if ('serviceWorker' in navigator) {
     return tellOpened().catch(function () {}).then(function () {      // (it'll be told another time)
       var since = Date.now() - giftsAt;
       if (!now && giftsAt && since >= 0 && since < LIST_EVERY_MS) return;
-      return asMe('GET', '/rest/v1/gifts?select=id,message,berries,spins,item&opened_at=is.null&order=id.asc&limit=20').then(function (rows) {
+      return asMe('GET', '/rest/v1/gifts?select=id,message,berries,spins,item,sender&opened_at=is.null&order=id.asc&limit=100').then(function (rows) {
         if (!Array.isArray(rows)) throw fail('offline');
+        // From someone who's only just joined? Then the board as last seen doesn't have their name
+        var known = (me.list || []).map(function (p) { return p.id; });
+        var isNew = rows.some(function (row) { return row.sender && known.indexOf(row.sender) === -1; });
+        return isNew ? getList().then(function () { return rows; }, function () { return rows; }) : rows;
+      }).then(function (rows) {
         giftsAt = Date.now();
         var news = JSON.stringify(rows) !== JSON.stringify(me.gifts || []);
         me.gifts = rows;
         keep();
         if (news) changed();
       });
+    });
+  }
+
+  // ---- a present a day for each friend ----
+  // The server keeps count, so what's kept here is only for showing who's had theirs
+  function gaveToday(id) {
+    return Boolean(me.given && me.given.day === dayNumber(new Date()) && me.given.to.indexOf(id) !== -1);
+  }
+
+  // Comes back with 'sent', 'already', 'full' or 'gone': see supabase/daily.sql
+  function give(id) {
+    var day = dayNumber(new Date());
+    return asMe('POST', '/rest/v1/rpc/give_berries', { friend: id, on_day: new Date(day * 864e5).toISOString().slice(0, 10) }).then(function (said) {
+      if (said === 'sent' || said === 'already') {
+        if (!me.given || me.given.day !== day) me.given = { day: day, to: [] };
+        if (me.given.to.indexOf(id) === -1) me.given.to.push(id);
+        keep();
+      }
+      return said;
     });
   }
 
@@ -18493,6 +18553,9 @@ if ('serviceWorker' in navigator) {
         return g && !BAF.Storage.giftOpened(g.id) && (!g.item || BAF.Storage.findGift(g.item)) && (g.message || g.berries || g.spins || g.item);
       });
     },
+
+    gaveToday: gaveToday,
+    give: give,
 
     hasSeen: function () { return Boolean(me.seen); },
     markSeen: function () {
@@ -25827,8 +25890,8 @@ window.BAF = window.BAF || {};
 <script data-module="friends.js">
 /**
  * Bob and Friends - Friends
- * The Friends page (joining, the board, changing nickname and leaving), visits to other players'
- * houses, and the strip on the title screen that says how the player is doing.
+ * The Friends page (joining, the board, a present a day for each friend, changing nickname and
+ * leaving), visits to other players' houses, and the strip on the title screen that says how the player is doing.
  * online.js does all the talking to the server; everything shown here comes from what it last saw.
  *
  * Visits are for looking only: they draw from the friend's profile and never touch BAF.Storage.
@@ -25880,6 +25943,14 @@ window.BAF = window.BAF || {};
       x: box.w / 2, y: box.h - 4 - hop * 3, formId: form, hatId: gear.hatId, outfitId: gear.outfitId,
       vx: 0, vy: hop > 0 ? -60 : 0, squash: hop > 0 ? 0 : 0.05, facing: 1, time: t, scale: scale, noAura: true
     });
+  }
+
+  // What O.give() had to say about a present for a friend
+  function giftNews(said, name) {
+    if (said === 'sent') return '50 blueberries are on their way to ' + name + '!';
+    if (said === 'already') return name + ' has had today\u2019s present. Send another tomorrow!';
+    if (said === 'full') return name + ' has a pile of your presents to open first!';
+    return name + ' isn\u2019t on the board any more';
   }
 
   function whatWentWrong(e, name) {
@@ -26063,6 +26134,12 @@ window.BAF = window.BAF || {};
         body.appendChild(make('p', 'friend-crown', '\uD83D\uDC51 ' + names.join(' and ') + ' won last week with ' + num(kings[0].lastWeek) + 'm!'));
       }
 
+      var pals = everyone.filter(function (p) { return !p.me; });
+      if (pals.length) {
+        body.appendChild(make('p', 'friend-daily', '\uD83C\uDF81 ' + (pals.every(function (p) { return O.gaveToday(p.id); })
+          ? 'All sent! You can send more tomorrow.' : 'Send each friend 50 blueberries a day, for free!')));
+      }
+
       if (week) everyone = everyone.slice().sort(function (a, b) { return b.week - a.week || a.place - b.place; });
       var list = make('div', 'friend-list');
       everyone.forEach(function (p) {
@@ -26099,7 +26176,14 @@ window.BAF = window.BAF || {};
           K.sound('playJump', true);
           BAF.Pages.open('visit', p);
         });
-        list.appendChild(row);
+        if (p.me) {
+          list.appendChild(row);
+          return;
+        }
+        var line = make('div', 'friend-line');
+        line.appendChild(row);
+        line.appendChild(friends.giftButton(p));
+        list.appendChild(line);
       });
       body.appendChild(list);
       if (everyone.length === 1) {
@@ -26121,6 +26205,33 @@ window.BAF = window.BAF || {};
       foot.appendChild(button('Change nickname', '', function () { friends.ask('name'); }));
       foot.appendChild(button('Leave', '', function () { friends.ask('leave'); }));
       body.appendChild(foot);
+    },
+
+    // Sits in the corner of a friend's row: today's present for them, or a tick once it's gone
+    giftButton: function (p) {
+      var done = O.gaveToday(p.id);
+      var b = make('button', 'friend-gift' + (done ? ' is-sent' : ''), done ? 'Sent \u2713' : '\uD83C\uDF81 Send');
+      b.type = 'button';
+      b.disabled = done;
+      b.setAttribute('aria-label', done ? p.name + ' has had today\u2019s present' : 'Send ' + p.name + ' 50 blueberries');
+      b.addEventListener('click', function () {
+        BAF.Audio.unlock();
+        K.sound('playJump', false);
+        b.disabled = true;
+        b.textContent = 'Sending\u2026';
+        O.give(p.id).then(function (said) {
+          if (said === 'sent') {
+            K.sound('playCoin', 6);
+            var r = b.getBoundingClientRect();
+            if (r.width) BAF.UI.burst(r.left + r.width / 2, r.top + r.height / 2, '', 12);
+          }
+          BAF.UI.toast(giftNews(said, p.name));
+        }, function (e) {
+          K.sound('playCloudPoof');
+          BAF.UI.toast(e.why === 'offline' ? 'No signal just now. Have another go in a moment!' : 'That didn\u2019t work. Have another go in a moment!');
+        }).then(friends.redraw);
+      });
+      return b;
     },
 
     // Lets the tour know it can carry on, and the page shut again
@@ -26161,7 +26272,7 @@ window.BAF = window.BAF || {};
       var body = $('friends-body');
       for (var i = 0; i < friends.faces.length; i++) {
         var f = friends.faces[i];
-        var top = f.canvas.parentNode.offsetTop - body.offsetTop - body.scrollTop;
+        var top = f.canvas.parentNode.getBoundingClientRect().top - body.getBoundingClientRect().top;
         if (top < body.clientHeight && top > -90) drawAnimal(f.canvas, f.form, f.gear, t + i * 0.7, f.scale);
       }
     }
@@ -26312,7 +26423,10 @@ window.BAF = window.BAF || {};
 /**
  * Bob and Friends - Presents
  * The card on the home screen for a present or a message that's been sent to this player. They're
- * sent from supabase/gifts.sql, online.js fetches them, and BAF.Storage.openGift hands over what's inside.
+ * sent from supabase/gifts.sql, or by a friend from the Friends page (supabase/daily.sql). online.js
+ * fetches them, and BAF.Storage.openGift hands over what's inside.
+ *
+ * All the ones from friends come on one card, with a button to send some back.
  *
  * greet() in audio_ui.js decides when: only at home, with nothing else open, and one at a time.
  */
@@ -26331,8 +26445,9 @@ window.BAF = window.BAF || {};
   var DROP = 0.55;        // seconds it takes to land
   var POP = 0.6;          // and for its lid to fly off
 
-  // The one on show: {gift, note: it's only a message, opened, since, at: when it landed here,
-  // popped: when it was opened, holds: draws what came out of it}. null when there isn't one.
+  // The one on show: {gift, all: every present on this card, note: it's only a message, opened, since, at: when it landed here,
+  // popped: when it was opened, holds: draws what came out of it, back: friends who could be sent one
+  // in return}. null when there isn't one.
   var on = null;
   var raf = 0;
 
@@ -26352,25 +26467,83 @@ window.BAF = window.BAF || {};
   }
 
   function wrap(gift) {
-    on = { gift: gift, note: !gift.berries && !gift.spins && !gift.item, opened: false, since: Date.now(), at: clock(), popped: 0, holds: null };
+    var all = gift.from ? O.gifts().filter(function (g) { return g.from; }) : [gift];
+    on = { gift: gift, all: all, note: !gift.berries && !gift.spins && !gift.item, opened: false, since: Date.now(), at: clock(), popped: 0, holds: null };
     $('gift-modal').classList.toggle('is-wrapped', !on.note);
-    $('gift-title').textContent = on.note ? 'A message for you!' : 'A present for you!';
-    $('gift-line').textContent = on.note ? '' : 'Pigeozzle flew it all the way here. What could it be?';
+    $('gift-title').textContent = on.note ? 'A message for you!' : (gift.from ? fromWhom(all) : 'A present for you!');
+    $('gift-line').textContent = on.note ? '' : 'Pigeozzle flew ' + (all.length > 1 ? 'them all the way here!' : 'it all the way here.' + (gift.from ? '' : ' What could it be?'));
     $('gift-message').textContent = on.note ? gift.message : '';
     $('gift-wins').innerHTML = '';
     $('btn-gift-wear').classList.add('is-hidden');
-    $('btn-gift-go').textContent = on.note ? lastWord() : 'Open it!';
+    $('btn-gift-back').classList.add('is-hidden');
+    $('btn-gift-go').textContent = on.note ? lastWord() : (all.length > 1 ? 'Open them!' : 'Open it!');
     K.sound('playMission', false);
+  }
+
+  // ---- from friends ----
+  function nameOf(id) {
+    var p = O.everyone().filter(function (f) { return f.id === id; })[0];
+    return p ? p.name : 'a friend';      // (who's left the board, or only just joined it)
+  }
+
+  function fromWhom(all) {
+    var one = all.every(function (g) { return g.from === all[0].from; });
+    return (all.length > 1 ? 'Presents' : 'A present') + ' from ' + (one ? nameOf(all[0].from) : 'your friends') + '!';
+  }
+
+  // Opens every one on the card, and adds up what each friend sent: {berries, friends: [{id, berries, count}]}.
+  // null if they've all been opened already.
+  function openAll() {
+    var won = { berries: 0, friends: [] };
+    on.all.forEach(function (g) {
+      var got = BAF.Storage.openGift(g);
+      if (!got) return;
+      var f = won.friends.filter(function (x) { return x.id === g.from; })[0];
+      if (!f) won.friends.push(f = { id: g.from, berries: 0, count: 0 });
+      f.berries += got.berries;
+      f.count++;
+      won.berries += got.berries;
+    });
+    return won.friends.length ? won : null;
+  }
+
+  // Whichever of them are still on the board and haven't had today's from this player
+  function offerBack(friends) {
+    var here = O.everyone();
+    on.back = friends.map(function (f) { return f.id; }).filter(function (id) {
+      return !O.gaveToday(id) && here.some(function (p) { return p.id === id && !p.me; });
+    });
+    var b = $('btn-gift-back');
+    b.disabled = false;
+    b.textContent = 'Send 50 back';
+    b.classList.toggle('is-hidden', !on.back.length);
+  }
+
+  function sendBack() {
+    if (!on || !on.back || !on.back.length || Date.now() - on.since < TAPS_FROM) return;
+    var mine = on;
+    BAF.Audio.unlock();
+    K.sound('playJump', false);
+    $('btn-gift-back').disabled = true;
+    $('btn-gift-back').textContent = 'Sending\u2026';
+    Promise.all(on.back.map(function (id) { return O.give(id); })).then(function (said) {
+      var n = said.filter(function (s) { return s === 'sent'; }).length;
+      BAF.UI.toast(!n ? 'They\u2019ve got plenty from you already!' : (n > 1 ? 'Your presents are on their way!' : '50 blueberries are on their way back!'));
+      if (on === mine) putAway();
+    }, function (e) {
+      BAF.UI.toast(e.why === 'offline' ? 'No signal just now. Have another go in a moment!' : 'That didn\u2019t work. Have another go in a moment!');
+      if (on === mine) offerBack(mine.all.map(function (g) { return { id: g.from }; }));
+    });
   }
 
   // What the button says once there's nothing left to do but put it away
   function lastWord() {
-    var more = O.gifts().some(function (g) { return g.id !== on.gift.id; });
+    var more = O.gifts().some(function (g) { return on.all.every(function (a) { return a.id !== g.id; }); });
     return more ? 'Next one!' : (on.note ? 'Lovely!' : 'Thank you!');
   }
 
   function open() {
-    var won = BAF.Storage.openGift(on.gift);
+    var won = on.gift.from ? openAll() : BAF.Storage.openGift(on.gift);
     if (!won) {          // it has been already, somewhere else
       putAway();
       return;
@@ -26381,10 +26554,15 @@ window.BAF = window.BAF || {};
     $('gift-modal').classList.remove('is-wrapped');
     $('gift-title').textContent = 'Just for you!';
     $('gift-line').textContent = '';
-    $('gift-message').textContent = on.gift.message;
+    $('gift-message').textContent = won.friends ? '' : on.gift.message;
     var wins = $('gift-wins');
     if (won.prize) wins.appendChild(prizeRow(won));
-    if (won.berries) wins.appendChild(row('\uD83E\uDED0', '+' + num(won.berries) + (won.berries === 1 ? ' blueberry' : ' blueberries')));
+    if (won.friends) {
+      won.friends.forEach(function (f) {
+        wins.appendChild(row('\uD83E\uDED0', '+' + num(f.berries) + ' blueberries', 'From ' + nameOf(f.id) + (f.count > 1 ? ', in ' + f.count + ' presents' : '')));
+      });
+      offerBack(won.friends);
+    } else if (won.berries) wins.appendChild(row('\uD83E\uDED0', '+' + num(won.berries) + (won.berries === 1 ? ' blueberry' : ' blueberries')));
     if (won.spins) wins.appendChild(row('\uD83C\uDFB0', won.spins === 1 ? 'A free spin' : won.spins + ' free spins', 'Ready whenever you are, at the Spin Machine'));
     $('gift-inside').scrollTop = 0;
     for (var i = 0; i < wins.children.length; i++) wins.children[i].style.animationDelay = 260 + i * 130 + 'ms';
@@ -26662,6 +26840,7 @@ window.BAF = window.BAF || {};
     BAF.UI.wear(on.wear.slot, on.wear.formId, on.wear.item.id);
     putAway();
   });
+  $('btn-gift-back').addEventListener('click', sendBack);
   window.addEventListener('keydown', function (ev) {
     if (!on || (ev.code !== 'Space' && ev.code !== 'Enter')) return;
     ev.stopPropagation();
@@ -26976,8 +27155,8 @@ window.BAF = window.BAF || {};
 <script data-module="push.js">
 /**
  * Bob and Friends - Notifications
- * A friend's new best, a full Berry Box, a streak about to end, and good morning. They're worked out
- * and sent by supabase/push.sql, since a phone can't remind itself while the game is shut; sw.js
+ * A friend's new best or present, a full Berry Box, a streak about to end, and good morning. They're
+ * worked out and sent by supabase/push.sql, since a phone can't remind itself while the game is shut; sw.js
  * shows them. This switches them on and off, and keeps the server up to date with how the game is going.
  *
  * Only for players on the Friends board, as that's how the server knows who's who.
@@ -27122,7 +27301,8 @@ window.BAF = window.BAF || {};
   var AWAY_MS = 60000;    // back after this long counts as opening it again
   var TAPS_FROM = 400;    // ms before a tap counts, so one meant for whatever was there before doesn't
   var IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var WHY = [['\uD83C\uDFC6', 'A friend climbs a new best'], ['\uD83D\uDCE6', 'Your Berry Box is full'],
+  var WHY = [['\uD83C\uDFC6', 'A friend climbs a new best'], ['\uD83C\uDF81', 'A friend sends you a present'],
+    ['\uD83D\uDCE6', 'Your Berry Box is full'],
     ['\uD83D\uDD25', 'Your streak is about to end'], ['\u2600\uFE0F', 'It\u2019s a new day, and time for a climb']];
   var HOW = IPHONE ? [['1', 'Open your iPhone\u2019s Settings app'], ['2', 'Tap Notifications, then Bob and Friends'], ['3', 'Turn on Allow Notifications, and come back here']]
     : [['1', 'Open your phone\u2019s Settings app'], ['2', 'Find this game under Apps, and tap Notifications'], ['3', 'Turn them on, and come back here']];
