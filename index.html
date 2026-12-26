@@ -18468,9 +18468,10 @@ if ('serviceWorker' in navigator) {
     });
   }
 
-  // One player has it harder than everybody else: a steeper sky (engine.js), no Second Chance, and a
-  // Spin Machine that's never kind. It goes by nickname, so it's here that it's changed or taken away.
-  var HARD_NAME = 'dan';
+  // A few players have it harder than everybody else: a steeper sky (engine.js), no Second Chance, and a
+  // Spin Machine that's never kind. It goes by nickname (in small letters here), so this is the place to
+  // add someone or let them off.
+  var HARD_NAMES = ['dan', 'claudie'];
 
   function isIn() { return Boolean(me.name && me.refresh && !me.leaving); }
 
@@ -18540,7 +18541,7 @@ if ('serviceWorker' in navigator) {
     isIn: isIn,
     rival: rival,
     name: function () { return me.name || ''; },
-    hard: function () { return (me.name || '').trim().toLowerCase() === HARD_NAME; },
+    hard: function () { return HARD_NAMES.indexOf((me.name || '').trim().toLowerCase()) !== -1; },
     listAt: function () { return me.listAt || 0; },
     everyone: everyone,
     onChange: function (fn) { listeners.push(fn); },
@@ -19536,8 +19537,8 @@ window.BAF = window.BAF || {};
     return pool;
   }
 
-  // The one player the regular box never pays out for (see hard() in online.js). Clovers promise a
-  // win, so they aren't given or shown one; any they had are kept as they were.
+  // The players the regular box never pays out for (see hard() in online.js). Clovers promise a win,
+  // so they aren't given or shown any; ones they already had are kept as they were.
   function neverLucky() { return Boolean(BAF.Online && BAF.Online.hard()); }
 
   // Which Fabtastic piece a new bolt of fabric is for. Three are on the go at a time, the most
@@ -27588,7 +27589,7 @@ window.BAF = window.BAF || {};
   const LEAP_START = [4000, 125, 165];
   const LEAP_FULL = [20000, 215, 290];
 
-  // One player gets a steeper sky than everybody else (see hard() in online.js). From STEEP_FROM the ledges shrink
+  // Some players get a steeper sky than everybody else (see hard() in online.js). From STEEP_FROM the ledges shrink
   // and thin out faster and faster and the baddies crowd in, until past STEEP_TOP there's nothing left to stand
   // on. Every bounce and rescue there is, one after another, lifts nobody 5,000m, so it's always over by 40,000m.
   const STEEP_FROM = 20000;
