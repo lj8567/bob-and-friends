@@ -2875,6 +2875,11 @@
       white-space: nowrap;
     }
 
+    /* In a close-up: the way to the room's furniture, big and gold, and the way back out on a line below it */
+    .house-bar-bottom #btn-house-room { flex: 0 0 100%; max-width: 372px; padding: 15px 18px 17px; font-size: 21px; }
+    .house-bar-bottom #btn-house-out { flex: 0 0 100%; max-width: 372px; padding: 8px 18px 9px; border-width: 2.5px; border-radius: 15px; font-size: 14.5px; box-shadow: 0 3.5px 0 var(--ink); }
+    #btn-house-room.is-hidden { display: none; }
+
     #btn-house-night { background: linear-gradient(180deg, #3D4C93 0%, #232C5C 100%); color: #FFF6DE; min-width: 104px; }
     #house-page.is-night #btn-house-night { background: linear-gradient(180deg, #DDF3FF 0%, #9BD7F5 100%); color: var(--ink); }
     #house-page.is-night, #visit-page.is-night { background: #1B2450; }
@@ -2962,6 +2967,7 @@
       .friend-best { font-size: 13.5px; }
     }
 
+    .friends-bell { width: 100%; margin-top: 11px; padding: 10px 12px 12px; font-size: 16px; }
     .friends-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
     .friends-foot .sb-btn { padding: 8px 6px 9px; border-width: 2.5px; border-radius: 14px; font-size: 13.5px; box-shadow: 0 3.5px 0 var(--ink); }
 
@@ -3075,6 +3081,23 @@
       height: auto;
       aspect-ratio: 180 / 128;
       max-height: 33vh;
+    }
+
+    /* What the next level wins */
+    #deco-next { flex: 0 0 auto; margin-bottom: 7px; padding: 5px 10px 6px; border: 2px solid var(--ink); border-radius: 12px; background: linear-gradient(180deg, #F3EBFF 0%, #DCC8FB 100%); color: var(--ink); font-size: 12.5px; font-weight: 700; line-height: 1.25; text-align: center; }
+    #deco-next b { font-weight: 900; }
+    #deco-next.is-hidden { display: none; }
+    /* Shorter phones: a smaller picture, so the furniture itself keeps its room */
+    @media (max-height: 700px) { #deco-canvas { max-height: 26vh; } }
+    @media (max-height: 600px) {
+      #deco-canvas { max-height: 17vh; }
+      #deco-page .plaque-sub { display: none; }
+      #deco-page .boutique-plaque, #deco-next, #deco-page .deco-counter { margin-bottom: 5px; }
+      #deco-grid { min-height: 100px; }
+    }
+    @media (max-width: 350px) {
+      #deco-tabs { gap: 4px; }
+      #deco-tabs .boutique-tab { padding: 7px 0; font-size: 10px; }
     }
 
     #deco-pills {
@@ -3729,6 +3752,7 @@
       touch-action: manipulation;
     }
 
+    .setting.is-hidden { display: none; }
     .setting-icon, .setting-icon svg { width: 26px; height: 26px; display: block; }
     .setting-icon { font-size: 21px; line-height: 26px; text-align: center; }
     .setting-name { flex: 1 1 auto; }
@@ -4432,7 +4456,7 @@ if ('serviceWorker' in navigator) {
 
       <!-- ==================== HOUSE ==================== -->
       <div id="house-page" class="modal-backdrop page is-hidden" role="dialog" aria-modal="true" aria-label="Bob's House">
-        <canvas id="house-canvas" aria-label="Cut-away house. Tap a room for a closer look, and again to open that animal's wardrobe."></canvas>
+        <canvas id="house-canvas" aria-label="Cut-away house. Tap a room for a closer look, and again for its furniture."></canvas>
         <div class="house-bar house-bar-top">
           <button type="button" class="sb-icon-btn" data-close-page aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
           <div class="house-title">Home Sweet Home</div>
@@ -4445,8 +4469,8 @@ if ('serviceWorker' in navigator) {
           </div>
           <button type="button" class="sb-btn when-whole" id="btn-house-night">🌙 Night</button>
           <button type="button" class="sb-btn sb-btn-honey when-whole" id="btn-house-deco">🛋️ Furniture Shop</button>
-          <button type="button" class="sb-btn when-close" id="btn-house-out">↩ Whole house</button>
-          <button type="button" class="sb-btn sb-btn-honey when-close" id="btn-house-room">🎩 Wardrobe</button>
+          <button type="button" class="sb-btn sb-btn-honey when-close" id="btn-house-room">🛋️ Furniture</button>
+          <button type="button" class="sb-btn when-close" id="btn-house-out">↩ Back to whole house</button>
         </div>
       </div>
 
@@ -4471,6 +4495,7 @@ if ('serviceWorker' in navigator) {
             <button type="button" class="boutique-close-btn" data-close-page aria-label="Close shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
           <div class="shop-window-stage"><div id="deco-lock"></div><div id="deco-xp"><span class="level-tag" id="deco-level">Level 1</span><div class="xp-track"><div class="xp-fill" id="deco-xp-fill"></div><span class="xp-text" id="deco-xp-text"></span></div></div><canvas id="deco-canvas" aria-hidden="true"></canvas></div>
+          <div id="deco-next" class="is-hidden"></div>
           <div id="deco-pills" role="tablist" aria-label="Choose a room">
             <button type="button" class="form-pill" data-room="house">House</button>
             <button type="button" class="form-pill" data-room="bear">Bob</button>
@@ -4743,6 +4768,8 @@ if ('serviceWorker' in navigator) {
           <div class="settings-list">
             <button type="button" class="setting" id="btn-sound-set" role="switch" aria-checked="true"><span class="setting-icon" aria-hidden="true"></span><span class="setting-name">Sound</span><span class="setting-switch" aria-hidden="true"></span></button>
             <button type="button" class="setting" id="btn-music-set" role="switch" aria-checked="true"><span class="setting-icon" aria-hidden="true"></span><span class="setting-name">Music</span><span class="setting-switch" aria-hidden="true"></span></button>
+            <button type="button" class="setting is-hidden" id="btn-push-set" role="switch" aria-checked="false"><span class="setting-icon" aria-hidden="true">🔔</span><span class="setting-name">Notifications</span><span class="setting-switch" aria-hidden="true"></span></button>
+            <button type="button" class="setting is-hidden" id="btn-tilt-set" role="switch" aria-checked="false"><span class="setting-icon" aria-hidden="true">📱</span><span class="setting-name">Tilt to Steer</span><span class="setting-switch" aria-hidden="true"></span></button>
             <button type="button" class="setting" id="btn-stats-title"><span class="setting-icon" aria-hidden="true">📖</span><span class="setting-name">Stats</span><span class="setting-go" aria-hidden="true"></span></button>
             <button type="button" class="setting" id="btn-howto"><span class="setting-icon" aria-hidden="true">🐾</span><span class="setting-name">How to Play</span><span class="setting-go" aria-hidden="true"></span></button>
             <button type="button" class="setting is-hidden" id="btn-dev"><span class="setting-icon" aria-hidden="true">🛠️</span><span class="setting-name">Developer Tools</span><span class="setting-go" aria-hidden="true"></span></button>
@@ -17956,6 +17983,8 @@ if ('serviceWorker' in navigator) {
       if (now || !me.listAt || Date.now() - me.listAt > LIST_EVERY_MS || Date.now() < me.listAt) return getList();
     }).then(function () {
       return getGifts(now).catch(function () {});     // they'll keep: the board is what was asked for
+    }).then(function () {
+      if (BAF.Push) BAF.Push.tell();
     }).finally(function () { busy = null; });
     return busy;
   }
@@ -18049,6 +18078,9 @@ if ('serviceWorker' in navigator) {
     onChange: function (fn) { listeners.push(fn); },
     poke: poke,
     refresh: function () { return sync(true); },
+
+    // Asks the server for one of its functions, as this player (see push.js)
+    rpc: function (name, args) { return asMe('POST', '/rest/v1/rpc/' + name, args || {}); },
 
     // Presents still to be opened, first one first. One with something in it that this version of the
     // game hasn't heard of stays wrapped until there's a version that has.
@@ -18541,6 +18573,7 @@ window.BAF = window.BAF || {};
     save.seenRooms = o.seenRooms === undefined && save.seenHouse ? ROOM_ORDER.length : whole(o.seenRooms, ROOM_ORDER.length);
     save.seenLevels = o.seenLevels === true;
     save.night = o.night === true;
+    save.tilt = o.tilt === true;              // steering by leaning the phone (see tilt.js)
     save.refund = whole(o.refund);   // berries just handed back, until the player has been told
 
     // Levels replaced the Power Up shop. Upgrades bought there are paid back, once: powerLevel is
@@ -18673,6 +18706,7 @@ window.BAF = window.BAF || {};
     out.seenRooms = s.seenRooms;
     out.seenLevels = s.seenLevels;
     out.night = s.night;
+    out.tilt = s.tilt;
     out.refund = s.refund;
     out.retired = s.retired;
     out.missions = BAF.Missions.clean(s.missions);
@@ -21287,6 +21321,7 @@ window.BAF = window.BAF || {};
     if (!t.ready) return toast(t.icon + ' ' + t.about + '. Next one in ' + BAF.Loops.clock(t.left) + '.', 3600);
     var got = Storage.claimTimer(id);
     if (!got) return;
+    if (id === 'parcel' && BAF.Push) BAF.Push.tell();      // straight away, as they may well be off again
     var box = id === 'parcel';
     var lots = got.berries >= (box ? 200 : 50);
     var r = el.timers[id].getBoundingClientRect();
@@ -23023,8 +23058,10 @@ window.BAF = window.BAF || {};
           el.btnPlay.addEventListener('click', function () {
             Audio.unlock();
             Audio.playJump(true);
-            UI.setMode('playing');
-            if (typeof callbacks.onStartGame === 'function') callbacks.onStartGame();
+            BAF.Tilt.ready(function () {
+              UI.setMode('playing');
+              if (typeof callbacks.onStartGame === 'function') callbacks.onStartGame();
+            });
           });
         }
 
@@ -23567,10 +23604,6 @@ window.BAF = window.BAF || {};
       }
       setOverlay('shop', true);
       if (shopMode === 'shop') tip(shopSlot === 'outfit' ? 'outfits' : 'hats');
-    },
-
-    openWardrobe: function (formId) {
-      UI.openShop('hat', formId, 'wardrobe');
     },
 
     openHatShop: function () {
@@ -24216,7 +24249,7 @@ window.BAF = window.BAF || {};
 <script data-module="home_ui.js">
 /**
  * Bob and Friends - Home pages
- * House (cut-away by day or night, tap a room for a closer look and its wardrobe; the rooms open one at
+ * House (cut-away by day or night, tap a room for a closer look and its furniture; the rooms open one at
  * a time, going by every metre ever climbed), Portobello Road
  * furniture shop, Animal Levels, Bob's Scrapbook (stats), Missions with the stamp card, the
  * Day Streak and the developer tools.
@@ -24309,12 +24342,14 @@ window.BAF = window.BAF || {};
     var bar = document.querySelector('#' + h.el + ' .house-bar-top').getBoundingClientRect();
     var foot = document.querySelector('#' + h.el + ' .house-bar-bottom').getBoundingClientRect();
     var page = $(h.canvas).getBoundingClientRect();
-    if (close) el.classList.add('is-zoomed');
+    el.classList.add('is-zoomed');
+    var near = document.querySelector('#' + h.el + ' .house-bar-bottom').getBoundingClientRect();
+    el.classList.toggle('is-zoomed', close);
     var top = bar.bottom - page.top - 12;
     var bottom = foot.top - page.top - 4;
     var k = Math.min(box.w / H.HOUSE_W, (bottom - top) / H.HOUSE_H);
     return {
-      w: box.w, h: box.h, k: k, top: top, bottom: bottom,
+      w: box.w, h: box.h, k: k, top: top, bottom: bottom, near: near.top - page.top - 4,
       x: (box.w - H.HOUSE_W * k) / 2,
       y: top + ((bottom - top) - H.HOUSE_H * k) / 2
     };
@@ -24325,8 +24360,8 @@ window.BAF = window.BAF || {};
     var v = h.view;
     var r = h.zoom && BAF.House.roomRect(h.zoom);
     if (!r) return v;
-    var k = Math.max(v.k, Math.min((v.w - 14) / r.w, (v.bottom - v.top - 30) / r.h));
-    return { k: k, x: v.w / 2 - (r.x + r.w / 2) * k, y: (v.top + v.bottom) / 2 - (r.y + r.h / 2) * k };
+    var k = Math.max(v.k, Math.min((v.w - 14) / r.w, (v.near - v.top - 30) / r.h));
+    return { k: k, x: v.w / 2 - (r.x + r.w / 2) * k, y: (v.top + v.near) / 2 - (r.y + r.h / 2) * k };
   }
 
   function drawHousePage(h, t) {
@@ -24456,8 +24491,8 @@ window.BAF = window.BAF || {};
 
     frame: function (t) { drawHousePage(house, t); },
 
-    // The first tap on a room is for a closer look. Another on the same room goes in: an animal's
-    // wardrobe, or the furniture for the hall. A tap on the sky, the roof or the soil comes back out.
+    // The first tap on a room is for a closer look. Another on the same room goes in, to its furniture.
+    // A tap on the sky, the roof or the soil comes back out.
     tap: function (ev) {
       if (house.bounce) return;
       var key = roomAt(house, ev);
@@ -24490,16 +24525,13 @@ window.BAF = window.BAF || {};
 
     lookAt: function (key) {
       zoomTo(house, key);
-      if (!key) return;
-      var go = $('btn-house-room');
-      go.textContent = key === 'hall' ? '\uD83D\uDECB\uFE0F Furniture' : '\uD83C\uDFA9 Wardrobe';
-      go.classList.toggle('is-hidden', key === 'store');
+      $('btn-house-room').classList.toggle('is-hidden', key === 'store');
     },
 
-    // Into the room that's being looked at
+    // To the furniture for the room that's being looked at (an animal's wardrobe is a tab away from it)
     goIn: function () {
       if (house.zoom === 'hall') open('deco', 'house');
-      else if (FORMS.indexOf(house.zoom) !== -1) BAF.UI.openWardrobe(house.zoom);
+      else if (FORMS.indexOf(house.zoom) !== -1) open('deco', { room: house.zoom });
     },
 
     // The back button comes out of a close-up first, and only then shuts the page
@@ -24609,6 +24641,7 @@ window.BAF = window.BAF || {};
         $('deco-xp-fill').style.transform = 'scaleX(' + bar.fill.toFixed(4) + ')';
         $('deco-xp-text').textContent = bar.text;
       }
+      deco.showNext(shut);
       $('deco-gain').textContent = '';
 
       var action = $('deco-action');
@@ -24636,6 +24669,18 @@ window.BAF = window.BAF || {};
         action.className = 'sb-btn ' + (isMine ? '' : 'sb-btn-play');
       }
       showBerries();
+    },
+
+    // What the next level wins, under the picture of the room
+    showNext: function (shut) {
+      var line = $('deco-next');
+      var on = deco.room !== 'house' && !shut;
+      line.classList.toggle('is-hidden', !on);
+      if (!on) return;
+      var next = BAF.Storage.getLadder(deco.room).filter(function (p) { return !p.won; })[0];
+      line.innerHTML = '';
+      line.appendChild(make('b', '', next ? 'Level ' + next.level + ' unlocks: ' : 'Top level! '));
+      line.appendChild(document.createTextNode(next ? next.text : 'Every perk won.'));
     },
 
     act: function () {
@@ -25641,6 +25686,17 @@ window.BAF = window.BAF || {};
         body.appendChild(make('p', 'friends-text', friends.signal ? 'Just you so far! Send your friends the link, and they\u2019ll turn up here once they\u2019ve joined.' : 'Your friends will turn up here once there\u2019s a signal.'));
       }
 
+      if (BAF.Push && BAF.Push.canOffer()) {
+        var bell = button('\uD83D\uDD14 Turn on notifications', 'sb-btn-honey friends-bell', function () {
+          bell.disabled = true;
+          BAF.Push.turnOn().then(function () {
+            bell.disabled = false;
+            friends.redraw();
+          });
+        });
+        body.appendChild(bell);
+      }
+
       var foot = make('div', 'friends-foot');
       foot.appendChild(button('Change nickname', '', function () { friends.ask('name'); }));
       foot.appendChild(button('Leave', '', function () { friends.ask('leave'); }));
@@ -26192,6 +26248,380 @@ window.BAF = window.BAF || {};
   O.poke();      // the game's just been opened: is there anything waiting?
 
   BAF.Gifts = { show: show, tap: tap, isOpen: function () { return Boolean(on); } };
+})();
+
+</script>
+<script data-module="tilt.js">
+/**
+ * Bob and Friends - Tilt
+ * Steering by leaning the phone from side to side, for anyone who switches it on in Settings.
+ * Thumbs still work while it's on, and win for as long as one is down. engine.js asks lean() which
+ * way to go; the rest of this is getting the phone's permission, and keeping its screen awake.
+ */
+(function () {
+  'use strict';
+
+  var BAF = window.BAF;
+  var RAD = Math.PI / 180;
+
+  var STRAIGHT = 3;     // degrees either side of upright that don't count as leaning
+  var FULL = 20;        // how far it takes to go flat out: well before an iPhone turns its screen round
+  var LYING = 35;       // held further round than this at the start (in bed, say), and that's upright instead
+  var SENSOR_MS = 1500; // a phone that hasn't said how it's being held by now can't
+  var AWAKE_MS = 4000;  // the screen may go to sleep again this long after the last climbing
+
+  var row = document.getElementById('btn-tilt-set');
+  var on = false;
+  var allowed = false;  // since the game was opened: an iPhone wants asking again every time
+  var listening = false;
+  var down = null;      // which way is down across the screen: {x: to its right, y: to its top}
+  var across = null;    // which way counts as leaning right, for this climb
+
+  function canTilt() { return 'DeviceOrientationEvent' in window && navigator.maxTouchPoints > 0 && window.isSecureContext; }
+  function mustAsk() { return typeof window.DeviceOrientationEvent.requestPermission === 'function'; }
+
+  // ---- how the phone is being held ----
+  function screenAngle() {
+    var o = window.screen && window.screen.orientation;
+    return ((o && typeof o.angle === 'number' ? o.angle : Number(window.orientation)) || 0) * RAD;
+  }
+
+  // The angles on their own go haywire when a phone is held upright, but the way down never does
+  function onTurn(e) {
+    if (typeof e.beta !== 'number' || typeof e.gamma !== 'number') return;     // no sensor
+    var x = Math.cos(e.beta * RAD) * Math.sin(e.gamma * RAD);
+    var y = -Math.sin(e.beta * RAD);
+    var a = screenAngle();
+    down = { x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a) };
+  }
+
+  function listen() {
+    if (listening) return;
+    listening = true;
+    window.addEventListener('deviceorientation', onTurn);
+  }
+
+  function stopListening() {
+    listening = false;
+    down = null;
+    window.removeEventListener('deviceorientation', onTurn);
+  }
+
+  function findUpright() {
+    var size = Math.hypot(down.x, down.y);
+    var round = Math.atan2(down.x, -down.y) / RAD;
+    // (flat on its back, there's no telling which way round it is)
+    return size > 0.35 && Math.abs(round) > LYING ? { x: -down.y / size, y: down.x / size } : { x: 1, y: 0 };
+  }
+
+  // -1 to 1: flat out to the left, up to flat out to the right
+  function lean() {
+    if (!on || !allowed) return 0;
+    stayAwake();
+    if (!down) return 0;
+    if (!across) across = findUpright();
+    var q = Math.max(-1, Math.min(1, down.x * across.x + down.y * across.y));
+    var deg = Math.asin(q) / RAD;
+    var much = Math.min(1, Math.max(0, (Math.abs(deg) - STRAIGHT) / (FULL - STRAIGHT)));
+    return deg < 0 ? -much : much;
+  }
+
+  // ---- asking ----
+  // Has to come straight from a tap. True if the phone will say how it's being held.
+  function ask() {
+    var said = mustAsk() ? window.DeviceOrientationEvent.requestPermission().then(function (r) { return r === 'granted'; }, function () { return false; })
+      : Promise.resolve(true);
+    return said.then(function (yes) {
+      allowed = yes;
+      if (yes) listen();
+      return yes;
+    });
+  }
+
+  function hasSensor() {
+    var since = Date.now();
+    return new Promise(function (resolve) {
+      (function look() {
+        if (down || Date.now() - since > SENSOR_MS) resolve(Boolean(down));
+        else window.setTimeout(look, 50);
+      })();
+    });
+  }
+
+  // ---- keeping the screen awake: with no taps, a phone thinks nobody's there ----
+  var awake = null;
+  var wakeAsked = 0;
+  var climbedAt = 0;
+
+  function stayAwake() {
+    climbedAt = Date.now();
+    if (awake || !navigator.wakeLock || climbedAt - wakeAsked < 5000) return;
+    wakeAsked = climbedAt;
+    navigator.wakeLock.request('screen').then(function (lock) {
+      awake = lock;
+      lock.addEventListener('release', function () { if (awake === lock) awake = null; });
+      window.setTimeout(maySleep, AWAKE_MS);
+    }, function () {});
+  }
+
+  function maySleep() {
+    if (!awake) return;
+    if (Date.now() - climbedAt < AWAKE_MS) window.setTimeout(maySleep, AWAKE_MS);
+    else awake.release().catch(function () {});
+  }
+
+  // ---- the switch in Settings ----
+  function show() { row.setAttribute('aria-checked', String(on)); }
+
+  function set(yes) {
+    on = yes;
+    BAF.Storage.save({ tilt: yes });
+    if (!yes) stopListening();
+    show();
+  }
+
+  var busy = false;
+  function flip() {
+    if (busy) return;
+    BAF.Audio.unlock();
+    BAF.Audio.playJump(false);
+    if (on) {
+      set(false);
+      return;
+    }
+    busy = true;
+    ask().then(function (yes) {
+      if (!yes) {
+        BAF.UI.toast('Your phone said no. Close the game right down, open it again, and tap Allow when it asks', 5200);
+        return;
+      }
+      return hasSensor().then(function (works) {
+        if (!works) {
+          stopListening();
+          BAF.UI.toast('This phone can\u2019t tell when it\u2019s being tilted', 3600);
+          return;
+        }
+        set(true);
+        BAF.UI.toast('Lean your phone left or right to steer! Portrait Lock stops the screen turning round', 5200);
+      });
+    }).finally(function () { busy = false; });
+  }
+
+  // Goes ahead with a climb, once the phone has been asked if it has to be. Whatever it says, there's a climb.
+  var told = false;
+  function ready(go) {
+    on = canTilt() && BAF.Storage.load().tilt;
+    if (busy) return;
+    if (!on || allowed) {
+      go();
+      return;
+    }
+    if (!mustAsk()) {
+      allowed = true;
+      listen();
+      go();
+      return;
+    }
+    busy = true;
+    ask().then(function (yes) {
+      busy = false;
+      if (yes) BAF.Audio.unlock();
+      else if (!told) {
+        told = true;
+        BAF.UI.toast('No tilting this time: hold the left or right side to steer', 4200);
+      }
+      go();
+    });
+  }
+
+  if (canTilt()) {
+    on = BAF.Storage.load().tilt;
+    row.classList.remove('is-hidden');
+    row.addEventListener('click', flip);
+    // (the save may turn out to be in another of the places it's kept, so look again each time)
+    document.getElementById('btn-settings').addEventListener('click', function () {
+      on = BAF.Storage.load().tilt;
+      show();
+    });
+    show();
+  }
+
+  BAF.Tilt = {
+    ready: ready,
+    lean: lean,
+    isOn: function () { return on && allowed; },
+    // A climb is starting, or carrying on: however the phone's held now is how it's being held
+    settle: function () { across = null; }
+  };
+})();
+
+</script>
+<script data-module="push.js">
+/**
+ * Bob and Friends - Notifications
+ * A friend's new best, a full Berry Box, a streak about to end, and good morning. They're worked out
+ * and sent by supabase/push.sql, since a phone can't remind itself while the game is shut; sw.js
+ * shows them. This switches them on and off, and keeps the server up to date with how the game is going.
+ *
+ * Only for players on the Friends board, as that's how the server knows who's who.
+ */
+(function () {
+  'use strict';
+
+  var BAF = window.BAF;
+  var O = BAF.Online;
+  var STORE_KEY = 'bob_and_friends_push_v1';
+  var WAIT_MS = 15000;
+
+  var row = document.getElementById('btn-push-set');
+
+  // on, and key: the server's public key, kept for when this phone needs signing up again
+  var me = {};
+  try { me = JSON.parse(window.localStorage.getItem(STORE_KEY)) || {}; } catch (e) {}
+  function keep() { try { window.localStorage.setItem(STORE_KEY, JSON.stringify(me)); } catch (e) {} }
+
+  // An iPhone only has these once the game is on the Home Screen
+  var can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && O.where() === 'ok';
+
+  function fail(why) {
+    var e = new Error(why);
+    e.why = why;
+    return e;
+  }
+
+  // ---- this phone's address for notifications ----
+  function worker() {
+    var late = new Promise(function (_, no) { window.setTimeout(function () { no(fail('offline')); }, WAIT_MS); });
+    return Promise.race([navigator.serviceWorker.ready, late]);
+  }
+
+  function bytes(key) {
+    var s = window.atob(key.replace(/-/g, '+').replace(/_/g, '/'));
+    var out = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+
+  function letters(buffer) {
+    return window.btoa(String.fromCharCode.apply(null, new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function getKey() {
+    return O.rpc('push_key').then(function (key) {
+      if (typeof key !== 'string' || !key) throw fail('offline');
+      me.key = key;
+      keep();
+    });
+  }
+
+  // Phones do lose these now and then, so it's looked for every time and asked for again if it's gone
+  function address(fresh) {
+    return worker().then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (had) {
+        if (had && !fresh) return had;
+        return (had ? had.unsubscribe() : Promise.resolve()).then(function () {
+          return fresh || !me.key ? getKey() : null;
+        }).then(function () {
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(me.key) });
+        });
+      });
+    });
+  }
+
+  function forget() {
+    me.on = false;
+    keep();
+    told = '';
+    show();
+    return worker().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      return sub ? sub.unsubscribe() : null;
+    }).catch(function () {});
+  }
+
+  // ---- telling the server how the game's going ----
+  var told = '';       // what it was last told, since the game was opened
+  var telling = null;
+
+  function tell(fresh) {
+    if (!can || !me.on) return Promise.resolve();
+    if (telling) return telling;
+    if (!O.isIn()) return forget();      // they've left the board, or started again
+    if (window.Notification.permission !== 'granted') {      // switched off in the phone's own settings
+      return forget().then(function () { return O.rpc('push_off'); });
+    }
+    telling = address(fresh).then(function (sub) {
+      var save = BAF.Storage.load();
+      var box = BAF.Storage.getTimers().filter(function (t) { return t.id === 'parcel'; })[0];
+      var phone = {
+        endpoint: sub.endpoint, p256dh: letters(sub.getKey('p256dh')), auth: letters(sub.getKey('auth')),
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+        streak: save.streak, last_day: save.lastDay || null, umbrellas: save.umbrellas
+      };
+      var news = JSON.stringify([phone, box.ready ? 0 : save.timers.parcel]);
+      if (news === told) return;
+      phone.parcel_ms = Math.round(box.left);
+      return O.rpc('push_sync', { phone: phone }).then(function () { told = news; });
+    }).finally(function () { telling = null; });
+    return telling;
+  }
+
+  // ---- on and off ----
+  var busy = false;
+
+  // Has to come straight from a tap. True once they're on.
+  function turnOn() {
+    if (busy) return Promise.resolve(false);
+    busy = true;
+    return Promise.resolve(window.Notification.requestPermission()).then(function (said) {
+      if (said !== 'granted') throw fail('no');
+      me.on = true;
+      return tell(true);
+    }).then(function () {
+      keep();
+      BAF.UI.toast('\uD83D\uDD14 All set! You\u2019ll hear about new bests, full Berry Boxes, your streak, and every morning', 4800);
+      return true;
+    }, function (e) {
+      me.on = false;
+      keep();
+      BAF.UI.toast(e.why === 'no' ? 'Your phone said no. You can allow notifications for the game in your phone\u2019s Settings'
+        : 'That didn\u2019t work just now. Have another go in a moment!', 4800);
+      return false;
+    }).finally(function () {
+      busy = false;
+      show();
+    });
+  }
+
+  function turnOff() {
+    var said = O.isIn() ? O.rpc('push_off').catch(function () {}) : Promise.resolve();      // (its address is no good now anyway)
+    return Promise.all([forget(), said]);
+  }
+
+  function show() { row.setAttribute('aria-checked', String(Boolean(me.on))); }
+
+  if (can) {
+    row.classList.remove('is-hidden');
+    row.addEventListener('click', function () {
+      BAF.Audio.unlock();
+      BAF.Audio.playJump(false);
+      if (me.on) turnOff();
+      else if (O.isIn()) turnOn();
+      else {
+        document.getElementById('btn-settings-close').click();
+        BAF.Pages.open('friends');
+        BAF.UI.toast('Pick a nickname first, and then you can switch notifications on', 4200);
+      }
+    });
+    show();
+    if (me.on && !O.isIn()) forget();
+  }
+
+  BAF.Push = {
+    // Worth offering: it's possible, they're on the board, and they haven't said yes or no
+    canOffer: function () { return can && !me.on && O.isIn() && window.Notification.permission !== 'denied'; },
+    turnOn: turnOn,
+    tell: function () { return tell(false).catch(function () {}); }      // (it'll be told another time)
+  };
 })();
 
 </script>
@@ -27198,6 +27628,7 @@ window.BAF = window.BAF || {};
     hitstopTimer = 0;
     screenShake = 0;
 
+    if (window.BAF.Tilt) window.BAF.Tilt.settle();
     player.x = W * 0.5;
     player.y = startY;
     player.prevY = startY;
@@ -27240,7 +27671,7 @@ window.BAF = window.BAF || {};
     if (ui) {
       if (typeof ui.hideTransformCutscene === 'function') ui.hideTransformCutscene();
       if (typeof ui.hideSecondLifeModal === 'function') ui.hideSecondLifeModal();
-      ui.setPawHintsVisible(true);
+      ui.setPawHintsVisible(!isTilting());
     }
     syncHUD(true);
   }
@@ -27377,6 +27808,7 @@ window.BAF = window.BAF || {};
     } else if (mode === 'paused') {
       mode = 'playing';
       resumeLeft = RESUME_COUNT * RESUME_STEP;
+      if (window.BAF.Tilt) window.BAF.Tilt.settle();
       resumeBeep(RESUME_COUNT);
       lastTs = performance.now();
       setUIMode('playing');
@@ -28072,8 +28504,8 @@ window.BAF = window.BAF || {};
     syncHUD(true);
   }
 
-  // Input reading
-  function getSteerDirection() {
+  // Input reading: -1 to 1. Keys and thumbs are all or nothing; only tilting has anything in between.
+  function getSteer() {
     const leftKey = keysDown.has('ArrowLeft') || keysDown.has('KeyA');
     const rightKey = keysDown.has('ArrowRight') || keysDown.has('KeyD');
     if (leftKey && !rightKey) return -1;
@@ -28090,8 +28522,10 @@ window.BAF = window.BAF || {};
     if (leftKey && rightKey && lastInputSide) {
       return lastInputSide === 'left' ? -1 : 1;
     }
-    return 0;
+    return window.BAF.Tilt ? window.BAF.Tilt.lean() : 0;
   }
+
+  function isTilting() { return !!window.BAF.Tilt && window.BAF.Tilt.isOn(); }
 
   function pulseHint(side) {
     const now = performance.now();
@@ -28232,9 +28666,9 @@ window.BAF = window.BAF || {};
     }
 
     // Horizontal steering
-    const steer = getSteerDirection();
+    const steer = getSteer();
     if (steer !== 0) {
-      player.facing = steer;
+      player.facing = Math.sign(steer);
       steerActiveTime += dt;
       if (!pawHintsHiddenForRun && steerActiveTime >= 3.0) {
         pawHintsHiddenForRun = true;
@@ -28254,7 +28688,11 @@ window.BAF = window.BAF || {};
     const decel = formId === 'kiwi' ? 2800 : 2250;
 
     if (steer !== 0) {
-      player.vx = clamp(player.vx + steer * accel * dt, -maxVx, maxVx);
+      // Up to speed, or back down to it for a gentler lean than before
+      const goal = steer * maxVx;
+      const easing = player.vx * goal > 0 && Math.abs(player.vx) > Math.abs(goal);
+      const step = (easing ? decel : accel) * dt;
+      player.vx = clamp(player.vx + clamp(goal - player.vx, -step, step), -maxVx, maxVx);
     } else if (player.vx > 0) {
       player.vx = Math.max(0, player.vx - decel * dt);
     } else if (player.vx < 0) {
@@ -29899,7 +30337,10 @@ window.BAF = window.BAF || {};
     }
 
     window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 80));
+    window.addEventListener('orientationchange', () => {
+      setTimeout(resizeCanvas, 80);
+      if (isTilting()) stepAway();      // leaned so far that the screen turned round
+    });
     window.addEventListener('blur', () => {
       clearInputs();
       stepAway();
@@ -30371,7 +30812,7 @@ window.BAF = window.BAF || {};
       who: 'bear', scene: 'house', at: '#house-canvas', inset: 7,
       text: function () {
         return BAF.Storage.getProgress().houseUnlocked
-          ? 'Home sweet home! Tap a room for a closer look, and again for its owner\u2019s wardrobe and furniture.'
+          ? 'Home sweet home! Tap a room for a closer look, and again for its owner\u2019s furniture and wardrobe.'
           : 'Home sweet home! Climb ' + goal() + 'm in total to open my room, and another opens every ' + goal() + 'm after that.';
       }
     },
@@ -30442,7 +30883,7 @@ window.BAF = window.BAF || {};
       who: 'bear', at: '#house-canvas', inset: 7,
       text: function () {
         return BAF.Storage.getProgress().houseUnlocked
-          ? 'Home sweet home! Tap a room for a closer look, and again for its owner\u2019s wardrobe and furniture.'
+          ? 'Home sweet home! Tap a room for a closer look, and again for its owner\u2019s furniture and wardrobe.'
           : 'Home sweet home! Climb ' + goal() + 'm in total to open my room, and another opens every ' + goal() + 'm after that.';
       }
     },
