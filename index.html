@@ -3679,6 +3679,30 @@
     #dev-grid .rarity-pill { text-transform: uppercase; }
     #btn-dev.is-hidden { display: none; }
 
+    /* ==================== PRESENTS (gifts.js) ==================== */
+    #gift-modal { z-index: 63; }
+    #gift-modal .modal-card { display: flex; flex-direction: column; max-height: 100%; background: linear-gradient(180deg, #FFFDF5 0%, #FFE9D6 100%); }
+    #gift-modal .modal-card > * { flex: 0 0 auto; }
+    #gift-modal .page-scroll { flex: 0 1 auto; margin: 0 -8px; padding: 0 8px 1px; }     /* a long one scrolls, with its buttons still in reach */
+    #gift-scene { display: block; width: 100%; height: 148px; margin: 0 0 11px; border: 3px solid var(--ink); border-radius: 20px; background: #CFEBFB; touch-action: manipulation; }
+    #gift-modal.is-wrapped #gift-scene { cursor: pointer; }
+    #gift-modal .modal-title { margin: 0; font-size: 26px; }
+    .gift-line { margin: 5px 6px 0; font-size: 14.5px; font-weight: 800; line-height: 1.3; color: var(--ink-soft); }
+    .gift-line:empty, .gift-message:empty, .gift-wins:empty { display: none; }
+    .gift-message { margin: 11px 2px 0; padding: 11px 13px 12px; border: 2.5px solid var(--ink); border-radius: 16px; background: #FFFFFF; font-size: 18px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-line; }
+    .gift-wins { display: flex; flex-direction: column; gap: 8px; margin-top: 11px; }
+    .gift-win { display: flex; align-items: center; gap: 11px; min-height: 54px; padding: 6px 13px 7px 9px; border: 2.5px solid var(--ink); border-radius: 17px; background: linear-gradient(180deg, #FFF3C4 0%, #FFDF7E 100%); text-align: left; animation: bafPopIn 320ms cubic-bezier(.22, 1.4, .36, 1) backwards; }
+    .gift-win canvas { flex: 0 0 auto; width: 58px; height: 44px; }
+    .gift-win > span { flex: 0 0 auto; width: 58px; font-size: 29px; line-height: 1; text-align: center; }
+    .gift-win b { display: block; font-size: 17px; font-weight: 900; line-height: 1.15; }
+    .gift-win small { display: block; margin-top: 2px; font-size: 13px; font-weight: 800; line-height: 1.25; color: var(--ink-soft); }
+    #gift-modal .sb-btn.is-hidden { display: none; }
+    @media (max-height: 700px) {
+      #gift-scene { height: 112px; margin-bottom: 9px; }
+      #gift-modal .modal-actions { flex-direction: row; }
+      #gift-modal .modal-actions .sb-btn { flex: 1 1 0; padding: 10px 8px 11px; font-size: 16px; white-space: nowrap; }
+    }
+
     /* ==================== SETTINGS ==================== */
     #settings-modal { z-index: 64; }
     #settings-modal .modal-card { position: relative; }
@@ -4735,6 +4759,22 @@ if ('serviceWorker' in navigator) {
       </div>
 
       <!-- ==================== WELCOME: TUTORIAL OR SKIP ==================== -->
+      <div id="gift-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="gift-title">
+        <div class="sb-card modal-card">
+          <canvas id="gift-scene" aria-hidden="true"></canvas>
+          <h2 class="modal-title" id="gift-title"></h2>
+          <p class="gift-line" id="gift-line"></p>
+          <div class="page-scroll" id="gift-inside">
+            <p class="gift-message" id="gift-message"></p>
+            <div class="gift-wins" id="gift-wins"></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="sb-btn sb-btn-honey is-hidden" id="btn-gift-wear">Wear it now</button>
+            <button type="button" class="sb-btn sb-btn-play" id="btn-gift-go"></button>
+          </div>
+        </div>
+      </div>
+
       <div id="welcome-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Welcome">
         <div class="sb-card modal-card">
           <canvas id="welcome-animals" aria-hidden="true"></canvas>
@@ -17654,6 +17694,7 @@ if ('serviceWorker' in navigator) {
  * Bob and Friends - Online
  * The one shared group: everyone who joins can see everyone else's best climb, house and animals.
  * This file does the talking to Supabase; friends.js shows it, and engine.js draws the lines in the sky.
+ * It fetches any presents sent to this player too (supabase/gifts.sql), which gifts.js hands over.
  *
  * The game never waits for any of this. What was last seen is kept on the phone, so the board and
  * the lines still work with no signal, and anything new is sent the next time there is some.
@@ -17682,6 +17723,7 @@ if ('serviceWorker' in navigator) {
   //   name                         their nickname, once they're in the group
   //   sent                         what everyone else can see of them now, to tell when there's news
   //   list, listAt                 the board as last seen
+  //   gifts                        presents waiting for them, and any opened that the server hasn't heard about
   //   leaving                      asked to go, but there was no signal to say so
   //   seen                         they've looked at the Friends page
   var me = {};
@@ -17867,6 +17909,44 @@ if ('serviceWorker' in navigator) {
     });
   }
 
+  // ---- presents ----
+  // The save knows which have been opened (BAF.Storage.openGift), so one can't pay twice however late
+  // the server hears about it.
+  function readGift(row) {
+    if (!row || !clip(row.id, 1e15)) return null;
+    return {
+      id: clip(row.id, 1e15), message: typeof row.message === 'string' ? row.message.slice(0, 160).trim() : '',
+      berries: clip(row.berries, 1e5), spins: clip(row.spins, 20), item: typeof row.item === 'string' ? row.item : ''
+    };
+  }
+
+  function isOpened(row) { return BAF.Storage.giftOpened(clip(row && row.id, 1e15)); }
+
+  function tellOpened() {
+    var done = (me.gifts || []).filter(isOpened).map(function (row) { return clip(row.id, 1e15); });
+    if (!done.length) return Promise.resolve();
+    return asMe('PATCH', '/rest/v1/gifts?opened_at=is.null&id=in.(' + done.join(',') + ')', { opened_at: new Date().toISOString() }, 'return=minimal').then(function () {
+      me.gifts = (me.gifts || []).filter(function (row) { return done.indexOf(clip(row.id, 1e15)) === -1; });
+      keep();
+    });
+  }
+
+  var giftsAt = 0;      // when they were last asked for, since the game was opened
+  function getGifts(now) {
+    return tellOpened().catch(function () {}).then(function () {      // (it'll be told another time)
+      var since = Date.now() - giftsAt;
+      if (!now && giftsAt && since >= 0 && since < LIST_EVERY_MS) return;
+      return asMe('GET', '/rest/v1/gifts?select=id,message,berries,spins,item&opened_at=is.null&order=id.asc&limit=20').then(function (rows) {
+        if (!Array.isArray(rows)) throw fail('offline');
+        giftsAt = Date.now();
+        var news = JSON.stringify(rows) !== JSON.stringify(me.gifts || []);
+        me.gifts = rows;
+        keep();
+        if (news) changed();
+      });
+    });
+  }
+
   // Sends any news and fetches the board. One at a time, and never while it isn't needed.
   var busy = null;
   function sync(now) {
@@ -17874,6 +17954,8 @@ if ('serviceWorker' in navigator) {
     if (busy) return busy;
     busy = sendNews().then(function () {
       if (now || !me.listAt || Date.now() - me.listAt > LIST_EVERY_MS || Date.now() < me.listAt) return getList();
+    }).then(function () {
+      return getGifts(now).catch(function () {});     // they'll keep: the board is what was asked for
     }).finally(function () { busy = null; });
     return busy;
   }
@@ -17967,6 +18049,15 @@ if ('serviceWorker' in navigator) {
     onChange: function (fn) { listeners.push(fn); },
     poke: poke,
     refresh: function () { return sync(true); },
+
+    // Presents still to be opened, first one first. One with something in it that this version of the
+    // game hasn't heard of stays wrapped until there's a version that has.
+    gifts: function () {
+      if (!isIn()) return [];
+      return (me.gifts || []).map(readGift).filter(function (g) {
+        return g && !BAF.Storage.giftOpened(g.id) && (!g.item || BAF.Storage.findGift(g.item)) && (g.message || g.berries || g.spins || g.item);
+      });
+    },
 
     hasSeen: function () { return Boolean(me.seen); },
     markSeen: function () {
@@ -18178,6 +18269,7 @@ window.BAF = window.BAF || {};
   var STARTING_BERRIES = BOX_COST;  // enough for a new player's first spin
   var STREAK_BORN = '2026-12-25';   // the first day there was a day streak to have
   // The places a new player is shown round the first time they go there (see tutorial.js)
+  var GIFTS_KEPT = 300;             // how many opened presents a save remembers
   var TIP_NAMES = ['hats', 'outfits', 'house', 'deco', 'levels', 'missions', 'days', 'timers'];
 
   // ---- animal levels ----
@@ -18513,6 +18605,8 @@ window.BAF = window.BAF || {};
     // The best climb that developer mode had no hand in: the only one the board is told about
     save.fairBest = o.fairBest === undefined ? save.highScore : Math.min(save.highScore, whole(o.fairBest));
     save.boost = o.boost ? 1 : 0;                               // a Golden Start, waiting for the next climb
+    // Which presents have been opened (see gifts.js), so that none ever pays twice
+    save.gifts = (Array.isArray(o.gifts) ? o.gifts : []).map(function (id) { return whole(id); }).filter(Boolean).slice(-GIFTS_KEPT);
     // Anyone who was playing before there were tips has found their own way round already
     var knows = o.tips === undefined && (o.introDone === true || save.highScore > 0);
     save.tips = TIP_NAMES.filter(function (t) { return knows || (Array.isArray(o.tips) && o.tips.indexOf(t) !== -1); });
@@ -18595,6 +18689,7 @@ window.BAF = window.BAF || {};
     out.lastWeek = { id: s.lastWeek.id, best: s.lastWeek.best };
     out.fairBest = s.fairBest;
     out.boost = s.boost;
+    out.gifts = s.gifts.slice();
     out.tips = s.tips.slice();
     out.umbrellas = s.umbrellas;
     out.seenMissions = s.seenMissions;
@@ -19573,6 +19668,53 @@ window.BAF = window.BAF || {};
         persist(true);
       }
       return memorySave.welcome === 1;
+    },
+
+    // ---- presents sent to this player (see gifts.js) ----
+    giftOpened: function (id) { return memorySave.gifts.indexOf(id) !== -1; },
+
+    // What a present's item is: {slot: 'hat', 'outfit' or 'decor', formId, item, owned}, or null if
+    // this version of the game hasn't heard of it
+    findGift: function (id) {
+      var m = /^([a-z]+)_(hat|outfit)_\d+$/.exec(id);
+      if (m) {
+        if (FORM_IDS.indexOf(m[1]) === -1 || !isValidItemId(m[2], m[1], id)) return null;
+        return { slot: m[2], formId: m[1], item: findItemById(m[2], m[1], id), owned: unlockedIn(m[2], m[1]).indexOf(id) !== -1 };
+      }
+      var piece = BAF.House && BAF.House.get(id);
+      return piece ? { slot: 'decor', formId: piece.room, item: piece, owned: Storage.ownsDecor(id) } : null;
+    },
+
+    // Hands over what's in a present, once, and only ever adds to the save. Something they have
+    // already turns into its price in berries. {berries, spins, prize: as findGift, instead: berries
+    // in place of the prize, out: whether furniture has been put out, room: one it has opened}
+    openGift: function (gift) {
+      var s = memorySave;
+      if (Storage.giftOpened(gift.id)) return null;
+      var prize = gift.item ? Storage.findGift(gift.item) : null;
+      var res = { berries: gift.berries, spins: gift.spins, prize: prize, instead: 0, out: false, room: '' };
+      if (prize && prize.owned) {
+        res.instead = prize.slot === 'decor' ? prize.item.price : BOX_COST;
+      } else if (prize && prize.slot === 'decor') {
+        var wasOpen = Storage.roomOpen(prize.formId);
+        s.decorOwned.push(prize.item.id);
+        if (!wasOpen && Storage.roomOpen(prize.formId)) res.room = ROOM_NAMES[prize.formId];
+        // Only where there's a space for it: what they've put out themselves stays
+        res.out = !s.decorPlaced.some(function (id) {
+          var o = BAF.House.get(id);
+          return o && o.room === prize.item.room && o.slot === prize.item.slot;
+        });
+        if (res.out) s.decorPlaced.push(prize.item.id);
+      } else if (prize) {
+        unlockedIn(prize.slot, prize.formId).push(prize.item.id);
+        s.fresh.push(prize.item.id);
+        if (isFabtastic(prize.item.id)) fabricsIn(prize.slot)[prize.item.id] = 5;
+      }
+      give(res.berries + res.instead);
+      s.freeBoxes = Math.min(99, s.freeBoxes + res.spins);
+      s.gifts.push(gift.id);
+      persist(true);
+      return res;
     },
 
     // The "tutorial or skip" card comes first. The tutorial has them buy the box; skipping it means
@@ -22392,6 +22534,8 @@ window.BAF = window.BAF || {};
           else mmPresent();
         } else if (Storage.tourLeft() && BAF.Tutorial) {
           BAF.Tutorial.carryOn();
+        } else if (BAF.Gifts && BAF.Gifts.show()) {
+          return;      // a present's waiting: anything else can come after it
         } else {
           var retired = Storage.takeRetiredNote();
           var back = retired ? 0 : Storage.takeRefundNote();   // one at a time: that one can wait
@@ -23461,6 +23605,7 @@ window.BAF = window.BAF || {};
       if (openOverlays.welcome) return;
       if (openOverlays.recap) BAF.Recap.tap();
       else if (openOverlays.tour) BAF.Tutorial.skipTour();
+      else if (openOverlays.gift) BAF.Gifts.tap();
       else if (openOverlays.settings) closeSettings();
       else if (shopOpen) UI.closeHatShop();
       else if (machine.phase === 'revealed') mmClose();
@@ -23474,6 +23619,8 @@ window.BAF = window.BAF || {};
     // Leaving the tour with the boxes still out: away they go, unless a prize is on its way
     putBoxesAway: function () { if (boxesOpen && machine.phase === 'idle') closeBoxes(); },
     showFabtastic: showFabtastic,
+    greet: greet,
+    wear: wear,
     givePresent: function () { if (Storage.welcomeBoxDue()) mmPresent(); },
     cheerXp: cheerXp,
     drawFace: drawFace,
@@ -25681,6 +25828,370 @@ window.BAF = window.BAF || {};
       if (O.isIn()) friends.settle();
     }
   };
+})();
+
+</script>
+<script data-module="gifts.js">
+/**
+ * Bob and Friends - Presents
+ * The card on the home screen for a present or a message that's been sent to this player. They're
+ * sent from supabase/gifts.sql, online.js fetches them, and BAF.Storage.openGift hands over what's inside.
+ *
+ * greet() in audio_ui.js decides when: only at home, with nothing else open, and one at a time.
+ */
+(function () {
+  'use strict';
+
+  var BAF = window.BAF;
+  var O = BAF.Online;
+  var K = BAF.Pages.kit;
+  var $ = K.byId;
+  var make = K.make;
+  var num = K.num;
+
+  var INK = '#4A2E1B';
+  var TAPS_FROM = 400;    // ms before a tap counts, so one meant for whatever was there before doesn't
+  var DROP = 0.55;        // seconds it takes to land
+  var POP = 0.6;          // and for its lid to fly off
+
+  // The one on show: {gift, note: it's only a message, opened, since, at: when it landed here,
+  // popped: when it was opened, holds: draws what came out of it}. null when there isn't one.
+  var on = null;
+  var raf = 0;
+
+  function clock() { return window.performance.now() / 1000; }
+
+  // ---- the card ----
+  // True if there's one to show. Whatever else was going to happen at home can wait until it's put away.
+  function show() {
+    if (on) return true;
+    var first = O.gifts()[0];
+    if (!first) return false;
+    $('gift-modal').classList.remove('is-hidden');
+    BAF.UI.setOverlay('gift', true);
+    wrap(first);
+    if (!raf) raf = window.requestAnimationFrame(frame);
+    return true;
+  }
+
+  function wrap(gift) {
+    on = { gift: gift, note: !gift.berries && !gift.spins && !gift.item, opened: false, since: Date.now(), at: clock(), popped: 0, holds: null };
+    $('gift-modal').classList.toggle('is-wrapped', !on.note);
+    $('gift-title').textContent = on.note ? 'A message for you!' : 'A present for you!';
+    $('gift-line').textContent = on.note ? '' : 'Pigeozzle flew it all the way here. What could it be?';
+    $('gift-message').textContent = on.note ? gift.message : '';
+    $('gift-wins').innerHTML = '';
+    $('btn-gift-wear').classList.add('is-hidden');
+    $('btn-gift-go').textContent = on.note ? lastWord() : 'Open it!';
+    K.sound('playMission', false);
+  }
+
+  // What the button says once there's nothing left to do but put it away
+  function lastWord() {
+    var more = O.gifts().some(function (g) { return g.id !== on.gift.id; });
+    return more ? 'Next one!' : (on.note ? 'Lovely!' : 'Thank you!');
+  }
+
+  function open() {
+    var won = BAF.Storage.openGift(on.gift);
+    if (!won) {          // it has been already, somewhere else
+      putAway();
+      return;
+    }
+    on.opened = true;
+    on.since = Date.now();
+    on.popped = clock();
+    $('gift-modal').classList.remove('is-wrapped');
+    $('gift-title').textContent = 'Just for you!';
+    $('gift-line').textContent = '';
+    $('gift-message').textContent = on.gift.message;
+    var wins = $('gift-wins');
+    if (won.prize) wins.appendChild(prizeRow(won));
+    if (won.berries) wins.appendChild(row('\uD83E\uDED0', '+' + num(won.berries) + (won.berries === 1 ? ' blueberry' : ' blueberries')));
+    if (won.spins) wins.appendChild(row('\uD83C\uDFB0', won.spins === 1 ? 'A free spin' : won.spins + ' free spins', 'Ready whenever you are, at the Spin Machine'));
+    $('gift-inside').scrollTop = 0;
+    for (var i = 0; i < wins.children.length; i++) wins.children[i].style.animationDelay = 260 + i * 130 + 'ms';
+    on.holds = won.prize ? iconOf(won.prize) : emoji(won.berries ? '\uD83E\uDED0' : '\uD83C\uDFB0');
+    on.wear = won.prize && !won.instead && won.prize.slot !== 'decor' ? won.prize : null;
+    $('btn-gift-wear').classList.toggle('is-hidden', !on.wear);
+    $('btn-gift-go').textContent = lastWord();
+    K.sound('playPrizeFanfare');
+    var r = $('gift-scene').getBoundingClientRect();
+    BAF.UI.burst(r.left + r.width / 2, r.top + r.height * 0.55, '', 24);
+    BAF.UI.refreshBadges();
+  }
+
+  function row(picture, title, note) {
+    var box = make('div', 'gift-win');
+    box.appendChild(typeof picture === 'string' ? make('span', '', picture) : picture);
+    var words = make('div');
+    words.appendChild(make('b', '', title));
+    if (note) words.appendChild(make('small', '', note));
+    box.appendChild(words);
+    box.firstChild.setAttribute('aria-hidden', 'true');
+    return box;
+  }
+
+  function prizeRow(won) {
+    var p = won.prize;
+    var who = K.NAMES[p.formId];
+    var note;
+    if (won.instead) note = 'You\u2019ve got this one, so here\u2019s ' + num(won.instead) + ' \uD83E\uDED0 instead';
+    else if (p.slot !== 'decor') note = (p.slot === 'hat' ? 'A new hat for ' : 'A new outfit for ') + who;
+    else {
+      note = (who ? 'For ' + who + '\u2019s room' : 'For the house')
+        + (won.room ? ', which is open now too!' : (won.out ? '. It\u2019s out already!' : '. Put it out from the furniture shop'));
+    }
+    var canvas = document.createElement('canvas');
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = 68 * d;
+    canvas.height = 52 * d;
+    var c = canvas.getContext('2d');
+    c.setTransform(d, 0, 0, d, 0, 0);
+    c.translate(34, 27);
+    iconOf(p)(c, 0.4);
+    return row(canvas, p.item.name, note);
+  }
+
+  // Put away for good. The next one takes its place, or it's back to the home screen.
+  function putAway() {
+    if (on.note) BAF.Storage.openGift(on.gift);
+    var next = O.gifts()[0];
+    if (next) {
+      wrap(next);
+      return;
+    }
+    on = null;
+    $('gift-modal').classList.add('is-hidden');
+    BAF.UI.refreshBadges();
+    BAF.UI.setOverlay('gift', false);      // which has the server told, too
+  }
+
+  function tap() {
+    if (!on || Date.now() - on.since < TAPS_FROM) return;
+    BAF.Audio.unlock();
+    if (!on.note && !on.opened) {
+      open();
+      return;
+    }
+    K.sound('playJump', false);
+    putAway();
+  }
+
+  // ---- the picture: Pigeozzle, Bob, and whatever has been brought ----
+  // Each of these draws something about 60 across, in the middle of where the canvas has been moved to
+  function iconOf(prize) {
+    var id = prize.item.id;
+    return function (c, t) {
+      if (prize.slot === 'hat') BAF.Characters.drawHatIcon(c, id, 0, 2, 1.08, t);
+      else if (prize.slot === 'outfit') BAF.Characters.drawOutfitIcon(c, id, 0, 0, 1, t);
+      else {
+        c.translate(-34, -26);
+        BAF.House.drawIcon(c, id, 68, 52, t);
+      }
+    };
+  }
+
+  function emoji(what) {
+    return function (c) {
+      c.font = '42px sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = INK;
+      c.fillText(what, 0, 2);
+    };
+  }
+
+  function block(c, x, y, w, h, r, fill) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+    c.stroke();
+  }
+
+  // Both stand on 0, and are about 66 wide
+  function drawBox(c) {
+    block(c, -31, -44, 62, 44, 6, '#F0705C');
+    c.fillStyle = '#FFE39A';
+    c.fillRect(-7, -42.6, 14, 41.2);
+    c.beginPath();
+    c.moveTo(-7, -43);
+    c.lineTo(-7, -1);
+    c.moveTo(7, -43);
+    c.lineTo(7, -1);
+    c.lineWidth = 1.8;
+    c.stroke();
+    c.lineWidth = 3;
+  }
+
+  function drawLid(c) {
+    [-1, 1].forEach(function (s) {
+      c.beginPath();
+      c.moveTo(0, -58);
+      c.bezierCurveTo(s * 6, -80, s * 30, -78, s * 24, -64);
+      c.bezierCurveTo(s * 21, -57, s * 8, -56, 0, -58);
+      c.fillStyle = '#FFD45E';
+      c.fill();
+      c.stroke();
+    });
+    block(c, -36, -57, 72, 16, 5, '#FF8A73');
+    c.fillStyle = '#FFE39A';
+    c.fillRect(-7, -55.5, 14, 13);
+    block(c, -5.5, -64, 11, 9, 4, '#FFC940');
+  }
+
+  function drawLetter(c) {
+    block(c, -36, -50, 72, 48, 6, '#FFFDF5');
+    c.beginPath();
+    c.moveTo(-34, -47);
+    c.lineTo(0, -22);
+    c.lineTo(34, -47);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(0, -13);
+    c.bezierCurveTo(-15, -23, -9, -34, 0, -27);
+    c.bezierCurveTo(9, -34, 15, -23, 0, -13);
+    c.fillStyle = '#F0705C';
+    c.fill();
+    c.stroke();
+  }
+
+  function pal(c, form, x, y, facing, t, hop) {
+    var gear = BAF.Storage.getEquipped(form);
+    c.fillStyle = 'rgba(74, 46, 27, 0.17)';
+    c.beginPath();
+    c.ellipse(x, y + 1, 19, 4, 0, 0, Math.PI * 2);
+    c.fill();
+    BAF.Characters.drawCharacter(c, {
+      x: x, y: y - hop * 13, formId: form, hatId: gear.hatId, outfitId: gear.outfitId,
+      vx: 0, vy: hop > 0 ? -60 : 0, squash: hop > 0 ? 0 : 0.05, facing: facing, time: t, scale: 0.92, noAura: true
+    });
+  }
+
+  function draw(t) {
+    var box = K.fitCanvas($('gift-scene'));
+    if (!box) return;
+    var c = box.ctx;
+    var w = box.w;
+    var h = box.h;
+    var mid = w / 2;
+    var floor = h - 20;
+    var size = Math.min(1, h / 148);                 // a short screen has a shorter picture
+    var here = t - on.at;
+    var gone = on.opened ? t - on.popped : -1;       // since the lid came off
+    c.setTransform(box.d, 0, 0, box.d, 0, 0);
+    c.lineJoin = c.lineCap = 'round';
+    c.strokeStyle = INK;
+    c.lineWidth = 3;
+
+    var sky = c.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#BDE5FA');
+    sky.addColorStop(1, '#F1FAE3');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, w, h);
+    if (gone >= 0) {
+      c.fillStyle = 'rgba(255, 226, 120, ' + 0.55 * Math.min(1, gone / 0.3) + ')';
+      for (var i = 0; i < 10; i++) {
+        var a = i * Math.PI / 5 + t * 0.35;
+        c.beginPath();
+        c.moveTo(mid, floor - 52);
+        c.lineTo(mid + Math.cos(a - 0.13) * w, floor - 52 + Math.sin(a - 0.13) * w);
+        c.lineTo(mid + Math.cos(a + 0.13) * w, floor - 52 + Math.sin(a + 0.13) * w);
+        c.fill();
+      }
+    }
+    c.fillStyle = '#A5D987';
+    c.beginPath();
+    c.ellipse(mid, h + 48, w * 0.82, 78, 0, 0, Math.PI * 2);
+    c.fill();
+
+    var glad = on.opened || on.note;
+    pal(c, 'pigeon', mid - Math.min(96, w * 0.33), floor, 1, t, Math.max(0, Math.sin(t * 4.2)) * (glad ? 0.8 : 0.35));
+    pal(c, 'bear', mid + Math.min(96, w * 0.33), floor, -1, t + 0.5, Math.max(0, Math.sin(t * 4.2 + 1.6)) * (glad ? 1 : 0.3));
+
+    // It drops in, bounces once, and gives a wriggle now and then
+    var q = Math.min(1, here / DROP);
+    var up = q < 0.62 ? 1 - Math.pow(q / 0.62, 2) : Math.sin((q - 0.62) / 0.38 * Math.PI) * 0.09;
+    var beat = here % 1.7;
+    var lean = !glad && here > DROP && beat < 0.42 ? Math.sin(beat / 0.42 * Math.PI * 4) * 0.07 : 0;
+    c.fillStyle = 'rgba(74, 46, 27, ' + 0.2 * (1 - up) + ')';
+    c.beginPath();
+    c.ellipse(mid, floor + 4, 40, 6, 0, 0, Math.PI * 2);
+    c.fill();
+    c.save();
+    c.translate(mid, floor + 3 - up * 170);
+    c.scale(size, size);
+    c.rotate(lean);
+    if (on.note) {
+      c.translate(0, -7 - Math.sin(t * 2.4) * 3);
+      c.rotate(-0.05);
+      drawLetter(c);
+    } else {
+      if (gone >= 0) {
+        var out = 1 - Math.pow(1 - Math.min(1, gone / POP), 3);
+        c.save();
+        c.translate(0, -24 - 58 * out - Math.sin(t * 2.4) * 2.5 * out);
+        c.scale(0.35 + 0.8 * out, 0.35 + 0.8 * out);
+        on.holds(c, t);
+        c.restore();
+      }
+      drawBox(c);
+      if (gone < POP) {
+        var fly = Math.max(0, gone / POP);
+        c.save();
+        c.globalAlpha = 1 - fly * fly;
+        c.translate(fly * 74, -fly * 88 + fly * fly * 22);
+        c.rotate(fly * 1.5);
+        drawLid(c);
+        c.restore();
+      }
+    }
+    c.restore();
+  }
+
+  // About 30 frames a second, the same as the pages: it's gentle, and phones stay cool
+  var last = 0;
+  function frame(ts) {
+    if (!on) {
+      raf = 0;
+      return;
+    }
+    raf = window.requestAnimationFrame(frame);
+    if (ts - last < 28 && ts >= last) return;
+    last = ts;
+    draw(clock());
+  }
+
+  // ---- buttons ----
+  $('btn-gift-go').addEventListener('click', tap);
+  $('gift-scene').addEventListener('click', function () { if (on && !on.note && !on.opened) tap(); });
+  $('btn-gift-wear').addEventListener('click', function () {
+    if (!on || !on.wear || Date.now() - on.since < TAPS_FROM) return;
+    BAF.Audio.unlock();
+    BAF.UI.wear(on.wear.slot, on.wear.formId, on.wear.item.id);
+    putAway();
+  });
+  window.addEventListener('keydown', function (ev) {
+    if (!on || (ev.code !== 'Space' && ev.code !== 'Enter')) return;
+    ev.stopPropagation();
+    if (ev.target && ev.target.tagName === 'BUTTON') return;      // that button's own business
+    ev.preventDefault();
+    if (!ev.repeat) tap();
+  }, true);
+  BAF.UI.stopEvents($('gift-modal'));
+
+  // One has just turned up: it's shown now if they're at home, or else the next time they are
+  O.onChange(function () { if (!on && O.gifts().length) BAF.UI.greet(); });
+
+  O.poke();      // the game's just been opened: is there anything waiting?
+
+  BAF.Gifts = { show: show, tap: tap, isOpen: function () { return Boolean(on); } };
 })();
 
 </script>
