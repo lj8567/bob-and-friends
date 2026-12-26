@@ -3105,11 +3105,13 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
       margin-bottom: 7px;
     }
 
-    #deco-pills .form-pill { position: relative; padding: 4px 6px; }
+    /* (seven of them, in one row on most phones) */
+    #deco-pills .form-pill { position: relative; padding: 4px 3px; }
+    @media (max-width: 374px) { #deco-pills .form-pill { font-size: 10px; } }
 
     /* A room that hasn't opened yet: they can look, but not buy */
     #deco-pills .form-pill.is-shut:not(.is-active) { background: #D9D2C4; color: var(--ink-soft); }
@@ -3726,9 +3728,47 @@
       #gift-modal .modal-actions .sb-btn { flex: 1 1 0; padding: 10px 8px 11px; font-size: 16px; white-space: nowrap; }
     }
 
+    /* ==================== NOTIFICATIONS ARE OFF (push.js) ==================== */
+    #push-modal { z-index: 63; }
+    #push-modal .modal-card { display: flex; flex-direction: column; max-height: 100%; background: linear-gradient(180deg, #FFFDF5 0%, #FFE9D6 100%); }
+    #push-modal .modal-card > * { flex: 0 0 auto; }
+    #push-modal .page-scroll { flex: 0 1 auto; margin: 0 -8px; padding: 0 8px 1px; }
+    #push-scene { display: block; width: 100%; height: 148px; margin: 0 0 11px; border: 3px solid var(--ink); border-radius: 20px; background: #CFEBFB; }
+    #push-modal .modal-title { margin: 0; font-size: 26px; }
+    #push-list { display: flex; flex-direction: column; gap: 9px; margin: 11px 2px 0; padding: 12px 13px 13px; border: 2.5px solid var(--ink); border-radius: 17px; background: #FFFFFF; list-style: none; text-align: left; }
+    #push-list li { display: flex; align-items: center; gap: 11px; }
+    #push-list span { flex: 0 0 auto; width: 28px; font-size: 21px; line-height: 28px; text-align: center; }
+    #push-list b { font-size: 16px; font-weight: 800; line-height: 1.25; }
+    .is-steps #push-list span { box-sizing: border-box; height: 28px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--honey); font-size: 14px; font-weight: 900; line-height: 22px; }
+    #push-modal .sb-btn.is-hidden { display: none; }
+    @media (max-height: 700px) {
+      #push-scene { height: 112px; margin-bottom: 9px; }
+      #push-modal .modal-title { font-size: 23px; }
+      #push-list { gap: 6px; padding: 9px 11px 10px; }
+      #push-list b { font-size: 15px; }
+    }
+
     /* ==================== SETTINGS ==================== */
     #settings-modal { z-index: 64; }
-    #settings-modal .modal-card { position: relative; }
+    #settings-modal .modal-card { position: relative; display: flex; flex-direction: column; max-height: 100%; }
+    #settings-modal .modal-card > .modal-title { flex: 0 0 auto; }
+    .settings-list > * { flex: 0 0 auto; }
+
+    .tilt-sense { margin-top: -3px; padding: 9px 12px 9px; border: 2.5px solid var(--ink); border-radius: 18px; background: #FFFFFF; font-family: var(--font-storybook); color: var(--ink); }
+    .tilt-sense.is-hidden { display: none; }
+    .tilt-sense label { display: block; font-size: 15px; font-weight: 900; line-height: 1.2; }
+    .tilt-row { display: flex; align-items: center; gap: 9px; margin-top: 6px; }
+    .tilt-step { flex: 0 0 auto; width: 38px; height: 38px; padding: 0 0 2px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--honey); color: var(--ink); font-family: var(--font-storybook); font-size: 22px; font-weight: 900; line-height: 1; cursor: pointer; touch-action: manipulation; }
+    .tilt-step:disabled { opacity: 0.4; }
+    #tilt-slider { flex: 1 1 0; min-width: 0; height: 38px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: none; }
+    #tilt-slider::-webkit-slider-runnable-track { box-sizing: border-box; height: 16px; border: 2.5px solid var(--ink); border-radius: 999px; background: linear-gradient(var(--meadow), var(--meadow)) 0 0 / calc(14px + (100% - 28px) * var(--at, 0.5)) 100% no-repeat #DCCFB6; }
+    #tilt-slider::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 28px; height: 28px; margin-top: -8.5px; border: 2.5px solid var(--ink); border-radius: 50%; background: #FFFDF5; }
+    #tilt-slider::-moz-range-track { box-sizing: border-box; height: 16px; border: 2.5px solid var(--ink); border-radius: 999px; background: #DCCFB6; }
+    #tilt-slider::-moz-range-progress { height: 11px; border-radius: 999px; background: var(--meadow); }
+    #tilt-slider::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border: 2.5px solid var(--ink); border-radius: 50%; background: #FFFDF5; }
+    #btn-tilt-try { position: relative; display: block; width: 100%; height: 46px; margin-top: 7px; padding: 0; border: 2.5px solid var(--ink); border-radius: 14px; background: linear-gradient(90deg, transparent calc(50% - 1px), rgba(74, 46, 27, 0.22) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(180deg, #CFEBFB 0 72%, #A5D987 72%); overflow: hidden; cursor: pointer; touch-action: manipulation; }
+    #tilt-try-face { position: absolute; left: calc(50% - 20px); top: 0; width: 40px; height: 40px; }
+    .tilt-note { margin-top: 4px; font-size: 13px; font-weight: 800; line-height: 1.25; color: var(--ink-soft); text-align: center; }
     .settings-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
     .settings-ask, #settings-modal.is-asking .settings-list { display: none; }
     #settings-modal.is-asking .settings-ask { display: block; }
@@ -4498,6 +4538,7 @@ if ('serviceWorker' in navigator) {
           <div id="deco-next" class="is-hidden"></div>
           <div id="deco-pills" role="tablist" aria-label="Choose a room">
             <button type="button" class="form-pill" data-room="house">House</button>
+            <button type="button" class="form-pill" data-room="store">Store</button>
             <button type="button" class="form-pill" data-room="bear">Bob</button>
             <button type="button" class="form-pill" data-room="redpanda">Pobble</button>
             <button type="button" class="form-pill" data-room="pigeon">Pigeozzle</button>
@@ -4765,11 +4806,21 @@ if ('serviceWorker' in navigator) {
         <div class="sb-card modal-card">
           <button type="button" class="sb-icon-btn box-close" id="btn-settings-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           <h2 class="modal-title">Settings</h2>
-          <div class="settings-list">
+          <div class="settings-list page-scroll">
             <button type="button" class="setting" id="btn-sound-set" role="switch" aria-checked="true"><span class="setting-icon" aria-hidden="true"></span><span class="setting-name">Sound</span><span class="setting-switch" aria-hidden="true"></span></button>
             <button type="button" class="setting" id="btn-music-set" role="switch" aria-checked="true"><span class="setting-icon" aria-hidden="true"></span><span class="setting-name">Music</span><span class="setting-switch" aria-hidden="true"></span></button>
             <button type="button" class="setting is-hidden" id="btn-push-set" role="switch" aria-checked="false"><span class="setting-icon" aria-hidden="true">🔔</span><span class="setting-name">Notifications</span><span class="setting-switch" aria-hidden="true"></span></button>
             <button type="button" class="setting is-hidden" id="btn-tilt-set" role="switch" aria-checked="false"><span class="setting-icon" aria-hidden="true">📱</span><span class="setting-name">Tilt to Steer</span><span class="setting-switch" aria-hidden="true"></span></button>
+            <div class="tilt-sense is-hidden" id="tilt-sense">
+              <label for="tilt-slider">Tilt sensitivity</label>
+              <div class="tilt-row">
+                <button type="button" class="tilt-step" id="btn-tilt-less" aria-label="Less sensitive">&minus;</button>
+                <input type="range" id="tilt-slider" min="1" max="9" step="1" value="5" />
+                <button type="button" class="tilt-step" id="btn-tilt-more" aria-label="More sensitive">+</button>
+              </div>
+              <button type="button" id="btn-tilt-try"><canvas id="tilt-try-face" aria-hidden="true"></canvas></button>
+              <div class="tilt-note" id="tilt-try-text"></div>
+            </div>
             <button type="button" class="setting" id="btn-stats-title"><span class="setting-icon" aria-hidden="true">📖</span><span class="setting-name">Stats</span><span class="setting-go" aria-hidden="true"></span></button>
             <button type="button" class="setting" id="btn-howto"><span class="setting-icon" aria-hidden="true">🐾</span><span class="setting-name">How to Play</span><span class="setting-go" aria-hidden="true"></span></button>
             <button type="button" class="setting is-hidden" id="btn-dev"><span class="setting-icon" aria-hidden="true">🛠️</span><span class="setting-name">Developer Tools</span><span class="setting-go" aria-hidden="true"></span></button>
@@ -4798,6 +4849,20 @@ if ('serviceWorker' in navigator) {
           <div class="modal-actions">
             <button type="button" class="sb-btn sb-btn-honey is-hidden" id="btn-gift-wear">Wear it now</button>
             <button type="button" class="sb-btn sb-btn-play" id="btn-gift-go"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== NOTIFICATIONS ARE OFF ==================== -->
+      <div id="push-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="push-title">
+        <div class="sb-card modal-card">
+          <canvas id="push-scene" aria-hidden="true"></canvas>
+          <h2 class="modal-title" id="push-title"></h2>
+          <p class="gift-line" id="push-line"></p>
+          <div class="page-scroll" id="push-inside"><ul id="push-list"></ul></div>
+          <div class="modal-actions">
+            <button type="button" class="sb-btn sb-btn-play" id="btn-push-go"></button>
+            <button type="button" class="sb-btn" id="btn-push-later">Not now</button>
           </div>
         </div>
       </div>
@@ -12890,7 +12955,8 @@ if ('serviceWorker' in navigator) {
 <script data-module="house.js">
 /* Bob and Friends — src/house.js
  * The cut-away house by day or night: five animal rooms, the hall, the blueberry store, and
- * every decoration sold in the furniture shop (catalogue + art).
+ * every decoration sold in the furniture shop (catalogue + art). The house's and the store's are
+ * just for looks; an animal's own earn it XP (see audio_ui.js).
  *
  * Rooms start out bare (walls, floor, a window) and are painted in a 180x128 box, the whole
  * house in 390x570. Everything that never moves is baked once into an offscreen canvas; each
@@ -16035,6 +16101,21 @@ if ('serviceWorker' in navigator) {
     c.restore();
   }
 
+  // Laid towards the back wall: w wide at the far end, every other row shifted along by `shift` of one
+  function storeFloor(c, w, shift, line, colour) {
+    var ys = [94, 100.6, 109.4, 120, 134], reach = Math.ceil(90 / w) + 1, r, k;
+    for (r = 0; r < 4; r++) {
+      for (k = -reach; k < reach; k++) {
+        var u = k + (r % 2) * shift, s0 = w * (ys[r] - 20) / 74, s1 = w * (ys[r + 1] - 20) / 74;
+        c.beginPath();
+        c.moveTo(90 + u * s0, ys[r]); c.lineTo(90 + (u + 1) * s0, ys[r]);
+        c.lineTo(90 + (u + 1) * s1, ys[r + 1]); c.lineTo(90 + u * s1, ys[r + 1]);
+        c.closePath();
+        finish(c, colour(r, k), 0.9, line);
+      }
+    }
+  }
+
   ROOM_ART.store = {
     base: function (c) {
       bricks(c, 0, 0, RW, 98, 15, 7, ['#E3B08E', '#DAA481', '#E9BB9B', '#D79C78'], '#F3DFC6', 15);
@@ -16043,28 +16124,24 @@ if ('serviceWorker' in navigator) {
     },
     furnish: function (c, placed, berries) {
       var n = bucketValue(storeBucket(berries)), i;
-      // flagstones, laid towards the back wall
-      c.fillStyle = '#C6B9A6';
-      c.fillRect(0, 94, RW, 34);
-      var ys = [94, 100.6, 109.4, 120, 134], r, k;
-      for (r = 0; r < 4; r++) {
-        for (k = -5; k < 6; k++) {
-          var u = k + (r % 2) * 0.5, s0 = 26 * (ys[r] - 20) / 74, s1 = 26 * (ys[r + 1] - 20) / 74;
-          c.beginPath();
-          c.moveTo(90 + u * s0, ys[r]); c.lineTo(90 + (u + 1) * s0, ys[r]);
-          c.lineTo(90 + (u + 1) * s1, ys[r + 1]); c.lineTo(90 + u * s1, ys[r + 1]);
-          c.closePath();
-          finish(c, pick(['#D6CAB8', '#CDC0AC', '#DED3C2'], r * 9 + k + 6, 16), 0.9, '#A39581');
-        }
+      var floor = slotItem(placedList('store', placed), 'floor');
+      if (floor) floor.art.floor(c);
+      else {
+        // flagstones
+        c.fillStyle = '#C6B9A6';
+        c.fillRect(0, 94, RW, 34);
+        storeFloor(c, 26, 0.5, '#A39581', function (r, k) { return pick(['#D6CAB8', '#CDC0AC', '#DED3C2'], r * 9 + k + 6, 16); });
       }
       L(c, 'M0 94H180', 1.5);
       if (n >= 700) storeShelf(c, 30, clamp(Math.floor((Math.log(n) / Math.LN10 - 2.7) * 7), 0, 8), 3, true);
       storeShelf(c, 56, n < 60 ? 0 : clamp(1 + Math.floor((Math.log(n) / Math.LN10 - 1.8) * 5), 1, 8), 0);
       if (n < 60) jar(c, 90, 56, 1.12, '#4C5FC4', '#E8705A', true);
-      if (n < 500) { cobweb(c, 14, 25, 1); if (n < 120) cobweb(c, 166, 25, -1); }
+      // (furniture takes the place of whatever was in its spot)
+      if (n < 500 && !has(placed, 'store', 'corner')) cobweb(c, 14, 25, 1);
+      if (n < 120 && !has(placed, 'store', 'scales')) cobweb(c, 166, 25, -1);
       if (n >= 3000) barrel(c, 25, 105, 1.08, n, 21);
       if (n >= 6500) barrel(c, 156, 105, 1.08, n, 22);
-      if (n < 100) {
+      if (n < 100 && !has(placed, 'store', 'stove')) {
         // an empty crate, waiting
         groundShadow(c, 146, 107.4, 19, 2.6);
         R(c, 129, 88, 34, 6, 1, '#7C4E2B', 1.3);
@@ -16088,10 +16165,10 @@ if ('serviceWorker' in navigator) {
         heap(c, cx, 117, q.h, q.w, n, 3);
         for (i = 0; i < 5; i++) if (q.w < 90) pileBerry(c, cx + (i - 2) * (q.w * 0.62) + rnd(i, 17) * 6, 121 + rnd(i, 18) * 3, 4.5, i + 60, false);
       }
-      if (n >= 100) basket(c, 27, 123, n);
-      if (n >= 15000) basket(c, 154, 124.6, n);
+      if (n >= 100 && !has(placed, 'store', 'barrow')) basket(c, 27, 123, n);
+      if (n >= 15000 && !has(placed, 'store', 'stove')) basket(c, 154, 124.6, n);
     },
-    finish: function (c) {
+    finish: function (c, placed) {
       // brick vault, wall to wall
       var d = 'M7 131V46Q7 9 90 8Q173 9 173 46V131Z';
       c.save();
@@ -16104,6 +16181,7 @@ if ('serviceWorker' in navigator) {
       c.setLineDash([1.1, 7]);
       L(c, d, 4.6, '#9C5643');
       c.restore();
+      if (has(placed, 'store', 'light')) return;
       // lantern
       L(c, 'M90 6V15', 1.3);
       S(c, 'M84.4 17.6H95.6L93 14.6H87Z', '#6E7787', 1.1);
@@ -16114,8 +16192,8 @@ if ('serviceWorker' in navigator) {
     live: function (c, t, placed, berries) {
       var n = berries || 0;
       // fainter once the berries are piled up in front of it
-      glow(c, 90, 23, n >= 60000 ? 24 : 42, '#FFDF95', 0.42 + 0.05 * Math.sin(t * 2.2) + 0.02 * Math.sin(t * 7.1));
-      if (n < 100) {
+      if (!has(placed, 'store', 'light')) glow(c, 90, 23, n >= 60000 ? 24 : 42, '#FFDF95', 0.42 + 0.05 * Math.sin(t * 2.2) + 0.02 * Math.sin(t * 7.1));
+      if (n < 100 && !has(placed, 'store', 'corner')) {
         // a hopeful spider
         var y = 52 + Math.sin(t * 1.1) * 7;
         c.beginPath();
@@ -16135,6 +16213,331 @@ if ('serviceWorker' in navigator) {
       }
     }
   };
+
+  // ───────────────────────── furniture for the store ─────────────────────────
+  // All of it is just for looks. The stock buries whatever stands behind it, so apart from the wall
+  // and the floor each piece hangs from the vault or stands right at the front.
+
+  var DELFT = '#5B78C7';
+  item('store_tiles', 'store', 'wall', 'Dairy Tiles', 250, 'Blue and white, and jam wipes straight off.', null, {
+    rollX: 84, rollY: 34,
+    wall: function (c) {
+      c.fillStyle = '#D5DEEC';
+      c.fillRect(0, 0, RW, 98);
+      for (var r = 0; r < 8; r++) {
+        for (var k = 0; k < 16; k++) {
+          var x = -6 + k * 12, y = -2 + r * 12, m = x + 6, n = y + 6;
+          if (r === 7) { R(c, x + 0.4, y + 0.4, 11.2, 11.2, 1, k % 2 ? '#6C88D4' : DELFT, 0.7, '#3F5AA6'); continue; }
+          R(c, x + 0.4, y + 0.4, 11.2, 11.2, 1, pick(['#FFFFFF', '#F8FAFC', '#F1F5FB'], r * 17 + k, 241), 0.6, '#B9C7DF');
+          if ((r + k) % 2) continue;
+          var kind = (r * 5 + k * 3) % 4;
+          if (kind === 0) {
+            O(c, m, n + 0.6, 2.9, 2.9, '#7E97DB', 0.8, DELFT);
+            star5(c, m, n - 0.2, 1.6, 0, '#FFFFFF', 0);
+            leaf(c, m + 0.4, n - 2.2, 3.6, 1.4, -0.6, '#A9BBEA', 0);
+          } else if (kind === 2) flower(c, m, n, 4, '#8FA6E2', '#FFFFFF', 0, r + k);
+          else {
+            // a sprig in each corner
+            for (var q = 0; q < 4; q++) leaf(c, m, n, 4.6, 1.5, Math.PI / 4 + q * Math.PI / 2, '#9DB2E6', 0);
+            O(c, m, n, 1, 1, DELFT, 0);
+          }
+        }
+      }
+      c.fillStyle = vgrad(c, 0, 98, 'rgba(52, 58, 110, 0.24)', 'rgba(52, 58, 110, 0)');
+      c.fillRect(0, 0, RW, 98);
+    }
+  });
+
+  item('store_hedgerow', 'store', 'wall', 'Painted Hedgerow', 400, 'Berry bushes floor to ceiling, and nothing to weed.', null, {
+    rollX: 62, rollY: 22,
+    wall: function (c) {
+      c.fillStyle = vgrad(c, 0, 98, '#D8ECDF', '#FBF3D3');
+      c.fillRect(0, 0, RW, 98);
+      var greens = ['#8CBF7A', '#79AF6C', '#A3CD8B'], i, y;
+      // a soft row of bushes further off
+      var far = [];
+      for (i = 0; i < 10; i++) far.push(i * 20 + rnd(i, 251) * 8, 92 - rnd(i, 252) * 9, 13 + rnd(i, 253) * 5);
+      blob(c, far, '#C9E2B4', 0);
+      for (i = 0; i < 7; i++) {
+        var x0 = 4 + i * 28.6, bend = function (h) { return x0 + Math.sin(h * 0.075 + i * 1.9) * 6; };
+        c.beginPath();
+        c.moveTo(bend(98), 98);
+        for (y = 94; y >= -4; y -= 4) c.lineTo(bend(y), y);
+        c.lineWidth = 2; c.strokeStyle = '#9C7D52'; c.stroke();
+        for (var k = 0; k < 11; k++) {
+          y = 93 - k * 9;
+          var side = k % 2 ? 1 : -1, len = 9.4 + rnd(i * 11 + k, 254) * 3;
+          leaf(c, bend(y), y, len, 4, side > 0 ? -0.55 : Math.PI + 0.55, greens[(i + k) % 3], 0.7);
+          leaf(c, bend(y - 4), y - 4, len * 0.7, 3.2, side > 0 ? Math.PI + 0.3 : -0.3, greens[(i + k + 1) % 3], 0.7);
+          if ((k + i) % 3) continue;
+          [[5, 3.4], [8.6, 5.4], [4.6, 7.4]].forEach(function (b, j) {
+            var bx = bend(y) + side * b[0], by = y + b[1];
+            O(c, bx, by, 2.5, 2.5, j % 2 ? '#8496DE' : '#6C80D0', 0.7, '#3F4F9E');
+            O(c, bx - 0.8, by - 0.9, 0.7, 0.5, '#DCE3FF', 0);
+          });
+        }
+      }
+      c.fillStyle = vgrad(c, 0, 98, 'rgba(58, 74, 52, 0.22)', 'rgba(58, 74, 52, 0)');
+      c.fillRect(0, 0, RW, 98);
+    }
+  });
+
+  var CHECKS = ['#FBF3DE', '#F2C46B'];
+  item('store_checks', 'store', 'floor', 'Chequered Floor', 300, 'Good for giant chess, if the berries budge up.', null, {
+    floor: function (c) { storeFloor(c, 22, 0, '#B58A3F', function (r, k) { return CHECKS[(r + k) & 1]; }); },
+    icon: function (c) {
+      var d = 'M-20 -13H20L32 15H-32Z';
+      O(c, 0, 17, 31, 2.6, 'rgba(74, 46, 27, 0.18)', 0);
+      S(c, 'M-32 15H32V18.4H-32Z', '#B58A3F', 1.4);
+      inside(c, d, function () {
+        var ys = [-13, -8.4, -2.2, 5.4, 15];
+        for (var r = 0; r < 4; r++) for (var k = -3; k < 3; k++) {
+          var a = 20 / 3 * (1 + 0.6 * (ys[r] + 13) / 28), b = 20 / 3 * (1 + 0.6 * (ys[r + 1] + 13) / 28);
+          c.beginPath();
+          c.moveTo(k * a, ys[r]); c.lineTo((k + 1) * a, ys[r]); c.lineTo((k + 1) * b, ys[r + 1]); c.lineTo(k * b, ys[r + 1]);
+          c.closePath();
+          finish(c, CHECKS[(r + k) & 1], 0.8, '#B58A3F');
+        }
+      });
+      L(c, d, 1.5);
+      pileBerry(c, 6, 1, 4.6, 1, false);
+    }
+  });
+
+  // Top left: a sign on a bracket, or the end of the chute
+  item('store_sign', 'store', 'corner', 'Hanging Shop Sign', 150, 'Nothing is for sale. It just looks smart.', [6, 25, 38, 40], {
+    still: function (c) {
+      L(c, 'M8 31H42M9 45Q22 44 25 32', 3.4);
+      L(c, 'M8 31H42M9 45Q22 44 25 32', 1.5, '#66738A');
+      O(c, 42.4, 31, 2, 2, '#F6C945', 1);
+    },
+    live: function (c, t) {
+      at(c, 26.6, 31.6, 1, Math.sin(t * 1.3) * 0.055 + Math.sin(t * 0.7) * 0.02, function () {
+        L(c, 'M-8.6 0V6M8.6 0V6', 1.3);
+        R(c, -14, 5.4, 28, 26, 4.4, '#3F7391', 1.5);
+        R(c, -12.2, 7.2, 24.4, 22.4, 3, null, 0.8, '#F6D98A');
+        berry(c, 0, 17, 4.9);
+        R(c, -13, 23, 26, 6.2, 1.6, '#FFF6DF', 1);
+        c.fillStyle = INK;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.save();
+        c.translate(0, 26.3);
+        c.scale(0.1, 0.1);
+        c.font = '900 47px ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif';
+        c.scale(Math.min(1, 226 / (c.measureText('BERRIES').width || 226)), 1);
+        c.fillText('BERRIES', 0, 0);
+        c.restore();
+      });
+    }
+  });
+
+  function chuteMouth(c) {
+    S(c, 'M25.2 57H36.8L39.6 64.6H22.4Z', '#CB7F4D', 1.4);
+    L(c, 'M27.6 58.6L25.8 63.4', 1.4, '#F3BE93');
+    R(c, 21.4, 63.6, 19.2, 3, 1.5, '#E6A06A', 1.2);
+  }
+
+  item('store_chute', 'store', 'corner', 'Berry Chute', 900, 'The same three berries, round and round.', [5, 29, 40, 52], {
+    still: function (c) {
+      // out of the pillar, round the bend and down
+      var d = 'M4 39H20Q31 39 31 50V58';
+      L(c, d, 12.6, INK);
+      L(c, d, 9.8, '#CB7F4D');
+      L(c, 'M4 36.4H20.6Q33.8 36.6 33.8 50V58', 1.5, '#F3BE93');
+      L(c, 'M4 42.4H19.6Q27.6 42.6 27.6 50V58', 1.2, '#A65F35');
+      R(c, 11.4, 32, 3.8, 14, 1.2, '#E6A06A', 1.2);
+      R(c, 24, 51.4, 14, 3.8, 1.2, '#E6A06A', 1.2);
+      // a red wheel, stiff since 1962
+      at(c, 22.4, 37.4, 1, 0.3, function () {
+        O(c, 0, 0, 5.4, 5.4, null, 3.4, INK);
+        O(c, 0, 0, 5.4, 5.4, null, 1.5, '#E0503C');
+        L(c, 'M-5 0H5M0 -5V5', 2.4, INK);
+        L(c, 'M-5 0H5M0 -5V5', 1, '#E0503C');
+        O(c, 0, 0, 1.7, 1.7, '#F6C945', 0.9);
+      });
+      chuteMouth(c);
+    },
+    live: function (c, t, placed, berries) {
+      // into the barrow, the basket if there's one there, or else onto the floor
+      var land = has(placed, 'store', 'barrow') || berries >= 100 ? 101 : 118;
+      c.save();
+      c.beginPath();
+      c.rect(8, 65, 60, 63);
+      c.clip();
+      for (var i = 0; i < 3; i++) {
+        var q = fract(t * 0.5 + i / 3), x = 31 + (i - 1) * 2.2, k;
+        if (q < 0.66) {
+          k = q / 0.66;
+          pileBerry(c, x, 60 + (land - 60) * k * k, 4.3, i, false);
+        } else {
+          k = (q - 0.66) / 0.34;
+          c.globalAlpha = 1 - k * k;
+          pileBerry(c, x + (i - 1 || 0.6) * k * 7, land - Math.sin(k * Math.PI) * 7, 4.3, i, false);
+          c.globalAlpha = 1;
+        }
+      }
+      c.restore();
+      R(c, 21.4, 63.6, 19.2, 3, 1.5, '#E6A06A', 1.2);
+    }
+  });
+
+  function berryLamp(c, x, y) {
+    at(c, x, y, 1, 0, function () {
+      L(c, 'M0 -10.4V-8.4', 1.4);
+      O(c, 0, 0, 9.2, 8.9, '#6F86F0', 1.5);
+      O(c, 0, 0.4, 7, 6.6, '#A9B8FF', 0);
+      O(c, 0, 1, 4.2, 4, '#F4F6FF', 0);
+      L(c, 'M0 -8.4V8.6M-5.4 -6.8Q-9.4 0 -5.4 7M5.4 -6.8Q9.4 0 5.4 7', 0.8, '#3F51B5');
+      O(c, -4.6, -4, 1.9, 1.3, '#FFFFFF', 0, null, -0.6);
+      S(c, 'M-5.2 -6.6L-4.6 -11L-2 -8.8L0 -12L2 -8.8L4.6 -11L5.2 -6.6Q0 -4 -5.2 -6.6Z', '#3B4FA8', 1.2);
+      R(c, -2.4, 8, 4.8, 2, 0.9, '#E3B34B', 0.9);
+    });
+  }
+
+  item('store_lantern', 'store', 'light', 'Blueberry Lantern', 450, 'Gives everybody a slightly blue nose.', [76, 5, 28, 28], {
+    // all of it is drawn live, so that it shines out from the middle of its own light
+    live: function (c, t, placed, berries) {
+      glow(c, 90, 23, berries >= 60000 ? 28 : 54, '#A5B4FF', 0.6 + 0.06 * Math.sin(t * 1.7) + 0.02 * Math.sin(t * 6.3));
+      berryLamp(c, 90, 22.4);
+    },
+    icon: function (c, t) {
+      glow(c, 0, 1, 30, '#A5B4FF', 0.45);
+      at(c, 0, 0, 2.1, 0, function () { berryLamp(c, 0, 1); });
+    }
+  });
+
+  item('store_scales', 'store', 'scales', 'Grocer\u2019s Scales', 500, 'One berry weighs exactly one berry.', [137, 20, 34, 50], {
+    still: function (c) {
+      L(c, 'M154 12V28', 1.6);
+      O(c, 154, 37.4, 9.8, 9.8, '#E9B94E', 1.5);
+      O(c, 154, 37.4, 7.6, 7.6, '#FFFDF5', 1);
+      for (var i = 0; i < 9; i++) {
+        var a = Math.PI * (0.75 + i * 1.5 / 8), k = i % 2 ? 6 : 5.2;
+        c.beginPath();
+        c.moveTo(154 + Math.cos(a) * k, 37.4 + Math.sin(a) * k);
+        c.lineTo(154 + Math.cos(a) * 6.9, 37.4 + Math.sin(a) * 6.9);
+        c.lineWidth = 0.8; c.strokeStyle = INK; c.stroke();
+      }
+      berry(c, 154, 41.4, 1.7);
+      R(c, 152, 26.4, 4, 3, 1, '#C9953A', 1);
+    },
+    live: function (c, t) {
+      var b = Math.sin(t * 1.9) * 1.1 + Math.sin(t * 3.1) * 0.4, a = -0.7 + b * 0.16;
+      at(c, 154, 37.4, 1, a, function () { L(c, 'M0 1.6V-5.6', 1.2, '#E0503C'); });
+      O(c, 154, 37.4, 1.2, 1.2, INK, 0);
+      at(c, 154, 47 + b, 1, 0, function () {
+        L(c, 'M0 0V3.4M0 3.4L-12.4 14.4M0 3.4L12.4 14.4M0 3.4V13', 1);
+        [[-6.4, 12.6], [0, 13], [6.4, 12.6], [-3.2, 8.6], [3.2, 8.6]].forEach(function (p, i) { pileBerry(c, p[0], p[1], 3.7, i + 3, false); });
+        S(c, 'M-13.6 14.2H13.6Q11 21.4 0 21.4Q-11 21.4 -13.6 14.2Z', '#E9B94E', 1.4);
+        L(c, 'M-10 16.4Q-7.4 19 -3 19.6', 1.1, '#FFE9A8');
+      });
+    }
+  });
+
+  item('store_barrow', 'store', 'barrow', 'Berry Barrow', 350, 'One squeaky wheel. It prefers musical.', [8, 86, 52, 42], {
+    // stands where the basket was, and holds what's in the store just the same
+    still: function (c, placed, berries) {
+      var n = berries === undefined ? 600 : bucketValue(storeBucket(berries));
+      groundShadow(c, 32, 125, 22, 2.8);
+      L(c, 'M41 110L45 123.6H48.6', 3.6, INK);
+      L(c, 'M41 110L45 123.6H48.6', 1.6, '#8A5530');
+      if (n > 0) heap(c, 31, 102, n < 100 ? 3 : 9, n < 100 ? 9 : 14, n, 23);
+      L(c, 'M17 119L40 111.4L58 101.4', 4.4, INK);
+      L(c, 'M17 119L40 111.4L58 101.4', 2.2, '#C98549');
+      L(c, 'M54.4 103.4L58.6 101', 3.8, '#E0503C');
+      S(c, 'M12.6 102H49.4L42.6 115.4H22Z', '#62AE7C', 1.5);
+      L(c, 'M25 104.6L28.6 113.4M31 104.6V113.4M37 104.6L33.6 113.4', 0.9, '#3F8259');
+      R(c, 10.8, 99.8, 40.4, 3.8, 1.7, '#8ACB9C', 1.3);
+      O(c, 17.4, 118.6, 6.6, 6.6, '#59606E', 1.5);
+      O(c, 17.4, 118.6, 4, 4, '#F6C945', 1);
+      L(c, 'M13.6 118.6H21.2M17.4 114.8V122.4', 0.9);
+      O(c, 17.4, 118.6, 1.2, 1.2, INK, 0);
+    }
+  });
+
+  item('store_mouse', 'store', 'mouse', 'Stock-Take Mouse', 600, 'Counts every berry. Loses count at four.', [60, 98, 26, 30], {
+    still: function (c) { groundShadow(c, 73, 125.4, 8, 1.8); },
+    live: function (c, t) {
+      // looks up at the stock, ticks some of it off, and starts again
+      var beat = fract(t / 5), up = !night && beat < 0.4, tick = !night && !up ? Math.sin(t * 11) : 0;
+      at(c, 73, 125.6, 1.18, 0, function () {
+        L(c, 'M4 -2Q10.4 -0.4 9.4 -5.4Q8.8 -8.6 11.4 -9.4', 2.6, INK);
+        L(c, 'M4 -2Q10.4 -0.4 9.4 -5.4Q8.8 -8.6 11.4 -9.4', 1.1, '#F2B3B6');
+        O(c, -2.7, -0.4, 2.6, 1.2, '#F2B3B6', 0.9); O(c, 2.7, -0.4, 2.6, 1.2, '#F2B3B6', 0.9);
+        S(c, 'M-5.4 -1.6Q-6.6 -11 0 -11.4Q6.6 -11 5.4 -1.6Q0 0.6 -5.4 -1.6Z', '#B7ACBB', 1.2);
+        O(c, 0, -4.4, 3.4, 3.4, '#EFE7EE', 0);
+        at(c, 0, -13.4 + (night ? 1.2 + Math.sin(t * 1.5) * 0.4 : 0), 1, up ? -0.16 : (night ? 0.12 : 0.06), function () {
+          var w = !night && fract(t * 0.43) < 0.06 ? 0.6 : 0;
+          O(c, -5, -4.6 + w, 3.7, 3.7, '#B7ACBB', 1.2); O(c, 5, -4.6 - w, 3.7, 3.7, '#B7ACBB', 1.2);
+          O(c, -5, -4.4 + w, 2.1, 2.1, '#F2B3B6', 0); O(c, 5, -4.4 - w, 2.1, 2.1, '#F2B3B6', 0);
+          O(c, 0, 0, 5.9, 4.9, '#C5BBC8', 1.2);
+          if (night) L(c, 'M-4 -0.2Q-2.6 1 -1.2 -0.2M1.2 -0.2Q2.6 1 4 -0.2', 0.9);
+          else {
+            var ey = up ? -1.4 : 0.3;
+            O(c, -2.5, -0.5, 2.1, 2.1, '#FFFFFF', 0.9); O(c, 2.5, -0.5, 2.1, 2.1, '#FFFFFF', 0.9);
+            O(c, -2.4, -0.5 + ey * 0.6, 0.95, 1, INK, 0); O(c, 2.6, -0.5 + ey * 0.6, 0.95, 1, INK, 0);
+          }
+          O(c, 0, 2.2, 1.1, 0.8, '#EE8A92', 0.6);
+          L(c, 'M-3.4 2.4L-7.6 1.6M-3.4 3L-7.4 3.8M3.4 2.4L7.6 1.6M3.4 3L7.4 3.8', 0.5);
+        });
+        // clipboard, with as far as it's got
+        at(c, -1, -5.6, 1, -0.1, function () {
+          R(c, -3.8, -4, 7.6, 8.4, 0.9, '#C98549', 1);
+          R(c, -2.9, -2.9, 5.8, 6.6, 0.4, '#FFFDF5', 0);
+          R(c, -1.5, -4.8, 3, 1.7, 0.6, '#E3B34B', 0.7);
+          L(c, 'M-1.8 -1.6V0.4M-0.6 -1.6V0.4M0.6 -1.6V0.4M-1.8 2H1.4', 0.6, '#3949AB');
+        });
+        O(c, -4.8, -4.8, 1.4, 1.3, '#C5BBC8', 0.8);
+        at(c, 4.2 + tick * 0.5, -5 + Math.abs(tick) * 0.5, 1, 0.5, function () {
+          R(c, -0.7, -5.6, 1.4, 6, 0.4, '#F6C945', 0.7);
+          O(c, 0, 0.2, 1.4, 1.3, '#C5BBC8', 0.8);
+        });
+      });
+      if (night) {
+        var q = fract(t * 0.24);
+        c.globalAlpha = Math.sin(q * Math.PI);
+        at(c, 81 + q * 6, 105 - q * 12, 0.4 + q * 0.35, 0.16, function () { L(c, 'M-3 -3.2H3L-3 3.2H3', 3.6, INK); L(c, 'M-3 -3.2H3L-3 3.2H3', 1.7, '#FFF6DE'); });
+        c.globalAlpha = 1;
+      }
+    }
+  });
+
+  item('store_jampan', 'store', 'stove', 'Copper Jam Pan', 1100, 'Plop. Plop. Nearly ready. Plop.', [127, 76, 44, 52], {
+    still: function (c) {
+      groundShadow(c, 149, 125.8, 20, 2.6);
+      R(c, 134.4, 119, 4, 7, 1, '#35504A', 1.2); R(c, 159.6, 119, 4, 7, 1, '#35504A', 1.2);
+      R(c, 132.6, 106.4, 32.8, 15, 3, '#4E7A6D', 1.5);
+      R(c, 130.6, 103.4, 36.8, 4.4, 1.6, '#66978A', 1.4);
+      R(c, 141.4, 109.6, 15.2, 9, 3, '#3A2418', 1.3);
+      S(c, 'M143.4 117.6Q143 113 146 111.6Q146.4 113.6 148 113.6Q147.6 111.4 149.6 110.6Q150.4 113 152 113.4Q152.6 112.2 153.4 112Q155.4 114.6 154.6 117.6Z', '#FF9A3D', 0);
+      S(c, 'M146 117.6Q146 115 148.4 114Q150.6 115 152 117.6Z', '#FFE07A', 0);
+      O(c, 137, 113.6, 1.7, 1.7, '#F6C945', 0.9); O(c, 161, 113.6, 1.7, 1.7, '#F6C945', 0.9);
+      // the pan, with a spoon that can very nearly stand up in it
+      L(c, 'M132.6 95.6Q127.8 95.2 128.4 98.6Q129 101 133.4 99.6M165.4 95.6Q170.2 95.2 169.6 98.6Q169 101 164.6 99.6', 1.8);
+      S(c, 'M132 92.4H166L162.4 101.6Q161.6 103.6 159 103.6H139Q136.4 103.6 135.6 101.6Z', '#DB8C55', 1.5);
+      L(c, 'M136.4 96L138.4 101', 1.5, '#F9CBA4');
+      O(c, 149, 92.4, 17, 3.7, '#F0AC79', 1.4);
+      O(c, 149, 92.7, 14.8, 2.7, '#4A3690', 0.9);
+      L(c, 'M156.4 92.8L162.6 78.6', 3.6, INK);
+      L(c, 'M156.4 92.8L162.6 78.6', 1.8, '#E3B07A');
+    },
+    live: function (c, t) {
+      glow(c, 149, 114, 15, '#FFB04A', 0.5 + 0.12 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 11.7));
+      // plop
+      for (var i = 0; i < 4; i++) {
+        var q = fract(t * 0.7 + i * 0.27), turn = Math.floor(t * 0.7 + i * 0.27), x = 139 + rnd(turn * 4 + i, 261) * 15, r = 2.5 * Math.min(1, q * 1.6);
+        if (q < 0.8) {
+          O(c, x, 92.8 - r * 0.5, r, r * 0.9, '#6B52BE', 0.8, '#2E2068');
+          O(c, x - r * 0.3, 92.4 - r * 0.9, r * 0.26, r * 0.2, '#D9CFFF', 0);
+        } else {
+          var k = (q - 0.8) / 0.2;
+          O(c, x, 92.8, 2.4 + k * 2, 0.7 + k * 0.4, null, 0.7, 'rgba(190, 176, 255, ' + (1 - k).toFixed(2) + ')');
+        }
+      }
+      steam(c, 144, 88, 1, t); steam(c, 152, 87, 0.8, t + 1.7);
+    }
+  });
 
   // ═════════════════════════ THE HOUSE, CUT IN HALF ═════════════════════════
   var GROUND = 406;
@@ -16602,7 +17005,7 @@ if ('serviceWorker' in navigator) {
     shut = o.shut || {};
     filling = o.filling && shut[o.filling.key] ? { key: o.filling.key, q: Math.round(Math.max(0, Math.min(1, o.filling.q || 0)) * 100) / 100 } : null;
     var sc = bakeScale(o.pxScale, 4);
-    var key = 'house|' + sc + '|' + (night ? 'night|' : '') + storeBucket(n) + '|' + placedKey('house', placed);
+    var key = 'house|' + sc + '|' + (night ? 'night|' : '') + storeBucket(n) + '|' + placedKey('house', placed) + placedKey('store', placed);
     for (i = 0; i < ROOMS.length; i++) key += placedKey(ROOMS[i], placed);
     for (i = 0; i < ORDER.length; i++) if (shut[ORDER[i]]) key += '|' + ORDER[i] + shut[ORDER[i]];
     if (filling) key += '|' + filling.key + '@' + filling.q;
@@ -16981,8 +17384,8 @@ if ('serviceWorker' in navigator) {
   // ═════════════════════════ PUTTING A ROOM TOGETHER ═════════════════════════
   var BY_ID = {}, BY_ROOM = {};
   (function () {
-    // shop order: the house first (outside, then the hall), then room by room
-    var order = ['house'].concat(ROOMS), hall = function (i) { return i.art.hall ? 1 : 0; };
+    // shop order: the house first (outside, then the hall), then the store, then room by room
+    var order = ['house', 'store'].concat(ROOMS), hall = function (i) { return i.art.hall ? 1 : 0; };
     var seq = ITEMS.map(function (it, i) { return [order.indexOf(it.room) * 1000 + hall(it) * 100 + i * 0.1, it]; });
     seq.sort(function (a, b) { return a[0] - b[0]; });
     ITEMS = seq.map(function (e) { return e[1]; });
@@ -17048,7 +17451,7 @@ if ('serviceWorker' in navigator) {
     for (i = 0; i < list.length; i++) {
       if (list[i].slot === 'wall' || list[i].slot === 'rug') continue;
       if (key === 'hall' && !list[i].art.hall) continue;
-      if (list[i].art.still) list[i].art.still(c, placed);
+      if (list[i].art.still) list[i].art.still(c, placed, berries);
     }
     if (art.finish) art.finish(c, placed);
     if (night) nightRoom(c, key, list);
@@ -17064,7 +17467,7 @@ if ('serviceWorker' in navigator) {
     if (night && layer === 'live' && light.bulb && !slotItem(list, light.slot)) glow(c, light.bulb[0], light.bulb[1] + 6, 26, '#FFDF9A', 0.62);
     for (var i = 0; i < list.length; i++) {
       if (key === 'hall' && !list[i].art.hall) continue;
-      if (list[i].art[layer]) list[i].art[layer](c, t);
+      if (list[i].art[layer]) list[i].art[layer](c, t, placed, berries);
     }
   }
 
@@ -17195,7 +17598,7 @@ if ('serviceWorker' in navigator) {
     else paintRoomStill(ctx, roomId, placed, o.berries || 0);
     liveLayer(ctx, roomId, placed, t, 'live', o.berries || 0);
     if (ROOMS.indexOf(roomId) !== -1) animal(ctx, roomId, t, o.gear, o.pose, o.animalScale);
-    liveLayer(ctx, roomId, placed, t, 'over');
+    liveLayer(ctx, roomId, placed, t, 'over', o.berries || 0);
     ctx.restore();
   }
 
@@ -18393,9 +18796,9 @@ window.BAF = window.BAF || {};
     return all ? (xpSteps[fid] = out) : out;
   }
 
-  // Pieces for the house itself are just for looks: nobody's room, nobody's XP
+  // Pieces for the house itself and for the Blueberry Store are just for looks: nobody's room, nobody's XP
   function xpOf(item) {
-    return item && item.room !== 'house' ? Math.round(item.price / BERRIES_PER_XP) : 0;
+    return item && FORM_IDS.indexOf(item.room) !== -1 ? Math.round(item.price / BERRIES_PER_XP) : 0;
   }
 
   var STAT_KEYS = [
@@ -18574,6 +18977,7 @@ window.BAF = window.BAF || {};
     save.seenLevels = o.seenLevels === true;
     save.night = o.night === true;
     save.tilt = o.tilt === true;              // steering by leaning the phone (see tilt.js)
+    save.tiltSense = whole(o.tiltSense, 9) || 5;     // and how little it takes, 1 to 9
     save.refund = whole(o.refund);   // berries just handed back, until the player has been told
 
     // Levels replaced the Power Up shop. Upgrades bought there are paid back, once: powerLevel is
@@ -18707,6 +19111,7 @@ window.BAF = window.BAF || {};
     out.seenLevels = s.seenLevels;
     out.night = s.night;
     out.tilt = s.tilt;
+    out.tiltSense = s.tiltSense;
     out.refund = s.refund;
     out.retired = s.retired;
     out.missions = BAF.Missions.clean(s.missions);
@@ -19155,11 +19560,11 @@ window.BAF = window.BAF || {};
     memorySave.stats.berries += berries;
   }
 
-  // Every piece of furniture still to buy: the house's own from the start, and each open room's
+  // Every piece of furniture still to buy: the house's own and the store's from the start, and each open room's
   function forSale() {
-    var open = {};
-    Storage.getProgress().rooms.forEach(function (r) { open[r.key] = r.open; });
-    return BAF.House.CATALOG.filter(function (c) { return (c.room === 'house' || open[c.room]) && !Storage.ownsDecor(c.id); });
+    var shut = {};
+    Storage.getProgress().rooms.forEach(function (r) { shut[r.key] = !r.open; });
+    return BAF.House.CATALOG.filter(function (c) { return !shut[c.room] && !Storage.ownsDecor(c.id); });
   }
 
   // How many pieces of furniture there are the berries for
@@ -21017,12 +21422,13 @@ window.BAF = window.BAF || {};
   }
 
   var toastTimer = null;
-  function toast(text, ms) {
+  // high: up at the top, where it's clear of any buttons at the bottom
+  function toast(text, ms, high) {
     if (!el.toast) return;
     if (toastTimer) window.clearTimeout(toastTimer);
     el.toast.textContent = text;
-    // The home screen's buttons are all at the bottom, so there it goes up under the name instead
-    el.toast.classList.toggle('is-high', uiMode === 'title' && !Object.keys(openOverlays).length);
+    // The home screen's buttons are all at the bottom, so there it always goes up under the name
+    el.toast.classList.toggle('is-high', Boolean(high) || (uiMode === 'title' && !Object.keys(openOverlays).length));
     el.toast.classList.remove('is-visible');
     void el.toast.offsetWidth;
     el.toast.classList.add('is-visible');
@@ -22571,6 +22977,8 @@ window.BAF = window.BAF || {};
           BAF.Tutorial.carryOn();
         } else if (BAF.Gifts && BAF.Gifts.show()) {
           return;      // a present's waiting: anything else can come after it
+        } else if (BAF.Push && BAF.Push.remind()) {
+          return;      // and so can this
         } else {
           var retired = Storage.takeRetiredNote();
           var back = retired ? 0 : Storage.takeRefundNote();   // one at a time: that one can wait
@@ -23639,6 +24047,7 @@ window.BAF = window.BAF || {};
       if (openOverlays.recap) BAF.Recap.tap();
       else if (openOverlays.tour) BAF.Tutorial.skipTour();
       else if (openOverlays.gift) BAF.Gifts.tap();
+      else if (openOverlays.push) BAF.Push.notNow();
       else if (openOverlays.settings) closeSettings();
       else if (shopOpen) UI.closeHatShop();
       else if (machine.phase === 'revealed') mmClose();
@@ -24509,12 +24918,11 @@ window.BAF = window.BAF || {};
         sound('playRatchet', 2);
         BAF.UI.toast('\uD83D\uDD12 ' + capital(room.name) + ' opens at ' + num(room.goal) + 'm. '
           + num(room.goal - BAF.Storage.getProgress().distance) + 'm to go!', 2600);
-      } else if (key === 'store') {
-        sound('playBlueberry', 3, false);
-        house.lookAt(key);
-        BAF.UI.toast(storeNote(house.berries), 2600);
       } else if (house.zoom !== key) {
-        sound('playJump', key !== 'hall');
+        if (key === 'store') {
+          sound('playBlueberry', 3, false);
+          BAF.UI.toast(storeNote(house.berries), 2000, true);
+        } else sound('playJump', key !== 'hall');
         house.lookAt(key);
       } else {
         sound('playJump', key !== 'hall');
@@ -24523,14 +24931,12 @@ window.BAF = window.BAF || {};
       bounceRoom(house, key, then);
     },
 
-    lookAt: function (key) {
-      zoomTo(house, key);
-      $('btn-house-room').classList.toggle('is-hidden', key === 'store');
-    },
+    lookAt: function (key) { zoomTo(house, key); },
 
     // To the furniture for the room that's being looked at (an animal's wardrobe is a tab away from it)
     goIn: function () {
       if (house.zoom === 'hall') open('deco', 'house');
+      else if (house.zoom === 'store') open('deco', 'store');
       else if (FORMS.indexOf(house.zoom) !== -1) open('deco', { room: house.zoom });
     },
 
@@ -24555,6 +24961,17 @@ window.BAF = window.BAF || {};
   // ==========================================================================
   // Furniture shop
   // ==========================================================================
+  // The house itself and the Blueberry Store are nobody's room, so what's bought for them is just for
+  // looks: no XP, and so no levels or perks
+  var JUST_LOOKS = {
+    house: { title: 'For the house', bought: ' is up at the house!' },
+    store: { title: 'For the Blueberry Store', bought: ' is in the store!' }
+  };
+
+  // The shop's picture of the store never has more than this many berries in it, or the richest
+  // players couldn't see the wall and the floor they're choosing
+  var STORE_PICTURE_MOST = 2500;
+
   var deco = {
     el: 'deco-page',
     room: 'house',
@@ -24585,6 +25002,7 @@ window.BAF = window.BAF || {};
       var S = BAF.Storage;
       var H = BAF.House;
       // Cheapest first, so there's always a next thing within reach (pieces at one price stay as they were)
+      var looks = JUST_LOOKS[deco.room];
       var items = H.itemsFor(deco.room).slice().sort(function (a, b) { return a.price - b.price; });
       var pills = document.querySelectorAll('#deco-pills .form-pill');
       deco.shut = deco.peek ? {} : shutRooms();
@@ -24624,7 +25042,7 @@ window.BAF = window.BAF || {};
         cell.appendChild(icon);
         cell.appendChild(make('div', 'hat-cell-name', it.name));
         cell.appendChild(make('span', 'item-tag' + (out ? ' is-out' : (mine ? ' is-owned' : '')), out ? 'On show' : (mine ? 'Owned' : num(it.price) + BERRY)));
-        if (deco.room !== 'house') cell.appendChild(make('span', 'item-xp' + (mine ? ' is-got' : ''), '+' + S.xpOf(it) + ' XP'));
+        if (!looks) cell.appendChild(make('span', 'item-xp' + (mine ? ' is-got' : ''), '+' + S.xpOf(it) + ' XP'));
         cell.addEventListener('click', function () {
           sound(mine ? 'playJump' : 'playCloudPoof', false);
           deco.sel = it.id;
@@ -24633,8 +25051,8 @@ window.BAF = window.BAF || {};
         grid.appendChild(cell);
       });
 
-      $('deco-xp').style.display = deco.room === 'house' || shut ? 'none' : '';
-      if (deco.room !== 'house') {
+      $('deco-xp').style.display = looks || shut ? 'none' : '';
+      if (!looks) {
         var lv = S.getLevel(deco.room);
         var bar = xpProgress(lv);
         $('deco-level').textContent = 'Level ' + lv.level;
@@ -24650,17 +25068,17 @@ window.BAF = window.BAF || {};
         $('deco-name').textContent = NAMES[deco.room] + '\u2019s room isn\u2019t open yet';
         $('deco-desc').textContent = 'Climb another ' + num(roomNamed(deco.room).goal - S.getProgress().distance) + 'm and it\u2019s all yours to fill.';
       } else if (!sel) {
-        $('deco-name').textContent = deco.room === 'house' ? 'For the house' : 'For ' + NAMES[deco.room] + '\u2019s room';
+        $('deco-name').textContent = looks ? looks.title : 'For ' + NAMES[deco.room] + '\u2019s room';
         $('deco-desc').textContent = owned === items.length
           ? 'You have the full set!'
-          : owned + ' of ' + items.length + ' collected. ' + (deco.room === 'house'
+          : owned + ' of ' + items.length + ' collected. ' + (looks
             ? 'These are just for looks, so they don\u2019t earn XP.'
             : 'Every piece earns ' + NAMES[deco.room] + ' XP!');
       } else {
         var isMine = S.ownsDecor(sel.id);
         $('deco-name').textContent = sel.name;
         $('deco-desc').textContent = sel.desc;
-        if (!isMine && deco.room !== 'house') {
+        if (!isMine && !looks) {
           var next = S.levelWith(sel);
           $('deco-gain').textContent = '+' + S.xpOf(sel) + ' XP' + (next > S.getLevel(deco.room).level ? ', enough for Level ' + next + '!' : '');
         }
@@ -24674,7 +25092,7 @@ window.BAF = window.BAF || {};
     // What the next level wins, under the picture of the room
     showNext: function (shut) {
       var line = $('deco-next');
-      var on = deco.room !== 'house' && !shut;
+      var on = !JUST_LOOKS[deco.room] && !shut;
       line.classList.toggle('is-hidden', !on);
       if (!on) return;
       var next = BAF.Storage.getLadder(deco.room).filter(function (p) { return !p.won; })[0];
@@ -24693,10 +25111,11 @@ window.BAF = window.BAF || {};
         sound(on ? 'playJump' : 'playCloudPoof', false);
         if (!on) deco.sel = null;
       } else {
-        var before = deco.room === 'house' ? null : S.getLevel(deco.room);
+        var looks = JUST_LOOKS[deco.room];
+        var before = looks ? null : S.getLevel(deco.room);
         if (S.buyDecor(item.id)) {
           sound('playHatBuy');
-          if (deco.room === 'house') BAF.UI.toast(item.name + ' is up at the house!');
+          if (looks) BAF.UI.toast(item.name + looks.bought);
           else BAF.UI.cheerXp(deco.room, before);
         }
       }
@@ -24718,7 +25137,8 @@ window.BAF = window.BAF || {};
         c.fillRect(0, 0, box.w, box.h);
         c.setTransform(box.d * k, 0, 0, box.d * k, side * box.d, 0);
         H.drawRoom(c, deco.room, {
-          placed: deco.placed, time: t, pxScale: box.d * k, gear: deco.gear[deco.room], animalScale: 0.86
+          placed: deco.placed, time: t, pxScale: box.d * k, gear: deco.gear[deco.room], animalScale: 0.86,
+          berries: Math.min(STORE_PICTURE_MOST, BAF.Storage.load().totalBlueberries)
         });
         return;
       }
@@ -25783,6 +26203,7 @@ window.BAF = window.BAF || {};
       if (room === 'store') {
         name = 'Blueberry Store';
         lines.push(shut ? 'Opens at ' + shut : K.storeNote(who.berries));
+        if (!shut) lines.push(visit.pieces(room));
       } else if (isAnimal) {
         name = K.NAMES[room];
         tag = 'Level ' + who.levels[room];
@@ -25995,7 +26416,7 @@ window.BAF = window.BAF || {};
     if (won.instead) note = 'You\u2019ve got this one, so here\u2019s ' + num(won.instead) + ' \uD83E\uDED0 instead';
     else if (p.slot !== 'decor') note = (p.slot === 'hat' ? 'A new hat for ' : 'A new outfit for ') + who;
     else {
-      note = (who ? 'For ' + who + '\u2019s room' : 'For the house')
+      note = (who ? 'For ' + who + '\u2019s room' : p.formId === 'store' ? 'For the Blueberry Store' : 'For the house')
         + (won.room ? ', which is open now too!' : (won.out ? '. It\u2019s out already!' : '. Put it out from the furniture shop'));
     }
     var canvas = document.createElement('canvas');
@@ -26118,6 +26539,21 @@ window.BAF = window.BAF || {};
     c.stroke();
   }
 
+  function sky(c, w, h) {
+    var blue = c.createLinearGradient(0, 0, 0, h);
+    blue.addColorStop(0, '#BDE5FA');
+    blue.addColorStop(1, '#F1FAE3');
+    c.fillStyle = blue;
+    c.fillRect(0, 0, w, h);
+  }
+
+  function hill(c, w, h) {
+    c.fillStyle = '#A5D987';
+    c.beginPath();
+    c.ellipse(w / 2, h + 48, w * 0.82, 78, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+
   function pal(c, form, x, y, facing, t, hop) {
     var gear = BAF.Storage.getEquipped(form);
     c.fillStyle = 'rgba(74, 46, 27, 0.17)';
@@ -26146,11 +26582,7 @@ window.BAF = window.BAF || {};
     c.strokeStyle = INK;
     c.lineWidth = 3;
 
-    var sky = c.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#BDE5FA');
-    sky.addColorStop(1, '#F1FAE3');
-    c.fillStyle = sky;
-    c.fillRect(0, 0, w, h);
+    sky(c, w, h);
     if (gone >= 0) {
       c.fillStyle = 'rgba(255, 226, 120, ' + 0.55 * Math.min(1, gone / 0.3) + ')';
       for (var i = 0; i < 10; i++) {
@@ -26162,10 +26594,7 @@ window.BAF = window.BAF || {};
         c.fill();
       }
     }
-    c.fillStyle = '#A5D987';
-    c.beginPath();
-    c.ellipse(mid, h + 48, w * 0.82, 78, 0, 0, Math.PI * 2);
-    c.fill();
+    hill(c, w, h);
 
     var glad = on.opened || on.note;
     pal(c, 'pigeon', mid - Math.min(96, w * 0.33), floor, 1, t, Math.max(0, Math.sin(t * 4.2)) * (glad ? 0.8 : 0.35));
@@ -26247,7 +26676,10 @@ window.BAF = window.BAF || {};
 
   O.poke();      // the game's just been opened: is there anything waiting?
 
-  BAF.Gifts = { show: show, tap: tap, isOpen: function () { return Boolean(on); } };
+  BAF.Gifts = {
+    show: show, tap: tap, isOpen: function () { return Boolean(on); },
+    scene: { sky: sky, hill: hill, pal: pal, block: block }      // for push.js, whose card has the same picture behind it
+  };
 })();
 
 </script>
@@ -26264,14 +26696,23 @@ window.BAF = window.BAF || {};
   var BAF = window.BAF;
   var RAD = Math.PI / 180;
 
-  var STRAIGHT = 3;     // degrees either side of upright that don't count as leaning
-  var FULL = 20;        // how far it takes to go flat out: well before an iPhone turns its screen round
+  // How far it takes to go flat out, in degrees, for each sensitivity from 1 to 9. The middle one is
+  // well before an iPhone turns its screen round.
+  var FULL = [36, 31, 27, 23, 20, 17, 15, 13, 11];
+  var STRAIGHT = 0.15;  // the first bit of that, either side of upright, doesn't count as leaning
   var LYING = 35;       // held further round than this at the start (in bed, say), and that's upright instead
   var SENSOR_MS = 1500; // a phone that hasn't said how it's being held by now can't
   var AWAKE_MS = 4000;  // the screen may go to sleep again this long after the last climbing
 
   var row = document.getElementById('btn-tilt-set');
+  var card = document.getElementById('settings-modal');
+  var panel = document.getElementById('tilt-sense');
+  var slider = document.getElementById('tilt-slider');
+  var tryIt = document.getElementById('btn-tilt-try');
+  var tryFace = document.getElementById('tilt-try-face');
+  var tryText = document.getElementById('tilt-try-text');
   var on = false;
+  var sense = 5;        // 1 to 9: how little leaning it takes
   var allowed = false;  // since the game was opened: an iPhone wants asking again every time
   var listening = false;
   var down = null;      // which way is down across the screen: {x: to its right, y: to its top}
@@ -26318,11 +26759,16 @@ window.BAF = window.BAF || {};
   function lean() {
     if (!on || !allowed) return 0;
     stayAwake();
+    return leaning();
+  }
+
+  function leaning() {
     if (!down) return 0;
     if (!across) across = findUpright();
     var q = Math.max(-1, Math.min(1, down.x * across.x + down.y * across.y));
     var deg = Math.asin(q) / RAD;
-    var much = Math.min(1, Math.max(0, (Math.abs(deg) - STRAIGHT) / (FULL - STRAIGHT)));
+    var full = FULL[sense - 1];
+    var much = Math.min(1, Math.max(0, (Math.abs(deg) / full - STRAIGHT) / (1 - STRAIGHT)));
     return deg < 0 ? -much : much;
   }
 
@@ -26371,7 +26817,51 @@ window.BAF = window.BAF || {};
   }
 
   // ---- the switch in Settings ----
-  function show() { row.setAttribute('aria-checked', String(on)); }
+  function show() {
+    row.setAttribute('aria-checked', String(on));
+    panel.classList.toggle('is-hidden', !on);
+    slider.value = sense;
+    slider.style.setProperty('--at', (sense - 1) / 8);
+    slider.setAttribute('aria-valuetext', sense + ' out of 9');
+    document.getElementById('btn-tilt-less').disabled = sense <= 1;
+    document.getElementById('btn-tilt-more').disabled = sense >= 9;
+    tryText.textContent = allowed ? 'Lean your phone to try it' : 'Tap here to try it';
+    if (on && allowed && !watching) watching = window.requestAnimationFrame(watch);
+  }
+
+  function setSense(n) {
+    n = Math.max(1, Math.min(9, Math.round(n) || 5));
+    if (n === sense) return;
+    sense = n;
+    BAF.Storage.save({ tiltSense: n });
+    show();
+  }
+
+  // Bob slides along under the slider just as far as he'd be steering, so it can be tried straight away
+  var watching = 0;
+  function watch() {
+    if (!on || !allowed || card.classList.contains('is-hidden')) {
+      watching = 0;
+      tryFace.style.transform = '';
+      return;
+    }
+    watching = window.requestAnimationFrame(watch);
+    var much = leaning();
+    tryFace.style.transform = 'translateX(' + (much * (tryIt.clientWidth / 2 - 24)).toFixed(1) + 'px)';
+  }
+
+  function drawFace() {
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    tryFace.width = tryFace.height = 40 * d;
+    var c = tryFace.getContext('2d');
+    c.setTransform(d, 0, 0, d, 20 * d, 0);
+    var gear = BAF.Storage.getEquipped('bear');
+    BAF.Characters.drawCharacter(c, {
+      x: 0, y: 39, formId: 'bear', hatId: gear.hatId, outfitId: gear.outfitId, vx: 0, vy: 0, squash: 0, facing: 1, time: 0, scale: 0.62, noAura: true
+    });
+  }
+
+  function saidNo() { BAF.UI.toast('Your phone said no. Close the game right down, open it again, and tap Allow when it asks', 5200); }
 
   function set(yes) {
     on = yes;
@@ -26392,7 +26882,7 @@ window.BAF = window.BAF || {};
     busy = true;
     ask().then(function (yes) {
       if (!yes) {
-        BAF.UI.toast('Your phone said no. Close the game right down, open it again, and tap Allow when it asks', 5200);
+        saidNo();
         return;
       }
       return hasSensor().then(function (works) {
@@ -26401,7 +26891,9 @@ window.BAF = window.BAF || {};
           BAF.UI.toast('This phone can\u2019t tell when it\u2019s being tilted', 3600);
           return;
         }
+        across = null;
         set(true);
+        panel.scrollIntoView({ block: 'nearest' });
         BAF.UI.toast('Lean your phone left or right to steer! Portrait Lock stops the screen turning round', 5200);
       });
     }).finally(function () { busy = false; });
@@ -26411,6 +26903,7 @@ window.BAF = window.BAF || {};
   var told = false;
   function ready(go) {
     on = canTilt() && BAF.Storage.load().tilt;
+    sense = BAF.Storage.load().tiltSense;
     if (busy) return;
     if (!on || allowed) {
       go();
@@ -26436,11 +26929,35 @@ window.BAF = window.BAF || {};
 
   if (canTilt()) {
     on = BAF.Storage.load().tilt;
+    sense = BAF.Storage.load().tiltSense;
     row.classList.remove('is-hidden');
     row.addEventListener('click', flip);
+    slider.addEventListener('input', function () { setSense(Number(slider.value)); });
+    // engine.js stops anything being dragged about the page, and this has to be
+    slider.addEventListener('touchmove', function (e) { e.stopPropagation(); }, { passive: true });
+    [['btn-tilt-less', -1], ['btn-tilt-more', 1]].forEach(function (b) {
+      document.getElementById(b[0]).addEventListener('click', function () {
+        BAF.Audio.playJump(false);
+        setSense(sense + b[1]);
+      });
+    });
+    // However the phone's being held when it's tapped is upright. An iPhone may need asking first.
+    tryIt.addEventListener('click', function () {
+      across = null;
+      if (allowed || busy) return;
+      busy = true;
+      ask().then(function (yes) {
+        busy = false;
+        if (!yes) saidNo();
+        show();
+      });
+    });
     // (the save may turn out to be in another of the places it's kept, so look again each time)
     document.getElementById('btn-settings').addEventListener('click', function () {
       on = BAF.Storage.load().tilt;
+      sense = BAF.Storage.load().tiltSense;
+      across = null;
+      drawFace();
       show();
     });
     show();
@@ -26470,6 +26987,8 @@ window.BAF = window.BAF || {};
 
   var BAF = window.BAF;
   var O = BAF.Online;
+  var K = BAF.Pages.kit;
+  var $ = K.byId;
   var STORE_KEY = 'bob_and_friends_push_v1';
   var WAIT_MS = 15000;
 
@@ -26599,6 +27118,179 @@ window.BAF = window.BAF || {};
 
   function show() { row.setAttribute('aria-checked', String(Boolean(me.on))); }
 
+  // ---- the card that asks for them, every time the game's opened without them ----
+  var AWAY_MS = 60000;    // back after this long counts as opening it again
+  var TAPS_FROM = 400;    // ms before a tap counts, so one meant for whatever was there before doesn't
+  var IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var WHY = [['\uD83C\uDFC6', 'A friend climbs a new best'], ['\uD83D\uDCE6', 'Your Berry Box is full'],
+    ['\uD83D\uDD25', 'Your streak is about to end'], ['\u2600\uFE0F', 'It\u2019s a new day, and time for a climb']];
+  var HOW = IPHONE ? [['1', 'Open your iPhone\u2019s Settings app'], ['2', 'Tap Notifications, then Bob and Friends'], ['3', 'Turn on Allow Notifications, and come back here']]
+    : [['1', 'Open your phone\u2019s Settings app'], ['2', 'Find this game under Apps, and tap Notifications'], ['3', 'Turn them on, and come back here']];
+
+  var CARDS = {
+    ask: { title: 'Turn on notifications!', line: 'Bob will let you know when:', list: WHY, go: '\uD83D\uDD14 Turn them on' },
+    // The server only knows who to send them to once they're on the board
+    name: { title: 'Turn on notifications!', line: 'Pick a nickname first, and Bob can let you know when:', list: WHY, go: 'Pick a nickname' },
+    // The phone won't ask again once it's been told no
+    no: { title: 'Notifications are off', line: 'Your phone is blocking them, but you can change that:', list: HOW, go: 'OK' }
+  };
+
+  var card = null;         // the one on show: {kind, since, at}
+  var asked = false;       // it's been shown since the game was opened
+  var naming = false;      // they went off to pick a nickname
+  var hiddenAt = 0;
+
+  // Which card they need, or '' if they're on already or this phone can't have them
+  function missing() {
+    if (!can) return '';
+    var said = window.Notification.permission;
+    if (me.on && O.isIn() && said === 'granted') return '';
+    return said === 'denied' ? 'no' : (O.isIn() ? 'ask' : 'name');
+  }
+
+  // True if there's a card to show. Called at home, with nothing else open.
+  function remind() {
+    if (card) return true;
+    if (naming && O.isIn()) asked = false;      // they've got one now, so back to where they were
+    naming = false;
+    var kind = asked ? '' : missing();
+    if (!kind) return false;
+    asked = true;
+    $('push-modal').classList.remove('is-hidden');
+    BAF.UI.setOverlay('push', true);
+    fill(kind);
+    window.requestAnimationFrame(frame);
+    return true;
+  }
+
+  function fill(kind) {
+    var words = CARDS[kind];
+    card = { kind: kind, since: Date.now(), at: window.performance.now() / 1000 };
+    $('push-modal').classList.toggle('is-steps', kind === 'no');
+    $('push-title').textContent = words.title;
+    $('push-line').textContent = words.line;
+    $('push-list').innerHTML = '';
+    words.list.forEach(function (it) {
+      var li = K.make('li');
+      li.appendChild(K.make('span', '', it[0])).setAttribute('aria-hidden', 'true');
+      li.appendChild(K.make('b', '', it[1]));
+      $('push-list').appendChild(li);
+    });
+    $('push-inside').scrollTop = 0;
+    $('btn-push-go').textContent = words.go;
+    $('btn-push-go').disabled = false;
+    $('btn-push-later').classList.toggle('is-hidden', kind === 'no');
+  }
+
+  function putAway() {
+    if (!card) return;
+    card = null;
+    $('push-modal').classList.add('is-hidden');
+    BAF.UI.setOverlay('push', false);
+  }
+
+  function early() { return !card || Date.now() - card.since < TAPS_FROM; }
+
+  function notNow() {
+    if (early() || busy) return;
+    K.sound('playJump', false);
+    putAway();
+  }
+
+  function go() {
+    if (early() || busy) return;
+    BAF.Audio.unlock();
+    K.sound('playJump', false);
+    if (card.kind === 'no') putAway();
+    else if (card.kind === 'name') {
+      naming = true;
+      putAway();
+      BAF.Pages.open('friends');
+    } else {
+      $('btn-push-go').disabled = true;
+      $('btn-push-go').textContent = 'Just a moment\u2026';
+      turnOn().then(function (yes) {
+        if (!card) return;
+        if (yes) putAway();
+        else fill(missing() || 'ask');      // it says how to change the phone's mind, or lets them try again
+      });
+    }
+  }
+
+  // The bell, hung from 0 and about 66 wide
+  function drawBell(c, off) {
+    var S = BAF.Gifts.scene;
+    c.beginPath();
+    c.arc(0, 66, 7, 0, Math.PI * 2);
+    c.fillStyle = off ? '#A79F92' : '#E89F2F';
+    c.fill();
+    c.stroke();
+    c.beginPath();
+    c.arc(0, 3, 6, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.beginPath();
+    c.moveTo(-28, 58);
+    c.quadraticCurveTo(-20, 48, -20, 30);
+    c.bezierCurveTo(-20, 0, 20, 0, 20, 30);
+    c.quadraticCurveTo(20, 48, 28, 58);
+    c.closePath();
+    c.fillStyle = off ? '#D9D2C4' : '#FFD45E';
+    c.fill();
+    c.stroke();
+    S.block(c, -33, 54, 66, 11, 5, off ? '#C6BEAF' : '#FFC940');
+  }
+
+  function draw(t) {
+    var box = K.fitCanvas($('push-scene'));
+    if (!box) return;
+    var S = BAF.Gifts.scene;
+    var c = box.ctx;
+    var w = box.w;
+    var h = box.h;
+    var off = card.kind === 'no';
+    var size = Math.min(1, h / 148);
+    c.setTransform(box.d, 0, 0, box.d, 0, 0);
+    c.lineJoin = c.lineCap = 'round';
+    c.strokeStyle = '#4A2E1B';
+    c.lineWidth = 3;
+    S.sky(c, w, h);
+    S.hill(c, w, h);
+    var hop = function (late) { return off ? 0 : Math.max(0, Math.sin(t * 4.2 + late)) * 0.6; };
+    S.pal(c, 'bear', w / 2 - Math.min(96, w * 0.33), h - 20, 1, t, hop(0));
+    S.pal(c, 'pigeon', w / 2 + Math.min(96, w * 0.33), h - 20, -1, t, hop(1.6));
+    // It rings, has a rest, and rings again
+    var beat = t % 2.2;
+    var ring = off || beat > 1.1 ? 0 : Math.sin(beat * 20) * (1.1 - beat);
+    c.save();
+    c.translate(w / 2, h * 0.17);
+    c.scale(size * 1.12, size * 1.12);
+    if (Math.abs(ring) > 0) {
+      c.globalAlpha = Math.min(1, (1.1 - beat) * 1.6);
+      [-1, 1].forEach(function (s) {
+        [42, 51].forEach(function (r) {
+          c.beginPath();
+          c.arc(0, 34, r, s < 0 ? Math.PI - 0.42 : -0.42, s < 0 ? Math.PI + 0.42 : 0.42);
+          c.stroke();
+        });
+      });
+      c.globalAlpha = 1;
+    }
+    c.rotate(ring * 0.3);
+    drawBell(c, off);
+    c.restore();
+  }
+
+  // About 30 frames a second, the same as the pages
+  var last = 0;
+  function frame(ts) {
+    if (!card) return;
+    window.requestAnimationFrame(frame);
+    if (ts - last < 28 && ts >= last) return;
+    last = ts;
+    draw(window.performance.now() / 1000 - card.at);
+  }
+
   if (can) {
     row.classList.remove('is-hidden');
     row.addEventListener('click', function () {
@@ -26614,12 +27306,42 @@ window.BAF = window.BAF || {};
     });
     show();
     if (me.on && !O.isIn()) forget();
+
+    $('btn-push-go').addEventListener('click', go);
+    $('btn-push-later').addEventListener('click', notNow);
+    BAF.UI.stopEvents($('push-modal'));
+    window.addEventListener('keydown', function (ev) {
+      if (!card || (ev.code !== 'Space' && ev.code !== 'Enter')) return;
+      ev.stopPropagation();
+      if (ev.target && ev.target.tagName === 'BUTTON') return;      // that button's own business
+      ev.preventDefault();
+      if (!ev.repeat) go();
+    }, true);
+
+    // A Home Screen game is often still there when it's opened again, rather than starting afresh
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        hiddenAt = Date.now();
+        return;
+      }
+      if (card) {
+        // Perhaps they've just been to change it in the phone's settings
+        var kind = missing();
+        if (!kind) putAway();
+        else if (kind !== card.kind && !busy) fill(kind);
+      } else if (hiddenAt && Date.now() - hiddenAt >= AWAY_MS) {
+        asked = false;
+        BAF.UI.greet();
+      }
+    });
   }
 
   BAF.Push = {
     // Worth offering: it's possible, they're on the board, and they haven't said yes or no
     canOffer: function () { return can && !me.on && O.isIn() && window.Notification.permission !== 'denied'; },
     turnOn: turnOn,
+    remind: remind,
+    notNow: notNow,
     tell: function () { return tell(false).catch(function () {}); }      // (it'll be told another time)
   };
 })();
@@ -30818,7 +31540,7 @@ window.BAF = window.BAF || {};
     },
     {
       who: 'redpanda', scene: 'deco', at: '#deco-grid',
-      text: 'The Furniture Shop is inside the house. Hall and garden pieces are ready now, and ours come with our rooms. Each of ours earns us XP!'
+      text: 'The Furniture Shop is inside the house. Hall, garden and store pieces are ready now, and ours come with our rooms. Each of ours earns us XP!'
     },
     {
       who: 'deer', scene: 'levels', at: '.level-card[data-form="redpanda"]',
@@ -30887,7 +31609,7 @@ window.BAF = window.BAF || {};
           : 'Home sweet home! Climb ' + goal() + 'm in total to open my room, and another opens every ' + goal() + 'm after that.';
       }
     },
-    deco: { who: 'redpanda', at: '#deco-grid', text: 'This is the Furniture Shop. Hall and garden pieces are ready now, and ours come with our rooms. Each of ours earns us XP!' },
+    deco: { who: 'redpanda', at: '#deco-grid', text: 'This is the Furniture Shop. Hall, garden and store pieces are ready now, and ours come with our rooms. Each of ours earns us XP!' },
     levels: { who: 'deer', at: '.level-card', one: true, text: 'Fill the XP bar and we level up, and every level wins a perk for our climbs! Furniture for our rooms is what earns the XP.' },
     missions: { who: 'deer', at: '#mission-list', text: 'You get three missions for each climb. They earn berries, rank points and stamps towards a free spin!' },
     days: { who: 'redpanda', at: '#day-hero', text: 'Climb every day to grow your flame! It goes out if you stop, but an umbrella keeps it dry if you miss a day.' },
