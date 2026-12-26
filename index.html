@@ -18472,6 +18472,9 @@ if ('serviceWorker' in navigator) {
   // Spin Machine that's never kind. It goes by nickname (in small letters here), so this is the place to
   // add someone or let them off.
   var HARD_NAMES = ['dan', 'claudie'];
+  // And the other way about: more ledges, fewer baddies and a kinder Spin Machine
+  var EASY_NAMES = ['julia'];
+  function amongst(names) { return names.indexOf((me.name || '').trim().toLowerCase()) !== -1; }
 
   function isIn() { return Boolean(me.name && me.refresh && !me.leaving); }
 
@@ -18541,7 +18544,8 @@ if ('serviceWorker' in navigator) {
     isIn: isIn,
     rival: rival,
     name: function () { return me.name || ''; },
-    hard: function () { return HARD_NAMES.indexOf((me.name || '').trim().toLowerCase()) !== -1; },
+    hard: function () { return amongst(HARD_NAMES); },
+    easy: function () { return amongst(EASY_NAMES); },
     listAt: function () { return me.listAt || 0; },
     everyone: everyone,
     onChange: function (fn) { listeners.push(fn); },
@@ -19541,6 +19545,11 @@ window.BAF = window.BAF || {};
   // so they aren't given or shown any; ones they already had are kept as they were.
   function neverLucky() { return Boolean(BAF.Online && BAF.Online.hard()); }
 
+  // How a spin is settled. Kinder for a few players (see easy() in online.js).
+  var SPIN_LINE = [0.25, 0.5, 0.7, 0.85];
+  var KIND_LINE = [0.1, 0.25, 0.4, 0.7];
+  function spinLine() { return BAF.Online && BAF.Online.easy() ? KIND_LINE : SPIN_LINE; }
+
   // Which Fabtastic piece a new bolt of fabric is for. Three are on the go at a time, the most
   // finished first, so bolts add up to something instead of being scattered over all thirty.
   function pickFabric(fresh) {
@@ -20364,19 +20373,20 @@ window.BAF = window.BAF || {};
       s.stats.spent += cost;
 
       var fresh = prizePool();
-      var r = never ? 0 : (sure ? 0.5 + Math.random() * 0.5 : Math.random());
+      var line = spinLine();
+      var r = never ? 0 : Math.random();
       var res;
 
       var tier = null;
-      if (r >= 0.5) {
-        tier = r < 0.7 ? 'cool' : (r < 0.85 ? 'epic' : 'fabtastic');
-        // Nothing left to win in this tier: the regular box gives berries, the sure box tries another tier
-        if (!fresh[tier].length) {
-          tier = sure ? pickRandom(['cool', 'epic', 'fabtastic'].filter(function (t) { return fresh[t].length; })) : null;
-        }
+      if (sure) {
+        // A certain prize is one of the best ones, for as long as there are any left to win
+        tier = [r < 0.5 ? 'epic' : 'fabtastic', 'epic', 'fabtastic', 'cool'].filter(function (t) { return fresh[t].length; })[0];
+      } else if (r >= line[1]) {
+        tier = r < line[2] ? 'cool' : (r < line[3] ? 'epic' : 'fabtastic');
+        if (!fresh[tier].length) tier = null;      // nothing left to win in this tier: berries instead
       }
 
-      if (r < 0.25) {
+      if (!sure && r < line[0]) {
         res = { outcome: 'miss' };
       } else if (!tier) {
         s.totalBlueberries += BERRY_WIN;
@@ -27603,6 +27613,11 @@ window.BAF = window.BAF || {};
     [35000, 176, 240, 126, 0,    16]
   ];
 
+  // And some get a gentler one (see easy() in online.js)
+  const GENTLE_LAG = 0.65;     // ledges are as big and as close as everybody else's are at this much of the height
+  const GENTLE_BONUS = 0.1;    // more of the gaps have a bonus ledge as well
+  const GENTLE_ROOM = 1.5;     // and there's this much more room between baddies
+
   const BASE_MAX_VX = 340;
   const REDPANDA_MAX_VX = 405; // quick enough to chase berries
   const KIWI_MAX_VX = BASE_MAX_VX * 1.45; // ~493
@@ -27863,6 +27878,7 @@ window.BAF = window.BAF || {};
   let nextHazardY = 0;
   let nextOwlAt = OWL_START_METERS;   // metres
   let steepClimb = false;             // this climb is under the steeper sky
+  let gentleClimb = false;            // or the gentler one
   let owlRest = 0;                    // seconds until an owl turns up there anyway, however little they climb
   let orbBag = [];
   let sideToggle = 1;
@@ -28022,6 +28038,14 @@ window.BAF = window.BAF || {};
     const online = window.BAF.Online;
     return Boolean(online && online.hard());
   }
+
+  function isEasyPlayer() {
+    const online = window.BAF.Online;
+    return Boolean(online && online.easy());
+  }
+
+  // How high up it feels, as far as the ledges go
+  function feltHeight(m) { return gentleClimb ? m * GENTLE_LAG : m; }
 
   function yToMeters(worldY) {
     return Math.max(0, (startY - worldY) * METERS_PER_PX);
@@ -28210,7 +28234,7 @@ window.BAF = window.BAF || {};
   // Bees and rainclouds only: owls turn up on top of these (see launchOwl), so there's more room
   // between the others once they do
   function getEnemySpacingForAltitude(mAlt) {
-    return plainEnemySpacing(mAlt) * (1 - 0.88 * Math.pow(steepAt(mAlt), 0.6));
+    return plainEnemySpacing(mAlt) * (1 - 0.88 * Math.pow(steepAt(mAlt), 0.6)) * (gentleClimb ? GENTLE_ROOM : 1);
   }
 
   function plainEnemySpacing(mAlt) {
@@ -28376,6 +28400,7 @@ window.BAF = window.BAF || {};
 
   function ledgeSpacingAt(m) {
     const steep = steepAt(m) > 0;
+    m = feltHeight(m);
     const table = steep ? STEEP_SPACING : LEDGE_SPACING;
     let i = 1;
     while (i < table.length - 1 && m > table[i][0]) i++;
@@ -28386,7 +28411,7 @@ window.BAF = window.BAF || {};
       min: lerp(a[1], b[1], t),
       max: steep ? lerp(a[2], b[2], t) : Math.min(MAX_PERM_GAP, lerp(a[2], b[2], t)),
       side: lerp(a[3], b[3], t),
-      bonus: lerp(a[4], b[4], t),
+      bonus: lerp(a[4], b[4], t) + (gentleClimb ? GENTLE_BONUS : 0),
       width: lerp(a[5], b[5], t)
     };
   }
@@ -28405,9 +28430,10 @@ window.BAF = window.BAF || {};
 
       const spacing = ledgeSpacingAt(nextApproxMeters);
       let gap = rand(spacing.min, spacing.max);
-      const leap = highestLoadbearingBouncy && nextApproxMeters >= LEAP_START[0];
+      const felt = feltHeight(nextApproxMeters);
+      const leap = highestLoadbearingBouncy && felt >= LEAP_START[0];
       if (leap) {
-        const t = clamp((nextApproxMeters - LEAP_START[0]) / (LEAP_FULL[0] - LEAP_START[0]), 0, 1);
+        const t = clamp((felt - LEAP_START[0]) / (LEAP_FULL[0] - LEAP_START[0]), 0, 1);
         gap = rand(lerp(LEAP_START[1], LEAP_FULL[1], t), lerp(LEAP_START[2], LEAP_FULL[2], t)) + steep * 90;
       }
       const newY = highestLoadbearingY - gap;
@@ -28530,6 +28556,7 @@ window.BAF = window.BAF || {};
     berryRow = 0;
     bestAt = practice ? 0 : highScore;
     steepClimb = !practice && isHardPlayer();
+    gentleClimb = !practice && isEasyPlayer();
     owlRest = 0;
     enemyStart = practice ? ENEMY_START_METERS
       : Math.round(clamp(ENEMY_START_METERS - (highScore - EARLY_BEES_BEST) * EARLY_BEES_PER_M, EARLY_BEES_LOWEST, ENEMY_START_METERS) / 100) * 100;
@@ -30019,7 +30046,7 @@ window.BAF = window.BAF || {};
     if (steepHere > 0) owlRest -= dt;
     if ((meters >= nextOwlAt || (steepHere > 0 && owlRest <= 0)) && !practice && !hazards.some((h) => h.type === 'owl')) {
       launchOwl();
-      nextOwlAt = meters + owlGapAt(meters);
+      nextOwlAt = meters + owlGapAt(meters) * (gentleClimb ? GENTLE_ROOM : 1);
       owlRest = lerp(16, 4, steepHere);
     }
 
