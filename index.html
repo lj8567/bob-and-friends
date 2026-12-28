@@ -4137,11 +4137,11 @@ if ('serviceWorker' in navigator) {
           <path d="M74 52 L77 46 L81 52" fill="#6BCB63" stroke="#4A2E1B" stroke-width="2" stroke-linejoin="round"/>
         </svg>
         <h1>Bob and Friends</h1>
-        <p>iOS Quick Look disables JavaScript on <strong>.html</strong> files, so Bob is waiting for you inside the Shortcut!</p>
+        <p>Previews can&rsquo;t run the game, so Bob is waiting for you on his own page instead!</p>
         <div class="ql-steps">
           <ol>
-            <li><strong>On iPhone:</strong> You only need <strong>Bob and Friends.shortcut</strong> &mdash; it already contains the entire game inside itself and plays 100% offline.</li>
-            <li><strong>On Mac, PC, or Android:</strong> Open <strong>bob-and-friends.html</strong> directly in any web browser to play.</li>
+            <li><strong>On a phone:</strong> Open <strong>lj8567.github.io/bob-and-friends</strong> in your browser, then add it to your Home Screen.</li>
+            <li><strong>On a computer:</strong> Open the same page in any web browser to play.</li>
             <li>Visit <strong>James Lock &amp; Co. Hatters</strong> &amp; <strong>Savile Row Tailors</strong> for 60 hats &amp; 60 outfits!</li>
           </ol>
         </div>
@@ -27613,10 +27613,12 @@ window.BAF = window.BAF || {};
     [35000, 176, 240, 126, 0,    16]
   ];
 
-  // And some get a gentler one (see easy() in online.js)
-  const GENTLE_LAG = 0.65;     // ledges are as big and as close as everybody else's are at this much of the height
-  const GENTLE_BONUS = 0.1;    // more of the gaps have a bonus ledge as well
-  const GENTLE_ROOM = 1.5;     // and there's this much more room between baddies
+  // And some get a gentler one all the way up (see easy() in online.js), next to what everybody else gets there
+  const GENTLE_WIDTH = 1.3;    // how wide the ledges are
+  const GENTLE_GAP = 0.7;      // how far up it is from one to the next (no further sideways than for anybody)
+  const GENTLE_BONUS = 0.18;   // more of the gaps have a bonus ledge as well
+  const GENTLE_ROOM = 2.9;     // room between baddies: a bit over what it comes to, as each one waits for a ledge
+  const GENTLE_OWLS = 2.5;     // and between owls, which don't
 
   const BASE_MAX_VX = 340;
   const REDPANDA_MAX_VX = 405; // quick enough to chase berries
@@ -28044,8 +28046,6 @@ window.BAF = window.BAF || {};
     return Boolean(online && online.easy());
   }
 
-  // How high up it feels, as far as the ledges go
-  function feltHeight(m) { return gentleClimb ? m * GENTLE_LAG : m; }
 
   function yToMeters(worldY) {
     return Math.max(0, (startY - worldY) * METERS_PER_PX);
@@ -28253,11 +28253,12 @@ window.BAF = window.BAF || {};
     const left = Math.min(ledgeBeforeX, fromX, toX);
     const right = W - Math.max(ledgeBeforeX, fromX, toX);
     const least = HAZARD_R.storm + 8;
-    const fits = (room) => room - CLOUD_CLEAR >= least;
+    const clear = CLOUD_CLEAR * (gentleClimb ? GENTLE_WIDTH : 1);     // wider ledges need more room
+    const fits = (room) => room - clear >= least;
     if (!fits(left) && !fits(right)) return null;
     const onLeft = fits(left) && fits(right) ? Math.random() < 0.5 : left > right;
     // Nearer the way up more often than not, or nobody would ever have to mind it
-    const inset = lerp(least, (onLeft ? left : right) - CLOUD_CLEAR, Math.sqrt(Math.random()));
+    const inset = lerp(least, (onLeft ? left : right) - clear, Math.sqrt(Math.random()));
     const x = onLeft ? inset : W - inset;
     const y = lerp(fromY, toY, rand(0.42, 0.58));
     const near = (o) => Math.hypot(o.x - x, o.baseY - y) < 92;
@@ -28400,7 +28401,6 @@ window.BAF = window.BAF || {};
 
   function ledgeSpacingAt(m) {
     const steep = steepAt(m) > 0;
-    m = feltHeight(m);
     const table = steep ? STEEP_SPACING : LEDGE_SPACING;
     let i = 1;
     while (i < table.length - 1 && m > table[i][0]) i++;
@@ -28430,12 +28430,13 @@ window.BAF = window.BAF || {};
 
       const spacing = ledgeSpacingAt(nextApproxMeters);
       let gap = rand(spacing.min, spacing.max);
-      const felt = feltHeight(nextApproxMeters);
-      const leap = highestLoadbearingBouncy && felt >= LEAP_START[0];
+      const leap = highestLoadbearingBouncy && nextApproxMeters >= LEAP_START[0];
       if (leap) {
-        const t = clamp((felt - LEAP_START[0]) / (LEAP_FULL[0] - LEAP_START[0]), 0, 1);
+        const t = clamp((nextApproxMeters - LEAP_START[0]) / (LEAP_FULL[0] - LEAP_START[0]), 0, 1);
         gap = rand(lerp(LEAP_START[1], LEAP_FULL[1], t), lerp(LEAP_START[2], LEAP_FULL[2], t)) + steep * 90;
       }
+      const usualGap = gap;
+      if (gentleClimb) gap *= GENTLE_GAP;
       const newY = highestLoadbearingY - gap;
       const mAlt = yToMeters(newY);
       if (steepAt(mAlt) >= 1) break;
@@ -28458,14 +28459,14 @@ window.BAF = window.BAF || {};
       }
 
       // Ledges narrow on the way up
-      const w = type === 'bouncy'
+      const w = (type === 'bouncy'
         ? rand(74, 84) * (steep > 0 ? spacing.width / STEEP_SPACING[0][5] : 1)
-        : rand(spacing.width, spacing.width + 10);
+        : rand(spacing.width, spacing.width + 10)) * (gentleClimb ? GENTLE_WIDTH : 1);
 
       const margin = w * 0.5 + 14;
       // Never too far sideways from the previous permanent platform. The tallest steps leave the least
       // time in the air, so those stay closer still.
-      const maxSide = leap ? MAX_PERM_HORIZ_DIST : lerp(MAX_PERM_HORIZ_DIST, 128, clamp((gap - 112) / 36, 0, 1));
+      const maxSide = leap ? MAX_PERM_HORIZ_DIST : lerp(MAX_PERM_HORIZ_DIST, 128, clamp((usualGap - 112) / 36, 0, 1));
       sideToggle *= -1;
       let deltaX = sideToggle * rand(Math.min(spacing.side, maxSide - 24), maxSide - 8);
       if (Math.random() < 0.25) {
@@ -28498,7 +28499,7 @@ window.BAF = window.BAF || {};
       // (a raincloud would be sitting right where one goes)
       if (!leap && foe !== 'storm' && gap >= 76 && Math.random() < spacing.bonus) {
         const bonusType = Math.random() < 0.5 ? 'vanishing' : 'breakable';
-        const bonusW = rand(68, 82);
+        const bonusW = rand(68, 82) * (gentleClimb ? GENTLE_WIDTH : 1);
         const bonusMargin = bonusW * 0.5 + 12;
         let bonusX = targetX < W * 0.5 ? rand(W * 0.56, W - bonusMargin) : rand(bonusMargin, W * 0.44);
         bonusX = clamp(bonusX, bonusMargin, W - bonusMargin);
@@ -30046,7 +30047,7 @@ window.BAF = window.BAF || {};
     if (steepHere > 0) owlRest -= dt;
     if ((meters >= nextOwlAt || (steepHere > 0 && owlRest <= 0)) && !practice && !hazards.some((h) => h.type === 'owl')) {
       launchOwl();
-      nextOwlAt = meters + owlGapAt(meters) * (gentleClimb ? GENTLE_ROOM : 1);
+      nextOwlAt = meters + owlGapAt(meters) * (gentleClimb ? GENTLE_OWLS : 1);
       owlRest = lerp(16, 4, steepHere);
     }
 
