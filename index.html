@@ -4970,7 +4970,7 @@ if ('serviceWorker' in navigator) {
       duration: 10.0,
       style: 'tuft',
       skillTitle: 'Berry Boom',
-      skillDesc: 'Gobble blueberries to puff Pobble up. When they\'re full, the next landing goes BOOM: every baddie in sight is knocked out and berries come flying in! Blocks 1 enemy hit, too.'
+      skillDesc: 'Gobble blueberries to puff Pobble up. When they\'re full, landing or touching a baddie goes BOOM: every baddie in sight is knocked out and berries come flying in! Blocks 1 enemy hit, too.'
     },
     pigeon: {
       id: 'pigeon',
@@ -18679,7 +18679,7 @@ window.BAF = window.BAF || {};
   // Safe fallback definitions if accessed before characters.js loads
   var FALLBACK_FORMS = {
     bear:     { id: 'bear',     name: 'Bob',       banner: null,                  duration: 0,    style: 'tuft',  skillTitle: 'Fluffy Cub', skillDesc: 'Bounce up platforms, bonk enemies from above, and gather blueberries!' },
-    redpanda: { id: 'redpanda', name: 'Pobble',    banner: 'Pobble Activated',    duration: 10.0, style: 'tuft',  skillTitle: 'Berry Boom', skillDesc: 'Gobble blueberries to puff Pobble up. When they\'re full, the next landing goes BOOM: every baddie in sight is knocked out and berries come flying in! Blocks 1 enemy hit, too.' },
+    redpanda: { id: 'redpanda', name: 'Pobble',    banner: 'Pobble Activated',    duration: 10.0, style: 'tuft',  skillTitle: 'Berry Boom', skillDesc: 'Gobble blueberries to puff Pobble up. When they\'re full, landing or touching a baddie goes BOOM: every baddie in sight is knocked out and berries come flying in! Blocks 1 enemy hit, too.' },
     pigeon:   { id: 'pigeon',   name: 'Pigeozzle', banner: 'Pigeozzle Activated', duration: 6.0,  style: 'plush', skillTitle: 'Skyward Wing Surge', skillDesc: 'Flies straight up invincibly, blasting enemies out of the way and leaving a safe landing ledge!' },
     kiwi:     { id: 'kiwi',     name: 'Kwobble',   banner: 'Kwobble Activated',   duration: 10.0, style: 'plush', skillTitle: '3x Golden Forage & Rescue Hop', skillDesc: 'Zippy agile hops, turns blueberries into 3x Golden Berries, grants 1 bottom Rescue Hop, and blocks 1 hit!' },
     deer:     { id: 'deer',     name: 'Deer',      banner: 'Deer Activated',      duration: 10.0, style: 'plush', skillTitle: '2.2x Mega-Bound & Antler Ram', skillDesc: 'Leaps 2.2x higher and velvet antlers smash bees, rainclouds, and owls safely from ANY direction!' }
@@ -27575,7 +27575,8 @@ window.BAF = window.BAF || {};
   const PIGEON_FLY_VY = -760;
   const KIWI_RESCUE_VY = -960;
   const BONK_BOOST_VY = -935; // ~1.45x jump speed
-  // Pobble's Berry Boom: blueberries puff them up, and once they're full the next landing goes BOOM. It
+  // Pobble's Berry Boom: blueberries puff them up, and once they're full the next landing, or the next
+  // baddie they touch, goes BOOM. It
   // knocks out every baddie in sight, brings every berry over and shakes a few more loose.
   const BOOM_VY = -1020;
   const BOOM_BERRIES = 5;    // how many it shakes loose (these don't fill Pobble up)
@@ -28943,16 +28944,17 @@ window.BAF = window.BAF || {};
 
   function isFull() { return formId === 'redpanda' && puff >= perks.redpanda.boom; }
 
-  // Pobble lands, as full as can be, on ledge p
+  // Pobble, as full as can be, lands on ledge p or, without one, bumps into somebody in mid-air
   function boom(p) {
+    const x = p ? p.x : player.x, y = p ? p.y : player.y;
     const audio = safeAudio();
     if (audio && typeof audio.playBoom === 'function') audio.playBoom();
     puff = 0;
     player.vy = BOOM_VY;
     player.squash = 0.3;
-    p.bounceAnim = 1;
-    shockwaves.push({ x: player.x, y: p.y, t: 0 });
-    spawnPopup(player.x, p.y - 96, 'BOOM!', '#FFE066', 2);
+    if (p) p.bounceAnim = 1;
+    shockwaves.push({ x: player.x, y, t: 0 });
+    spawnPopup(player.x, y - 96, 'BOOM!', '#FFE066', 2);
     const prize = perks.redpanda.foe;
     for (let i = hazards.length - 1; i >= 0; i--) {
       if (hazards[i].y < cameraY - 30 || hazards[i].wait > 0) continue;
@@ -28961,20 +28963,20 @@ window.BAF = window.BAF || {};
     }
     berries.forEach((b) => { if (b.y > cameraY - 20) b.called = b.loose = true; });
     for (let i = 0; i < BOOM_BERRIES; i++) {
-      const b = addBerry(clamp(p.x + (i - (BOOM_BERRIES - 1) / 2) * 34, 24, W - 24), p.y - 120 - 26 * Math.sin(Math.PI * i / (BOOM_BERRIES - 1)));
+      const b = addBerry(clamp(x + (i - (BOOM_BERRIES - 1) / 2) * 34, 24, W - 24), y - 120 - 26 * Math.sin(Math.PI * i / (BOOM_BERRIES - 1)));
       b.called = b.loose = true;
     }
-    spawnParticles(player.x, p.y, 26, {
-      colors: ['#FFFFFF', '#FFE8A3', '#E9DCC0', '#9BB2FF'], angleMin: -Math.PI, angleMax: 0,
+    spawnParticles(player.x, y, 26, {
+      colors: ['#FFFFFF', '#FFE8A3', '#E9DCC0', '#9BB2FF'], angleMin: -Math.PI, angleMax: p ? 0 : Math.PI,
       speedMin: 120, speedMax: 380, sizeMin: 4, sizeMax: 10, lifeMin: 0.35, lifeMax: 0.75, gravity: 320
     });
     hitstopTimer = Math.max(hitstopTimer, 0.07);
     screenShake = Math.max(screenShake, 13);
     hopStreak = 0;
-    hopFrom = p.y;
-    tally('hop', 1);
-    if (p.type === 'bouncy') tally('bounce', 1);
-    if (p.type === 'vanishing') {
+    hopFrom = y;
+    if (p) tally('hop', 1);
+    if (p && p.type === 'bouncy') tally('bounce', 1);
+    if (p && p.type === 'vanishing') {
       p.vanishing = true;
       tally('cloud', 1);
     }
@@ -29922,8 +29924,10 @@ window.BAF = window.BAF || {};
 
       // (owls fly in from off the screen, where wrapping round would put them on the other side of it)
       const distX = h.type === 'owl' ? Math.abs(player.x - h.x) : wrapDistX(player.x, h.x);
-      const distY = playerCenterY - h.y;
-      const hitRadius = h.r + 18;
+      // (a full Pobble is a good deal bigger, and it's the whole of them that counts)
+      const big = isFull() ? puffShown : 0;
+      const distY = playerCenterY - big * 19 - h.y;
+      const hitRadius = h.r + 18 * (1 + big * 0.9);
       if (distX * distX + distY * distY > hitRadius * hitRadius) continue;
 
       const prize = perks[formId].foe;
@@ -29935,11 +29939,12 @@ window.BAF = window.BAF || {};
         continue;
       }
 
-      // They bounce straight off a full Pobble
+      // One touch is all it takes to set off a full Pobble, and that sees to everybody else in sight as well
       if (isFull()) {
-        knockHazard(h, prize, '+' + prize + '!', false, 0);
+        knockHazard(h, prize, '+' + prize + ' Boom!', false, 0);
         hazards.splice(i, 1);
-        continue;
+        boom(null);
+        break;
       }
 
       // 2) Deer Antler Ram smashes ANY enemy from ANY angle, with an upward boost
