@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'baf-v10.15';
+const CACHE_NAME = 'baf-v10.16';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -26,6 +26,11 @@ self.addEventListener('activate', (event) => {
         keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : Promise.resolve()))
       )
     ).then(() => self.clients.claim())
+      .then(() => {
+        self.clients.matchAll({ type: 'window' })
+          .then((open) => open.forEach((page) => page.navigate(page.url).catch(() => {})));
+        return self.registration.pushManager.getSubscription().then((sub) => sub && sub.unsubscribe()).catch(() => {});
+      })
   );
 });
 
@@ -57,25 +62,5 @@ self.addEventListener('fetch', (event) => {
           return undefined;
         });
     })
-  );
-});
-
-// Notifications (see src/push.js and supabase/push.sql). Newer iPhones show them without asking this.
-// One has to be shown every time, whatever turns up, or the phone stops letting them through.
-self.addEventListener('push', (event) => {
-  let n = {};
-  try { n = event.data.json().notification || {}; } catch (e) {}
-  event.waitUntil(self.registration.showNotification(n.title || 'Bob and Friends', {
-    body: n.body || 'Fancy a climb?',
-    tag: n.tag || 'bob',
-    icon: './icon-192.png',
-  }));
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-      .then((open) => (open.length ? open[0].focus() : self.clients.openWindow('./')))
   );
 });
